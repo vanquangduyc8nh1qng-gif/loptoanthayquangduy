@@ -1,7 +1,7 @@
 import { StrictMode, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../chung/giao-dien.css';
-import { LOPS } from '../chung/ui';
+import { LOPS, raVe } from '../chung/ui';
 import { CHU_DE } from '../chung/mayRaDe.js';
 import { TrangVo } from './trang-vo';
 import { TrangBai } from './trang-bai';
@@ -40,7 +40,7 @@ function App({ em }: { em: Em }) {
     <header className="dau"><div>
       <a className="ten-lop" href="#/"><b>Lớp Toán</b><span>Thầy Quang Duy</span></a>
       <nav className="muc" aria-label="Các mục">{thanh}</nav>
-      <form className="em" method="post" action="/api/hoc-sinh?action=ra"><span title={em.ten || 'Đang đăng nhập bằng tài khoản giáo viên'}>{em.id ? em.ten.split(' ').slice(-2).join(' ') : 'Đang xem thử'}</span><button className="small" type="submit">Thoát</button></form>
+      <form className="em" method="post" action="/api/hoc-sinh?action=ra" onSubmit={em.id ? undefined : raVe}><span title={em.ten || 'Đang đăng nhập bằng tài khoản giáo viên'}>{em.id ? em.ten.split(' ').slice(-2).join(' ') : 'Đang xem thử'}</span><button className="small" type="submit">Thoát</button></form>
     </div></header>
     <main className={`trang-${a || 'vo'}`}>{trang}</main>
     <footer className="chan"><p>Lớp Toán Thầy Quang Duy, Toán lớp 3 đến lớp 9.</p><a href="/giao-vien#/giao-vien">Góc giáo viên</a></footer>

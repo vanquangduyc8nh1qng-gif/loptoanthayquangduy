@@ -1,8 +1,8 @@
-import { StrictMode, useEffect, useState, type FormEvent } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../chung/giao-dien.css';
-import { Screen } from '../chung/ui';
-import { NHAP, TeacherDe } from './de';
+import { Screen, raVe } from '../chung/ui';
+import { TeacherDe } from './de';
 import { TeacherHocSinh } from './hoc-sinh';
 
 const MUC: [string, string][] = [['#/giao-vien', 'Tổng quan'], ['#/giao-vien/hoc-sinh', 'Học sinh'], ['#/giao-vien/de', 'Đề và điểm']];
@@ -28,13 +28,6 @@ function TongQuan() {
     </div>
   </Screen>;
 }
-
-/** Đăng xuất thì xóa luôn đề đang soạn trên máy này: trong đó có đáp án, mà máy có thể là máy của học sinh. */
-const raVe = (e: FormEvent) => {
-  let co = false; try { co = !!(JSON.parse(localStorage.getItem(NHAP) ?? 'null') as { txt?: string } | null)?.txt?.trim(); } catch { /* không đọc được thì cứ xóa */ }
-  if (co && !confirm('Đăng xuất sẽ xóa đề đang soạn trong máy này để không lộ đáp án. Đề đã đăng vẫn còn. Đăng xuất?')) return e.preventDefault();
-  try { localStorage.removeItem(NHAP); } catch { /* máy chặn bộ nhớ thì cũng không có gì để xóa */ }
-};
 
 function App() {
   const [hash, setHash] = useState(location.hash);

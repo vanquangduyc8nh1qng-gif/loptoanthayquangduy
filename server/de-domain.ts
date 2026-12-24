@@ -33,6 +33,7 @@ export function luuDe(kho: KhoDe, x: unknown, luc: string, idMoi: string): KetQu
   if (v.id && !cu) return loi(404, 'Đề này đã bị xóa ở máy khác. Hãy đăng lại như đề mới.');
   // v.goc là giờ đăng của bản mà giáo viên mở ra sửa: khác bản đang có tức là máy khác vừa lưu, không được đè lên
   if (cu && v.goc !== cu.luc) return loi(409, 'Đề này vừa được sửa ở máy khác nên chưa lưu đè.');
+  if (cu?.mo && v.mo === false && v.moLai !== true) return loi(409, 'Đề này đã công bố đáp án ở nơi khác nên chưa lưu.'); // tab mở từ trước không được lặng lẽ khóa lại đề
   const mo = typeof v.mo === 'boolean' ? v.mo : cu ? cu.mo === true : true; // đăng ngay trong Đấu Trí thì không gửi mo: đề để chơi
   const moi: DeDaDang = { id: cu?.id ?? idMoi, lop, luc, mo, ban: cu?.ban && giongDe(cu.de.cau, de.cau) ? cu.ban : idMoi, txt: v.txt, de };
   const ds = cu ? kho.ds.map((d) => (d.id === cu.id ? moi : d)) : [moi, ...kho.ds];

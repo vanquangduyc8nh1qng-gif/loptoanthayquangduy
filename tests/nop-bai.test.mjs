@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { SignJWT } from 'jose';
 import { taoNopBai } from '../server/nop-bai.js';
 import { taoDe } from '../server/de.js';
-import { taoSua } from '../server/kho.js';
+import { taoKho, taoSua } from '../server/kho.js';
 import { taoPhien } from '../server/hs-phien.js';
 import { khoRong, luuDe, xoaDe } from '../.teacher-build/de-domain.mjs';
 
@@ -77,7 +77,13 @@ test('đề kiểm tra: học sinh không lấy được đáp án bằng đư�
 });
 
 test('kho dùng chung bản đọc: nộp bài không theo bản đề đã cũ; nhiều máy chủ tranh nhau ghi vẫn đủ', async () => {
-  const goc = kho(DE); let doc = 0; const gan = { ...goc, async doc() { doc++; return goc.doc(); }, g: null, async docGan(tuoi = 30) { if (!this.g || tuoi < 30) this.g = await this.doc(); return this.g; } }, nop = kho(), an = await em('an'), xl = taoNopBai(nop, gan, kho({ schema: 2, ma: { v: 'm1' }, ds: [] })); const gui = async (c, bat) => { const r = { setHeader() { }, end(t) { this.t = t; } }; await xl({ method: 'POST', url: '/api/nop', body: { hs: ID(c), de: 'de1', ban: BAN, bat, lan: 0, tl: ['2', '25'] }, headers: { host: 'lop.test', origin: 'https://lop.test', 'content-type': 'application/json', cookie: c } }, r); return r.statusCode; };
+  const goc = kho(DE); let doc = 0; const gan = { ...goc, async doc() { doc++; return goc.doc(); }, g: null, async docGan() { return this.g ??= await this.doc(); } }, nop = kho(), an = await em('an'), xl = taoNopBai(nop, gan, kho({ schema: 2, ma: { v: 'm1' }, ds: [] })); const gui = async (c, bat) => { const r = { setHeader() { }, end(t) { this.t = t; } }; await xl({ method: 'POST', url: '/api/nop', body: { hs: ID(c), de: 'de1', ban: BAN, bat, lan: 0, tl: ['2', '25'] }, headers: { host: 'lop.test', origin: 'https://lop.test', 'content-type': 'application/json', cookie: c } }, r); return r.statusCode; };
   await gan.docGan(); goc.dat({ schema: 1, ds: [{ ...DE.ds[0], mo: true }] }); assert.equal(await gui(an, 1), 410, 'thầy vừa công bố ở máy chủ khác'); goc.dat({ schema: 1, ds: [] }); assert.equal(await gui(an, 1), 404);
   const chung = kho(), g = chung.ghi; chung.ghi = async (...x) => { await new Promise((r) => setTimeout(r, 4)); return g(...x); }; const may4 = Array.from({ length: 6 }, () => taoSua(chung, () => ({ n: 0 }))); const kq = await Promise.all(Array.from({ length: 60 }, (_, i) => new Promise((r) => setTimeout(r, i)).then(() => may4[i % 6]((x) => ({ du: { n: x.n + 1 } }))))); assert.ok(kq.every((x) => !x.loi)); assert.equal(chung.du.n, 60);
+});
+
+test('docMoi: không trả bản đọc từ trước lúc gọi, gọi dồn dập thì chung lượt đọc', async () => {
+  const k = taoKho('thu/khong-ton-tai.json'); let that = 1, luot = 0, hong = false; k.doc = async () => { luot++; if (hong) throw Error('hỏng'); const v = that; await new Promise((r) => setTimeout(r, 15)); return v; };
+  const a = k.docMoi(); await new Promise((r) => setTimeout(r, 5)); that = 2; const b = Array.from({ length: 20 }, () => k.docMoi()); assert.equal(await a, 1); assert.deepEqual([...new Set(await Promise.all(b))], [2]); assert.equal(luot, 2);
+  hong = true; await assert.rejects(k.docMoi()); hong = false; assert.equal(await k.docMoi(), 2);
 });

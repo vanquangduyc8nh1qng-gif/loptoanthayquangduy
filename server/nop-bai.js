@@ -26,7 +26,7 @@ export function taoNopBai(khoNop, khoDe, khoHs) {
       if (req.headers.origin !== `https://${req.headers.host}` || req.headers['sec-fetch-site'] === 'cross-site') return gui(403, { error: 'Yêu cầu không hợp lệ.' });
       if (!req.headers['content-type']?.startsWith('application/json')) return gui(415, { error: 'Cần dữ liệu JSON.' });
       let x = await docThan(req, THAN_TOI_DA); if (x === null) return gui(413, { error: 'Bài làm quá dài.' }); if (typeof x === 'string') x = JSON.parse(x);
-      const timDe = async (id) => ((await docNhanh(khoDe, 1)).du?.ds ?? []).find((d) => d.id === id); // cả lớp nộp cùng lúc thì chung một lượt đọc, nhưng không dùng bản cũ: thầy có thể vừa sửa, xóa hay công bố đáp án
+      const timDe = async (id) => ((await (khoDe.docMoi ?? khoDe.doc).call(khoDe)).du?.ds ?? []).find((d) => d.id === id); // không dùng bản đọc gần đây: thầy có thể vừa sửa, xóa hay công bố đáp án
       if (thay) {
         if ((await timDe(x?.de))?.mo) return gui(409, { error: 'Đề này đã công bố đáp án nên không cho làm lại lấy điểm được.' });
         const kq = await sua((du) => { // so cả giờ nộp: bảng điểm mở từ trước không được xóa nhầm bài em vừa nộp lại

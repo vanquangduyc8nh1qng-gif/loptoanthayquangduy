@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LOPS, Screen, downloadText } from '../chung/ui';
+import { LOPS, NHAP, Screen, downloadText } from '../chung/ui';
 import { DE_MAU, docDe, type CauDe } from '../chung/docDe.js';
 import { docxToText } from '../chung/docx';
 import { Toan } from '../chung/toan';
@@ -7,7 +7,6 @@ import { vietDiem } from '../chung/cham';
 import type { BaiNop } from '../hoc-sinh/so';
 
 interface De { id: string; lop: number; luc: string; mo: boolean; ban: string; txt: string; de: { ten: string; tron: number; giay: number; cau: CauDe[] } }
-export const NHAP = 'lop-toan:nhap-de-dau-tri';
 interface Nhap { id: string; goc: string; lop: number; giay: number; tron: boolean; mo: boolean; txt: string }
 const TRONG: Nhap = { id: '', goc: '', lop: 0, giay: 30, tron: true, mo: false, txt: '' };
 const docNhap = (): Nhap => { try { const x = JSON.parse(localStorage.getItem(NHAP) ?? 'null') as Partial<Nhap> | null; return x && typeof x.txt === 'string' ? { ...TRONG, ...x } : TRONG; } catch { return TRONG; } };
@@ -64,15 +63,16 @@ export function TeacherDe() {
   };
   const dang = async () => {
     if (doc.loi.length && !window.confirm(`Còn ${doc.loi.length} chỗ lỗi, các câu đó sẽ bị bỏ. Vẫn đăng ${doc.cau.length} câu còn lại?`)) return;
-    if (!n.mo && ds?.find((d) => d.id === n.id)?.mo && !window.confirm('Đáp án của đề này đã công bố. Chuyển lại thành bài kiểm tra thì em đã xem đáp án vẫn nộp lấy điểm được. Vẫn chuyển?')) return;
+    const moLai = !n.mo && !!ds?.find((d) => d.id === n.id)?.mo;
+    if (moLai && !window.confirm('Đáp án của đề này đã công bố. Chuyển lại thành bài kiểm tra thì em đã xem đáp án vẫn nộp lấy điểm được. Vẫn chuyển?')) return;
     setBusy(true); setMsg(null); const l = luot.current;
     try {
-      const r = await goi({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lam: 'luu', id: n.id || undefined, goc: n.goc, lop: n.lop, giay: n.giay, tron: n.tron, mo: n.mo, txt: n.txt }) });
+      const r = await goi({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lam: 'luu', id: n.id || undefined, goc: n.goc, lop: n.lop, giay: n.giay, tron: n.tron, mo: n.mo, moLai, txt: n.txt }) });
       setDs(r.ds); if (l === luot.current) setN((o) => ({ ...o, id: r.id, goc: r.ds.find((d) => d.id === r.id)?.luc ?? '' })); setMsg({ ok: true, text: `Đã đăng ${doc.cau.length} câu. Học sinh vào mục Kiểm tra là thấy đề này${n.mo ? ', và chơi được trong Đấu Trí' : '. Đáp án được giấu cho tới khi thầy bấm Công bố đáp án'}.` });
     } catch (e) {
       const s = (e as { status?: number }).status, tach = (s === 409 || s === 404) && !!n.id && l === luot.current;
       if (tach) { setN((o) => ({ ...o, id: '', goc: '' })); goi().then((r) => setDs(r.ds)).catch(() => { /* danh sách cũ vẫn dùng được */ }); }
-      setMsg({ ok: false, text: tach ? `${s === 409 ? 'Đề này vừa được sửa' : 'Đề này đã bị xóa'} ở máy khác nên chưa lưu. Bản đang soạn vẫn còn trong ô; bấm Đăng thì thành một đề mới riêng.` : (e as Error).message });
+      setMsg({ ok: false, text: tach ? `${s === 409 ? 'Đề này vừa được sửa hoặc công bố đáp án' : 'Đề này đã bị xóa'} ở máy khác nên chưa lưu. Bản đang soạn vẫn còn trong ô; bấm Đăng thì thành một đề mới riêng.` : (e as Error).message });
     }
     setBusy(false);
   };

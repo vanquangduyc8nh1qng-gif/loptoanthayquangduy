@@ -5,10 +5,16 @@ const tran = (e) => e.replace(/^W\//, ''), ngu = (ms) => new Promise((r) => setT
 const HAN_GHI = 20000;
 /** Một tệp JSON trong Vercel Blob (private). ghi() trả về false nếu máy khác vừa ghi trước. Gói miễn phí giới hạn số lượt đọc, ghi mỗi tháng nên ở đây tiết kiệm từng lượt. */
 export function taoKho(path) {
+  let dang = null, sau = null; // lượt đọc đang chạy và lượt đọc kế tiếp, cho docMoi
   let gan = null; // { luc, viec }: bản vừa đọc hoặc vừa ghi, dùng lại trong 30 giây; cả lớp cùng vào một lúc thì chung một lượt đọc
   return {
     async doc() { const b = await get(path, { access: 'private', useCache: false }); return b ? { du: await new Response(b.stream).json(), etag: b.blob.etag } : { du: null, etag: null }; },
-    async docGan(tuoi = 30) { const luc = Math.floor(Date.now() / 1000); if (!gan || luc - gan.luc > tuoi) { const g = gan = { luc, viec: this.doc() }; g.viec.catch(() => { if (gan === g) gan = null; }); } const g = gan; return { luc: g.luc, ...await g.viec }; },
+    async docGan() { const luc = Math.floor(Date.now() / 1000); if (!gan || luc - gan.luc > 30) { const g = gan = { luc, viec: this.doc() }; g.viec.catch(() => { if (gan === g) gan = null; }); } const g = gan; return { luc: g.luc, ...await g.viec }; },
+    /** Bản chắc chắn đọc sau lúc gọi. Nhiều em gọi cùng lúc thì chung một lượt đọc, em tới giữa chừng thì chờ lượt kế tiếp. */
+    docMoi() {
+      const doc = () => { const d = dang = this.doc().finally(() => { if (dang === d) dang = null; }); return d; };
+      return !dang && !sau ? doc() : sau ??= (dang ?? Promise.resolve()).catch(() => { }).then(() => { sau = null; return doc(); });
+    },
     async ghi(du, etag) { // so mã phiên bản trước khi ghi để hai máy không đè lên nhau
       gan = null;
       try {
@@ -18,8 +24,8 @@ export function taoKho(path) {
     },
   };
 }
-/** Đọc bản gần đây nếu kho có, dùng cho những chỗ chậm vài chục giây cũng không sao. tuoi: bản cũ nhất còn chấp nhận, tính bằng giây. */
-export const docNhanh = (kho, tuoi) => (kho.docGan ?? kho.doc).call(kho, tuoi);
+/** Đọc bản gần đây nếu kho có, dùng cho những chỗ chậm vài chục giây cũng không sao. */
+export const docNhanh = (kho) => (kho.docGan ?? kho.doc).call(kho);
 /**
  * Đọc, sửa, ghi. lam(du) trả về { loi, status } hoặc { thoi } để dừng, hoặc { du }; không được sửa thẳng vào du.
  * Cả lớp gửi cùng lúc thì các lần sửa tới trong lúc đang ghi được gộp vào một lượt ghi sau đó; máy chủ khác vừa ghi thì làm lại trên bản mới.
