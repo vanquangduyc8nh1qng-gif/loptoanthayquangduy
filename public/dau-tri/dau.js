@@ -636,12 +636,15 @@ const giaoDe = () => { if (laChu) fetch('de-lop', { method: 'POST', body: JSON.s
 /* Trên trang lớp: đề thầy cô đăng ở Góc giáo viên, học sinh chọn trong danh sách. Đường dẫn có ?de=mã thì mở sẵn đề đó */
 let DS = [], loiDe = ''; const nguonLuu = O.nguon, deMuon = WEB ? new URLSearchParams(location.search).get('de') : null;
 let choDe = WEB && !!(deMuon || nguonLuu === 'thay'); // đang đợi đề của thầy cô thì chưa cho vào đua, kẻo chơi nhầm đề có sẵn
-function chonDeWeb(id) { const x = DS.find(y => y.id === id) || DS[0]; if (!x) return; DL = x.de; O.deWeb = x.id; O.g[0] = x.lop; $('dsde').value = x.id; }
+const docDS = j => (Array.isArray(j?.ds) ? j.ds : []).map(x => ({ id: String(x?.id ?? ''), luc: String(x?.luc ?? ''), lop: so_(x?.lop, 3, 9, 5) | 0, de: chuanDe(x?.de) })).filter(x => x.id && x.de);
+const deMay = () => DE ? [{ id: 'may', lop: DT.lop || O.g[0], de: DE }] : [], cacDe = () => [...DS, ...deMay()]; // 'may': đề tải lên từ máy này, chỉ máy này chơi
+const veDeWeb = () => { $('dsde').innerHTML = cacDe().map(x => `<option value="${esc(x.id)}">${x.id === 'may' ? 'Trên máy này' : 'Lớp ' + x.lop}: ${esc(x.de.ten)} (${x.de.cau.length} câu)</option>`).join(''); };
+function chonDeWeb(id) { const L = cacDe(), x = L.find(y => y.id === id) || L[0]; if (!x) return; DL = x.de; O.deWeb = x.id; O.g[0] = x.lop; $('dsde').value = x.id; }
 async function taiDeWeb() {
-  const muon = deMuon, hong = x => { choDe = false; loiDe = muon ? x : ''; form(); }; try { const r = await fetch('/api/de', { signal: AbortSignal.timeout(10000) }); if (!r.ok) throw 0; const j = await r.json(); DS = (Array.isArray(j?.ds) ? j.ds : []).map(x => ({ id: String(x?.id ?? ''), lop: so_(x?.lop, 3, 9, 5) | 0, de: chuanDe(x?.de) })).filter(x => x.id && x.de); } catch { return hong('Chưa mở được đề của thầy cô. Tải lại trang để thử lại, hoặc chơi câu có sẵn.'); }
-  choDe = false; if (muon && !DS.some(x => x.id === muon)) loiDe = 'Đề này không còn nữa. Hỏi lại thầy cô, hoặc chơi câu có sẵn.'; if (!DS.length) return form();
-  $('dsde').innerHTML = DS.map(x => `<option value="${esc(x.id)}">Lớp ${x.lop}: ${esc(x.de.ten)} (${x.de.cau.length} câu)</option>`).join(''); $('dsde').onchange = () => { chonDeWeb($('dsde').value); form(); };
-  if (DS.some(x => x.id === muon)) { O.nguon = 'thay'; O.deWeb = muon; } else if (!muon && nguonLuu === 'thay' && DS.some(x => x.id === O.deWeb)) O.nguon = 'thay'; if (O.nguon === 'thay') chonDeWeb(O.deWeb); form();
+  const muon = deMuon; let hut_ = false; try { const r = await fetch('/api/de', { signal: AbortSignal.timeout(10000) }); if (!r.ok) throw 0; const j = await r.json(); DS = docDS(j); } catch { hut_ = true; }
+  choDe = false; const co = id => cacDe().some(x => x.id === id); if (muon && !co(muon)) loiDe = hut_ ? 'Chưa mở được đề của thầy cô. Tải lại trang để thử lại, hoặc chơi câu có sẵn.' : 'Đề này không còn nữa. Hỏi lại thầy cô, hoặc chơi câu có sẵn.';
+  veDeWeb(); $('dsde').onchange = () => { chonDeWeb($('dsde').value); form(); };
+  if (muon && co(muon)) { O.nguon = 'thay'; O.deWeb = muon; } else if (!muon && nguonLuu === 'thay' && co(O.deWeb)) O.nguon = 'thay'; if (O.nguon === 'thay') chonDeWeb(O.deWeb); form();
 }
 let hut = 0; async function hoiDe() { // máy học sinh tự nhận đề khi đang ở màn chính
   if (!quaMang || $('home').hidden) return; let r; try { const x = await fetch('de-lop'); if (!x.ok) return; r = await x.json(); hut = 0; } catch { if (++hut === 2) $('mc').textContent = 'Mất kết nối với máy chủ game. Mở lại choi-2-may.bat trên máy thầy cô.'; return; }
@@ -649,23 +652,57 @@ let hut = 0; async function hoiDe() { // máy học sinh tự nhận đề khi �
   $('mc').textContent = ''; const d = chuanDe(r.de), k = d ? maDe(d) : ''; if (k === dlK) return; dlK = k; DL = d; if (d) O.nguon = 'thay'; form();
 }
 setInterval(hoiDe, 4000);
+const bao_ = (x, loi) => { $('sdb').textContent = x; $('sdb').className = loi ? 'loi' : ''; $('sdb2').textContent = loi ? x : ''; }; // lỗi hiện thêm một dòng cạnh nút bấm, khỏi phải kéo lên
+let dangDang = false; // đang gửi đề lên trang lớp
 let KHO_DE = []; try { KHO_DE = JSON.parse(localStorage.getItem('dautri-ds') || '[]').filter(x => x && typeof x.txt === 'string'); } catch { }
 const luuKho = () => { try { localStorage.setItem('dautri-ds', JSON.stringify(KHO_DE)); return true; } catch { return false; } };
 const veKho = ten => { $('sdk').innerHTML = '<option value="">Đề đã lưu trên máy này (' + KHO_DE.length + ')</option>' + KHO_DE.map((x, i) => `<option value="${i}" ${x.ten === ten ? 'selected' : ''}>${esc(x.ten)}</option>`).join(''); $('sdxoa').disabled = $('sdk').value === ''; };
 function xemDe() { // xem thử ngay khi gõ
-  const R = docDe($('sdt').value); $('sdn').innerHTML = `<b>${R.cau.length} câu dùng được${R.loi.length ? `, ${R.loi.length} chỗ cần sửa` : ''}.</b> ${R.cau.length && R.cau.length < 20 ? 'Một trận thường dùng khoảng 15 đến 25 câu, hết đề thì game quay lại từ đầu.' : ''}`;
-  $('sdl').innerHTML = R.loi.map(x => `<li class="sai">${esc(x)}</li>`).join('') + R.nhac.map(x => `<li class="sai nhac">${esc(x)}</li>`).join('') + R.cau.map(c => `<li>${toan(c.q)}<br>${c.type === 'fill' ? `Tự điền: <b>${esc(c.a)} ${esc(c.unit)}</b>` : c.opts.map((o, k) => o === c.a ? `<b>✓ ${'ABCD'[k]}. ${toan(o)}</b>` : `${'ABCD'[k]}. ${toan(o)}`).join(' &nbsp; ')}${c.sol ? `<br><small>${toan(c.sol)}</small>` : ''}</li>`).join(''); $('sdluu').disabled = !R.cau.length; return R;
+  const R = docDe($('sdt').value); $('sdn').innerHTML = !$('sdt').value.trim() ? '' : `<b>${R.cau.length} câu dùng được${R.loi.length ? `, ${R.loi.length} chỗ cần sửa` : ''}.</b> ${R.cau.length && R.cau.length < 20 ? 'Một trận thường dùng khoảng 15 đến 25 câu, hết đề thì game quay lại từ đầu.' : ''}`;
+  $('sdl').innerHTML = R.loi.map(x => `<li class="sai">${esc(x)}</li>`).join('') + R.nhac.map(x => `<li class="sai nhac">${esc(x)}</li>`).join('') + R.cau.map(c => `<li>${toan(c.q)}<br>${c.type === 'fill' ? `Tự điền: <b>${esc(c.a)} ${esc(c.unit)}</b>` : c.opts.map((o, k) => o === c.a ? `<b>✓ ${'ABCD'[k]}. ${toan(o)}</b>` : `${'ABCD'[k]}. ${toan(o)}`).join(' &nbsp; ')}${c.sol ? `<br><small>${toan(c.sol)}</small>` : ''}</li>`).join(''); $('sdluu').disabled = $('sdang').disabled = !R.cau.length || dangDang; return R;
 }
-const moSoan = () => { $('sdt').value = DT.txt; $('sdg').value = DT.giay; $('sdtr').checked = !!DT.tron; $('sdb').textContent = ''; veKho(docDe(DT.txt).ten); xemDe(); $('soan').hidden = false; };
-$('sdk').onchange = () => { const x = KHO_DE[$('sdk').value]; $('sdxoa').disabled = !x; if (!x) return; $('sdt').value = x.txt; $('sdg').value = x.giay; $('sdtr').checked = !!x.tron; $('sdb').textContent = `Đã mở đề "${x.ten}".`; xemDe(); };
-$('sdxoa').onclick = () => { const x = KHO_DE[$('sdk').value]; if (!x || !confirm(`Xóa đề "${x.ten}" khỏi danh sách đã lưu?`)) return; KHO_DE = KHO_DE.filter(y => y !== x); luuKho(); veKho(); $('sdb').textContent = `Đã xóa đề "${x.ten}" khỏi danh sách.`; };
+const moSoan = () => { $('sdt').value = DT.txt; $('sdlop').value = DT.txt && DT.lop || ''; $('sdlop').className = ''; $('dn').hidden = true; $('sdct').open = !WEB && !!DT.txt; $('sdg').value = DT.giay; $('sdtr').checked = !!DT.tron; bao_(''); veKho(docDe(DT.txt).ten); xemDe(); $('soan').hidden = false; };
+$('sdk').onchange = () => { const x = KHO_DE[$('sdk').value]; $('sdxoa').disabled = !x; if (!x) return; $('sdt').value = x.txt; $('sdlop').value = x.lop || ''; $('sdg').value = x.giay; $('sdtr').checked = !!x.tron; bao_(`Đã mở đề "${x.ten}".`); xemDe(); };
+$('sdxoa').onclick = () => { const x = KHO_DE[$('sdk').value]; if (!x || !confirm(`Xóa đề "${x.ten}" khỏi danh sách đã lưu?`)) return; KHO_DE = KHO_DE.filter(y => y !== x); luuKho(); veKho(); bao_(`Đã xóa đề "${x.ten}" khỏi danh sách.`); };
 $('sdmoi').onclick = () => { $('sdt').value = 'Tên: \n\nCâu 1: '; veKho(); xemDe(); $('sdt').focus(); };
 $('sdt').oninput = xemDe; $('sdmau').onclick = () => { $('sdt').value = ($('sdt').value.trim() ? $('sdt').value.trimEnd() + '\n\n' : '') + DE_MAU; xemDe(); }; $('sdx').onclick = () => $('soan').hidden = true; $('moso').onclick = moSoan;
-$('sdf').onchange = async () => { const f = $('sdf').files[0]; $('sdf').value = ''; if (!f) return; if (f.size > 1e6 || /\.(docx?|pdf|xlsx?)$/i.test(f.name)) { $('sdb').textContent = 'Chỉ mở được file .txt. Đề trong Word thì chép (Ctrl+C) rồi dán (Ctrl+V) vào ô bên dưới.'; return; } const b = new Uint8Array(await f.arrayBuffer()), t = new TextDecoder(b[0] === 255 && b[1] === 254 ? 'utf-16le' : b[0] === 254 && b[1] === 255 ? 'utf-16be' : 'utf-8').decode(b); $('sdt').value = t; $('sdb').textContent = t.includes('\ufffd') ? 'File bị lỗi chữ. Mở bằng Notepad rồi lưu lại, chọn bảng mã UTF-8.' : `Đã mở ${f.name}. Kiểm tra bên dưới rồi bấm Dùng bộ đề này.`; xemDe(); };
+async function docTep(f) { // tệp Word hoặc .txt -> chữ trong ô soạn, rồi xem trước ngay
+  if (!f) return; if (f.size > 1e7) return bao_('File quá lớn (trên 10 MB). Bỏ bớt hình trong file rồi thử lại.', 1); let t; const b = new Uint8Array(await f.arrayBuffer());
+  try {
+    if (/\.docx$/i.test(f.name)) t = await DOCX.docxToText(b.buffer); else if (/\.doc$/i.test(f.name)) throw Error('File .doc là kiểu Word cũ. Mở bằng Word, chọn Lưu thành .docx rồi tải lại.');
+    else if (!/\.(txt|text)$/i.test(f.name) && !f.type.startsWith('text/')) throw Error('Chỉ đọc được file Word (.docx) hoặc .txt. Đề ở file PDF thì chép chữ rồi dán vào phần gõ tay bên dưới.');
+    else t = new TextDecoder(b[0] === 255 && b[1] === 254 ? 'utf-16le' : b[0] === 254 && b[1] === 255 ? 'utf-16be' : 'utf-8').decode(b);
+  } catch (e) { return bao_(e instanceof Error && /[À-ỹ]/.test(e.message) ? e.message : 'Không đọc được file này. Mở bằng Word, lưu lại thành .docx rồi thử lại.', 1); }
+  if (t.includes('\ufffd')) return bao_('File bị lỗi chữ. Mở bằng Notepad rồi lưu lại, chọn bảng mã UTF-8.', 1);
+  $('sdt').value = /^\s*tên(?: đề| bộ đề)?\s*:/i.test(t.normalize('NFC')) ? t : `Tên: ${f.name.replace(/\.[^.]+$/, '')}\n\n${t}`; veKho(); const R = xemDe(); if (R.loi.length || !R.cau.length) $('sdct').open = true;
+  bao_(R.cau.length ? `Đã đọc ${f.name}: ${R.cau.length} câu dùng được${R.loi.length ? `, ${R.loi.length} chỗ cần sửa` : ''}. Hình vẽ trong file không lấy được, xem lại bên dưới nhé.` : `Đọc được ${f.name} nhưng chưa thấy câu nào dùng được. Xem chỗ cần sửa bên dưới.`, !R.cau.length);
+}
+$('sdf').onchange = async () => { const f = $('sdf').files[0]; await docTep(f); $('sdf').value = ''; };
+for (const k of ['dragover', 'dragleave', 'drop']) $('soan').addEventListener(k, e => { e.preventDefault(); $('tha').classList.toggle('vao', k === 'dragover'); if (k === 'drop') docTep(e.dataTransfer.files[0]); });
+/* Đăng đề cho cả lớp: chỉ trên trang lớp, máy chủ bắt buộc đăng nhập giáo viên */
+if (WEB) { $('sdang').hidden = $('lopde').hidden = false; $('sdlop').insertAdjacentHTML('beforeend', [3, 4, 5, 6, 7, 8, 9].map(g => `<option value="${g}">Lớp ${g}</option>`).join('')); $('sdlop').onchange = () => $('sdlop').className = ''; }
+async function dangDe() {
+  const lop = +$('sdlop').value, R = xemDe(); if (!R.cau.length || dangDang) return; if (!lop) { $('sdlop').className = 'thieu'; $('sdlop').focus(); return bao_('Hãy chọn đề này dành cho lớp mấy rồi bấm Đăng lại.', 1); }
+  if (R.loi.length && !confirm(`Còn ${R.loi.length} chỗ lỗi, các câu đó sẽ bị bỏ. Vẫn đăng ${R.cau.length} câu còn lại?`)) return;
+  const ten = R.ten || 'Bộ đề của thầy cô', cu = DS.find(x => x.lop === lop && x.de.ten === ten), thay = cu && confirm(`Lớp ${lop} đã có đề "${ten}". Bấm OK để thay đề cũ, bấm Hủy để đăng thành đề thứ hai.`);
+  dangDang = true; xemDe(); bao_('Đang đăng đề...'); try {
+    const r = await fetch('/api/de', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lam: 'luu', ...(thay ? { id: cu.id, goc: cu.luc } : {}), lop, giay: +$('sdg').value || 30, tron: $('sdtr').checked, txt: $('sdt').value }) }), j = await r.json().catch(() => null);
+    if (r.status === 401) { $('dn').hidden = false; bao_('Đăng nhập giáo viên ở bên dưới để đăng đề.'); $('dn').scrollIntoView({ block: 'center' }); $('dn').elements.username.focus(); return; }
+    if (!r.ok) { if (r.status === 409 || r.status === 404) fetch('/api/de').then(x => x.json()).then(x => { DS = docDS(x); veDeWeb(); form(); }).catch(() => { }); throw Error(j?.error || 'Máy chủ chưa trả lời được. Hãy thử lại.'); }
+    DS = docDS(j); $('dn').hidden = true; loiDe = ''; O.nguon = 'thay'; veDeWeb(); chonDeWeb(j.id); form();
+    const u = `${location.origin}/dau-tri?de=${j.id}`; bao_(''); $('sdb').innerHTML = `Đã đăng ${R.cau.length} câu cho lớp ${lop}. Học sinh bấm Đề của thầy cô là thấy. Gửi thẳng đề này cho học sinh: <a href="${esc(u)}">${esc(u)}</a>`; $('sdb').scrollIntoView({ block: 'center' });
+  } catch (e) { bao_(e instanceof TypeError ? 'Mất kết nối mạng. Đề vẫn còn trong khung này, thử lại sau nhé.' : e.message, 1); $('sdb').scrollIntoView({ block: 'center' }); } finally { dangDang = false; xemDe(); }
+}
+$('sdang').onclick = dangDe;
+$('dn').onsubmit = async e => {
+  e.preventDefault(); const F = $('dn'), n = F.querySelector('button'); if (n.disabled) return; n.disabled = true; bao_('Đang đăng nhập...'); let ok = false;
+  try { const r = await fetch('/api/teacher', { method: 'POST', body: new URLSearchParams(new FormData(F)), redirect: 'manual' }); ok = r.type === 'opaqueredirect' && (await fetch('/api/teacher?action=session', { cache: 'no-store' })).ok; if (!ok) bao_(r.status === 429 ? 'Thử sai quá nhiều lần. Đợi 15 phút rồi đăng nhập lại.' : r.status === 401 ? 'Tài khoản hoặc mật khẩu chưa đúng.' : 'Chưa đăng nhập được. Hãy thử lại.', 1); } catch { bao_('Mất kết nối mạng. Hãy thử lại.', 1); }
+  F.elements.password.value = ''; n.disabled = false; if (ok) { F.hidden = true; dangDe(); }
+};
 function taiFile(ten, txt) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt.replace(/\r?\n/g, '\r\n')], { type: 'text/plain' })); a.download = ten.replace(/[\\/:*?"<>|]/g, '-'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 $('sdtai').onclick = () => taiFile((docDe($('sdt').value).ten || 'bo-de') + '.txt', $('sdt').value);
-$('sdluu').onclick = () => { DT = { txt: $('sdt').value, tron: $('sdtr').checked ? 1 : 0, giay: +$('sdg').value || 30 }; docDT(); if (DE) DT.giay = DE.giay; let ok = true; try { localStorage.setItem('dautri-de', JSON.stringify(DT)); } catch { ok = false; } O.nguon = 'thay'; if (DE) { const x = { ten: DE.ten, ...DT }, i = KHO_DE.findIndex(y => y.ten === x.ten); i < 0 ? KHO_DE.push(x) : KHO_DE[i] = x; ok = luuKho() && ok; } form(); giaoDe(); if (ok) $('soan').hidden = true; else $('sdb').textContent = 'Đã nạp để chơi, nhưng trình duyệt không cho lưu lại. Hãy bấm Lưu ra file để giữ bộ đề.'; };
-$$('#nguon button').forEach(b => b.onclick = () => { const v = b.dataset.v; if (v === 'thay' && (WEB ? !DS.length : !DL && !DE)) { if (!WEB) moSoan(); return; } O.nguon = v === 'thay' ? v : 'kho'; if (v !== 'thay') O.hk = v === 'kho' ? 0 : +v[2]; else if (WEB) chonDeWeb(O.deWeb); form(); giaoDe(); });
+$('sdluu').onclick = () => { DT = { txt: $('sdt').value, tron: $('sdtr').checked ? 1 : 0, giay: +$('sdg').value || 30, lop: +$('sdlop').value || 0 }; docDT(); if (DE) DT.giay = DE.giay; let ok = true; try { localStorage.setItem('dautri-de', JSON.stringify(DT)); } catch { ok = false; } O.nguon = 'thay'; if (DE) { const x = { ten: DE.ten, ...DT }, i = KHO_DE.findIndex(y => y.ten === x.ten); i < 0 ? KHO_DE.push(x) : KHO_DE[i] = x; ok = luuKho() && ok; } if (WEB && DE) { loiDe = ''; veDeWeb(); chonDeWeb('may'); } form(); giaoDe(); if (ok) $('soan').hidden = true; else bao_('Đã nạp để chơi, nhưng trình duyệt không cho lưu lại. Hãy bấm Lưu ra file để giữ bộ đề.'); };
+$$('#nguon button').forEach(b => b.onclick = () => { const v = b.dataset.v; if (v === 'thay' && (WEB ? !cacDe().length : !DL && !DE)) { moSoan(); return; } O.nguon = v === 'thay' ? v : 'kho'; if (v !== 'thay') O.hk = v === 'kho' ? 0 : +v[2]; else if (WEB) chonDeWeb(O.deWeb); form(); giaoDe(); });
 
 /* ---------- Màn hình chính ---------- */
 if (O.mode !== 'net') O.mode = 'bot'; O.ch = O.ch.map(c => NV[c] ? c : 0); if (!THE[O.the]) O.the = -1;
@@ -678,7 +715,7 @@ $$('#mode button').forEach(b => b.onclick = () => { O.mode = b.dataset.v; form()
 function form() {
   $('play').disabled = choDe; $('play').textContent = choDe ? 'Đang mở đề...' : 'Vào đua';
   if (WEB) O.mode = 'bot'; if (![0, 1, 2].includes(O.hk)) O.hk = 0;
-  const dd = WEB ? DL : DL || DE; if (O.nguon !== 'thay' || !dd) O.nguon = 'kho'; const thay = O.nguon === 'thay'; $$('#nguon button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (thay ? 'thay' : O.hk ? 'hk' + O.hk : 'kho'))); $('g0').hidden = $('noidung').hidden = thay; $('den').textContent = WEB ? (thay ? `${dd.cau.length} câu, ${dd.tron ? 'trộn thứ tự' : 'theo thứ tự thầy cô soạn'}` : loiDe) : dd ? `${DL ? 'Thầy cô giao: ' : ''}${dd.ten}, ${dd.cau.length} câu` : 'Chưa nạp bộ đề nào'; $('moso').hidden = WEB || !!DL; $('dsde').hidden = !(WEB && thay); if (WEB) { const b = $('nguon').firstElementChild; b.disabled = !DS.length; b.textContent = DS.length ? 'Đề của thầy cô' : 'Đề của thầy cô (chưa có)'; } $('moso').textContent = DE ? 'Sửa hoặc đổi đề' : 'Soạn hoặc nạp đề';
+  const dd = WEB ? DL : DL || DE; if (O.nguon !== 'thay' || !dd) O.nguon = 'kho'; const thay = O.nguon === 'thay'; $$('#nguon button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (thay ? 'thay' : O.hk ? 'hk' + O.hk : 'kho'))); $('g0').hidden = $('noidung').hidden = thay; $('den').textContent = WEB ? (thay ? `${dd.cau.length} câu, ${dd.tron ? 'trộn thứ tự' : 'theo thứ tự thầy cô soạn'}` : loiDe) : dd ? `${DL ? 'Thầy cô giao: ' : ''}${dd.ten}, ${dd.cau.length} câu` : 'Chưa nạp bộ đề nào'; $('moso').hidden = WEB ? !thay : !!DL; $('dsde').hidden = !(WEB && thay); if (WEB) { const b = $('nguon').firstElementChild; b.innerHTML = 'Đề của thầy cô' + (cacDe().length ? '' : '<small>Bấm để tải file đề lên</small>'); } $('moso').textContent = WEB ? 'Tải file đề lên' : DE ? 'Sửa hoặc đổi đề' : 'Soạn hoặc nạp đề';
   $('chude0').textContent = O.hk ? `Ôn thi ${TEN_HK[O.hk]} lớp ${O.g[0]}: ${CHUONG[O.g[0]][O.hk - 1].join(' · ')}` : `Lớp ${O.g[0]}, cả năm: ${CHUONG[O.g[0]].flat().join(' · ')}`;
   for (const [id, v] of [['mode', O.mode], ['bot', O.bot], ['the', O.the], ['g0', O.g[0]]]) $$('button', $(id)).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); $('fb').hidden = O.mode !== 'bot'; $('fn').hidden = O.mode !== 'net'; $('play').hidden = O.mode === 'net';
   $$('#nv button').forEach((b, k) => { b.setAttribute('aria-pressed', O.ch[0] === k); b.querySelector('.t0').textContent = O.ch[0] === k ? 'Bạn' : ''; });

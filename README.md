@@ -85,7 +85,7 @@ Trang tĩnh trong `public/dau-tri/`, mở tại `/dau-tri`. `scripts/build.mjs` 
 
 ### Đề của giáo viên cho Đấu Trí
 
-Góc giáo viên → **Nạp đề cho game Đấu Trí**: tải tệp Word (.docx), .txt hoặc dán đề, xem trước, chọn lớp rồi đăng. Tệp mẫu: `public/mau/de-mau.docx` (sinh bằng `scripts/tao-de-mau-word.mjs`). Học sinh chọn **Đề của thầy cô** trong trò, hoặc mở đường dẫn `/dau-tri?de=<mã đề>`.
+Góc giáo viên → **Nạp đề cho game Đấu Trí**: tải tệp Word (.docx), .txt hoặc dán đề, xem trước, chọn lớp rồi đăng. Tệp mẫu: `public/mau/de-mau.docx` (sinh bằng `scripts/tao-de-mau-word.mjs`). Cũng có thể làm ngay trong trò: bấm **Đề của thầy cô** → chọn tệp → **Đăng cho cả lớp** (hỏi tài khoản giáo viên nếu chưa đăng nhập); bấm **Dùng đề này** thì chỉ máy đó chơi. Học sinh chọn **Đề của thầy cô** trong trò, hoặc mở đường dẫn `/dau-tri?de=<mã đề>`.
 
 - `api/de.js`: GET công khai, ghi thì phải đăng nhập giáo viên. Lưu ở tệp Blob riêng `dau-tri/v1/de.json`, tối đa 40 đề, mỗi đề 200 câu. Luật kiểm nằm trong `server/de-domain.ts`.
 - `src/core/dauTriDe.js` là bản chép tự động của `public/dau-tri/bode.js` mỗi lần build, để trang và trò hiểu đề giống nhau.

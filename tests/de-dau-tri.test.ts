@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
+import { build } from 'esbuild';
 import { DE_MAU, chuanDe, docDe } from '../src/core/dauTriDe.js';
 import { docxToText } from '../src/core/docx';
 import { CHU_TOI_DA, DE_TOI_DA, congKhai, khoRong, luuDe, xoaDe, type KhoDe } from '../server/de-domain';
@@ -26,6 +27,11 @@ test('bộ đọc đề của trang giống hệt bộ đọc đề trong trò �
   const goc = readFileSync('public/dau-tri/bode.js', 'utf8').replace(/\r\n/g, '\n').split('\nif (typeof module')[0].trim();
   assert.ok(readFileSync('src/core/dauTriDe.js', 'utf8').includes(goc), 'chạy npm run build để chép lại');
   assert.equal(docDe(DE_MAU).cau.length, 3);
+});
+
+test('bộ đọc Word trong trò được dịch từ đúng src/core/docx.ts', async () => {
+  const { outputFiles } = await build({ entryPoints: ['src/core/docx.ts'], bundle: true, minify: true, format: 'iife', globalName: 'DOCX', target: 'es2020', charset: 'utf8', write: false });
+  assert.equal(readFileSync('public/dau-tri/docx.js', 'utf8').replace(/\r\n/g, '\n').replace(/^\/\/.*\n/, ''), outputFiles[0].text, 'chạy node cong-cu/dong-goi-web.cjs rồi chép lại gói');
 });
 
 test('tệp Word mẫu đọc ra đủ 4 câu, đúng đáp án', async () => {
