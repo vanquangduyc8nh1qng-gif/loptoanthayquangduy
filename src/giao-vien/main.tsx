@@ -13,7 +13,7 @@ function TongQuan() {
   useEffect(() => {
     const lay = async (u: string) => { const r = await fetch(`${u}?view=teacher`, { cache: 'no-store', credentials: 'same-origin' }), x = await r.json(); if (!r.ok) throw new Error(x.error); return x; };
     lay('/api/hoc-sinh').then(setLop).catch((e: Error) => setLoi(e.message || 'Chưa tải được dữ liệu. Hãy tải lại trang.'));
-    lay('/api/de').then((x) => setDe(x.ds.length)).catch(() => { /* ô đó hiện dấu gạch */ }); lay('/api/nop').then((x) => setNop(x.ds.length)).catch(() => { /* như trên */ });
+    lay('/api/de').then(async (d) => { setDe(d.ds.length); const con = new Set(d.ds.map((x: { id: string }) => x.id)); setNop((await lay('/api/nop')).ds.filter((b: { de: string }) => con.has(b.de)).length); }).catch(() => { /* ô đó hiện dấu gạch */ });
   }, []);
   const quen = lop?.ds.filter((h) => h.quen).length ?? 0;
   return <Screen title="Góc giáo viên">

@@ -79,6 +79,6 @@ test('kho đề Đấu Trí: chưa đăng nhập thì không ghi và không xem 
     assert.equal((await goi('POST', '/api/de', { cookie, 'content-type': 'text/plain' }, x)).statusCode, 415);
     assert.equal((await goi('POST', '/api/de', { cookie }, { ...x, txt: 'a'.repeat(950000) })).statusCode, 413);
     assert.equal((await goi('DELETE', '/api/de', { cookie })).statusCode, 405);
-    delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_STORE_ID; assert.equal((await goi('GET', '/api/de')).statusCode, 503);
+    delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_STORE_ID; assert.equal((await goi('GET', '/api/de')).statusCode, 401); assert.equal((await goi('GET', '/api/de', { cookie })).statusCode, 503, 'chưa có kho đề');
   } finally { for (const k of ['BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID', 'TEACHER_USERNAME', 'TEACHER_SESSION_SECRET']) { if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k]; } }
 });

@@ -11,8 +11,8 @@ export const laSo = (s: string) => so(s) !== '' || nghin(s) !== '';
 export const dungCau = (c: Cau, v: string | null | undefined): boolean => v != null && v.trim() !== '' && (c.type === 'pick' ? v === c.a : laSo(v) && [so(v), nghin(v)].includes(so(c.a)));
 /** Hai câu là một khi giống cả đề, đáp án và các lựa chọn (không kể thứ tự). Nhiều câu cùng hỏi "Số nào lớn nhất?". */
 export const khoaCau = (c: Cau) => JSON.stringify([c.q, c.a, [...(c.opts ?? [])].sort()]);
-/** Dấu nhận ra bản của một đề: đổi câu hỏi, lựa chọn hoặc đáp án thì dấu đổi; sửa tên đề hay lời giải thì không. */
-export const banDe = (cau: Cau[]) => { let a = 2166136261, b = 5381; for (const x of JSON.stringify(cau.map((c) => [c.type, c.q, c.a, c.opts ?? [], c.unit ?? '']))) { const n = x.codePointAt(0)!; a = Math.imul(a ^ n, 16777619); b = Math.imul(b, 33) ^ n; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+/** Cùng một bản đề: sửa tên đề hay lời giải thì vẫn là bản cũ; đổi câu hỏi, lựa chọn hoặc đáp án thì thành bản mới. */
+export const giongDe = (a: Cau[], b: Cau[]) => { const gon = (x: Cau[]) => JSON.stringify(x.map((c) => [c.type, c.q, c.a, c.opts ?? [], c.unit ?? ''])); return gon(a) === gon(b); };
 export const thang10 = (dung: number, tong: number) => tong ? Math.round((dung / tong) * 100) / 10 : 0;
 export const vietDiem = (d: number) => String(d).replace('.', ',');
 /** tl: câu trả lời theo đúng thứ tự câu, bỏ trống là null. */

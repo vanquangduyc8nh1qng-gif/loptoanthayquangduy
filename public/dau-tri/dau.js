@@ -642,7 +642,7 @@ const veDeWeb = () => { $('dsde').innerHTML = cacDe().map(x => `<option value="$
 function chonDeWeb(id) { const L = cacDe(), x = L.find(y => y.id === id) || L[0]; if (!x) return; DL = x.de; O.deWeb = x.id; O.g[0] = x.lop; $('dsde').value = x.id; }
 async function taiDeWeb() {
   const muon = deMuon; let hut_ = false; try { const r = await fetch('/api/de', { signal: AbortSignal.timeout(10000) }); if (!r.ok) throw 0; const j = await r.json(); DS = docDS(j); } catch { hut_ = true; }
-  choDe = false; const co = id => cacDe().some(x => x.id === id); if (muon && !co(muon)) loiDe = hut_ ? 'Chưa mở được đề của thầy cô. Tải lại trang để thử lại, hoặc chơi câu có sẵn.' : 'Đề này không còn nữa. Hỏi lại thầy cô, hoặc chơi câu có sẵn.';
+  choDe = false; const co = id => cacDe().some(x => x.id === id); if (muon && !co(muon)) loiDe = hut_ ? 'Chưa mở được đề của thầy cô. Tải lại trang để thử lại, hoặc chơi câu có sẵn.' : 'Đề này không còn nữa hoặc thầy cô chưa mở cho chơi. Hỏi lại thầy cô, hoặc chơi câu có sẵn.';
   veDeWeb(); $('dsde').onchange = () => { chonDeWeb($('dsde').value); form(); };
   if (muon && co(muon)) { O.nguon = 'thay'; O.deWeb = muon; } else if (!muon && nguonLuu === 'thay' && co(O.deWeb)) O.nguon = 'thay'; if (O.nguon === 'thay') chonDeWeb(O.deWeb); form();
 }
@@ -691,7 +691,7 @@ async function dangDe() {
     if (r.status === 401) { $('dn').hidden = false; bao_('Đăng nhập giáo viên ở bên dưới để đăng đề.'); $('dn').scrollIntoView({ block: 'center' }); $('dn').elements.username.focus(); return; }
     if (!r.ok) { if (r.status === 409 || r.status === 404) fetch('/api/de').then(x => x.json()).then(x => { DS = docDS(x); veDeWeb(); form(); }).catch(() => { }); throw Error(j?.error || 'Máy chủ chưa trả lời được. Hãy thử lại.'); }
     DS = docDS(j); $('dn').hidden = true; loiDe = ''; O.nguon = 'thay'; veDeWeb(); chonDeWeb(j.id); form();
-    const u = `${location.origin}/dau-tri?de=${j.id}`; bao_(''); $('sdb').innerHTML = `Đã đăng ${R.cau.length} câu cho lớp ${lop}. Học sinh bấm Đề của thầy cô là thấy. Gửi thẳng đề này cho học sinh: <a href="${esc(u)}">${esc(u)}</a>`; $('sdb').scrollIntoView({ block: 'center' });
+    const u = `${location.origin}/dau-tri?de=${j.id}`; bao_(''); $('sdb').innerHTML = `Đã đăng ${R.cau.length} câu cho lớp ${lop}. Học sinh bấm Đề của thầy cô là thấy. Gửi thẳng đề này cho học sinh: <a href="${esc(u)}">${esc(u)}</a><br>Đề đăng ở đây để luyện tập, có kèm đáp án. Muốn kiểm tra lấy điểm thì đăng trong <a href="/giao-vien#/giao-vien/de">Góc giáo viên</a>.`; $('sdb').scrollIntoView({ block: 'center' });
   } catch (e) { bao_(e instanceof TypeError ? 'Mất kết nối mạng. Đề vẫn còn trong khung này, thử lại sau nhé.' : e.message, 1); $('sdb').scrollIntoView({ block: 'center' }); } finally { dangDang = false; xemDe(); if (nhoMay) { nhoMay = false; fetch('/api/teacher?action=logout', { method: 'POST', redirect: 'manual' }).catch(() => { }); } }
 }
 $('sdang').onclick = dangDe;

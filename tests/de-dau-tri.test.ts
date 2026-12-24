@@ -5,7 +5,7 @@ import { deflateRawSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { DE_MAU, chuanDe, docDe } from '../src/chung/docDe.js';
 import { docxToText } from '../src/chung/docx';
-import { CHU_TOI_DA, DE_TOI_DA, congKhai, khoRong, luuDe, xoaDe, type KhoDe } from '../server/de-domain';
+import { CHU_TOI_DA, DE_TOI_DA, congBo, congKhai, deChoEm, khoRong, luuDe, xoaDe, type KhoDe } from '../server/de-domain';
 
 const ab = (b: Uint8Array) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 /** Gói zip không nén, đủ để thử bộ đọc Word. */
@@ -84,5 +84,11 @@ test('kho đề: đăng, sửa, xóa, chặn dữ liệu sai', () => {
   assert.deepEqual([sai(null), sai({ lop: 2, txt: DE_MAU }), sai({ lop: 5, txt: ' ' }), sai({ lop: 5, txt: 'chữ linh tinh' }), sai({ lop: 5, txt: 'a'.repeat(CHU_TOI_DA + 1) }), sai({ id: 'khong-co', lop: 5, txt: DE_MAU })], [400, 400, 400, 400, 413, 404]);
   assert.equal(luuDe(k, { id: 'aaaa1111', goc: '2026-12-23T00:00:00Z', lop: 5, txt: DE_MAU }, '', 'x').status, 409, 'máy khác vừa sửa thì không đè'); assert.equal(sai({ id: 'aaaa1111', lop: 5, txt: DE_MAU }), 409);
   const day: KhoDe = { schema: 1, ds: Array.from({ length: DE_TOI_DA }, (_, i) => ({ ...k.ds[0], id: `d${i}` })) }; assert.equal(luuDe(day, { lop: 5, txt: DE_MAU }, '', 'x').status, 400); assert.equal(luuDe(day, { id: 'd3', goc: k.ds[0].luc, lop: 5, txt: DE_MAU }, '', 'x').status, 200);
+  // đề kiểm tra: đáp án và lời giải không có trong dữ liệu gửi học sinh, trò Đấu Trí cũng không nhận đề đó
+  const txt = 'Tên: Kín\nCâu 1: Chọn\nA. 111\n*B. 222\nGiải: vì 777\n\nCâu 2: Điền\nĐáp án: 333 cm\nGiải: 888', kin = chuyen(khoRong(), { lop: 5, tron: 0, giay: 30, txt, mo: false }, 'kin1'), gui = JSON.stringify(deChoEm(kin)); assert.ok(!/333|777|888/.test(gui), gui); assert.deepEqual(deChoEm(kin).ds[0].de.cau, [{ type: 'pick', q: 'Chọn', a: '', opts: ['111', '222'], unit: '', sol: '' }, { type: 'fill', q: 'Điền', a: '', opts: [], unit: 'cm', sol: '' }]); assert.equal(congKhai(kin).ds.length, 0);
+  const mo = (congBo(kin, 'kin1') as { kho: KhoDe }).kho; assert.deepEqual([mo.ds[0].mo, mo.ds[0].ban, congKhai(mo).ds.length, deChoEm(mo).ds[0].de.cau[1].a], [true, 'kin1', 1, '333']); assert.equal(congBo(kin, 'x').status, 404);
+  const { mo: _m, ...cuKy } = kin.ds[0]; assert.equal(congKhai({ schema: 1, ds: [cuKy as (typeof kin.ds)[0]] }).ds.length, 0, 'đề không rõ cờ thì coi như chưa công bố');
+  // mã bản đề là số ngẫu nhiên, chỉ đổi khi câu hỏi hay đáp án đổi; sửa đề mà không nói gì thì giữ nguyên cờ
+  const luc = kin.ds[0].luc, s1 = chuyen(kin, { id: 'kin1', goc: luc, lop: 5, tron: 0, giay: 30, txt: txt.replace('Kín', 'Tên khác').replace('888', '999') }, 'ma2'); assert.deepEqual([s1.ds[0].ban, s1.ds[0].mo], ['kin1', false]); const s2 = chuyen(kin, { id: 'kin1', goc: luc, lop: 5, tron: 0, giay: 30, txt: txt.replace('333', '334') }, 'ma2'); assert.deepEqual([s2.ds[0].ban, s2.ds[0].id], ['ma2', 'kin1']);
   assert.equal(xoaDe(k, 'khong-co').status, 404); const x = xoaDe(k, 'aaaa1111'); assert.equal(x.status, 200); assert.deepEqual((x as { kho: KhoDe }).kho.ds.map((d) => d.id), ['bbbb2222']);
 });

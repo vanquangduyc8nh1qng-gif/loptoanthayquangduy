@@ -1,13 +1,15 @@
 import { useSyncExternalStore } from 'react';
-import { cham, khoaCau, type Cau } from '../chung/cham';
+import { cham, khoaCau, vietDiem, type Cau } from '../chung/cham';
 import type { Luot } from './du-lieu';
 
-/** Sổ của từng em, lưu trên máy đang dùng: điểm tốt nhất, các lượt đã làm, câu sai, lượt đang làm dở, bài chưa nộp được. */
+/** Sổ của từng em, lưu trên máy đang dùng: điểm tốt nhất, các lượt đã làm, câu sai, lượt đang làm dở, bài chưa nộp được, bài vừa nộp. */
 export interface LanLam { luc: string; ten: string; lop: number; kieu: Luot['kieu']; dung: number; tong: number; diem: number; bat?: number }
 /** Bài làm đề của thầy đã xong nhưng máy chủ chưa nhận. */
-export interface ChoNop { bat: number; ten: string; de: string; ban: string; lan: number; tl: (string | null)[] }
-export interface So { lop: number; cao: Record<string, number>; ls: LanLam[]; sai: { lop: number; c: Cau }[]; do: Luot[]; gan: string; cho: ChoNop[] }
-const RONG: So = { lop: 0, cao: {}, ls: [], sai: [], do: [], gan: '', cho: [] };
+export interface ChoNop { bat: number; ten: string; lop: number; de: string; ban: string; lan: number; tl: (string | null)[] }
+/** Bài máy chủ đã nhận và chấm. sai: số thứ tự các câu sai. */
+export interface BaiNop { de: string; hs: string; ten: string; lop: number; dung: number; tong: number; diem: number; sai: number[]; luc: string; ban: string; bat: number }
+export interface So { lop: number; cao: Record<string, number>; ls: LanLam[]; sai: { lop: number; c: Cau }[]; do: Luot[]; gan: string; cho: ChoNop[]; nop: (BaiNop & { lan: number })[] }
+const RONG: So = { lop: 0, cao: {}, ls: [], sai: [], do: [], gan: '', cho: [], nop: [] };
 let khoa = 'lop-toan:so:khach', so: So = RONG, day = false; // day: bộ nhớ máy đã đầy, sổ mới nhất chỉ còn trong trang này
  const nghe = new Set<() => void>();
 
@@ -24,7 +26,8 @@ export function chuanSo(x: unknown): So {
     ls: ds('ls').filter((y): y is LanLam => vat(y) && typeof y.luc === 'string' && chu(y.ten) && [y.diem, y.dung, y.tong].every(Number.isFinite)),
     sai: ds('sai').filter((y): y is So['sai'][number] => vat(y) && laLop(y.lop) && laCau(y.c)),
     do: ds('do').filter(laLuot),
-    cho: ds('cho').filter((y): y is ChoNop => vat(y) && chu(y.de) && chu(y.ban) && chu(y.ten) && Number.isSafeInteger(y.bat) && Number.isSafeInteger(y.lan) && soTl(y.tl)),
+    cho: ds('cho').filter((y): y is ChoNop => vat(y) && chu(y.de) && chu(y.ban) && chu(y.ten) && laLop(y.lop) && Number.isSafeInteger(y.bat) && Number.isSafeInteger(y.lan) && soTl(y.tl)),
+    nop: ds('nop').filter((y): y is So['nop'][number] => vat(y) && [y.de, y.ban, y.luc].every(chu) && [y.dung, y.tong, y.diem, y.lan].every(Number.isFinite) && Array.isArray(y.sai) && y.sai.every(Number.isFinite)),
   };
 }
 const docMay = () => { try { const t = localStorage.getItem(khoa); return t ? chuanSo(JSON.parse(t)) : null; } catch { return null; } };
@@ -58,8 +61,10 @@ export const luotHien = (dang: Luot | null) => { const t = docTab(); return so.d
 /** Chỉ ghi câu vừa trả lời: hai tab cùng làm một lượt thì đáp án của cả hai đều còn. */
 export const ghiDapAn = (l: Luot, i: number, v: string | null) => ghiSo((s) => ({ do: s.do.map((d) => (d.bat === l.bat ? { ...d, tl: d.tl.map((x, k) => (k === i ? v : x)) } : d)) }));
 
-/** Chấm xong thì ghi điểm, thêm câu sai vào sổ sửa lỗi, bỏ câu đã sửa đúng. nop: giữ bài lại cho tới khi máy chủ nhận. */
-export function ghiKetQua(l: Luot, nop = false) {
+/** Nộp đề kiểm tra: trình duyệt không có đáp án nên chỉ cất bài lại chờ máy chủ chấm. */
+export const catBai = (l: Luot, nop: boolean) => ghiSo((s) => ({ do: s.do.filter((d) => d.bat !== l.bat), cho: nop && l.de && l.ban && !s.cho.some((c) => c.bat === l.bat) ? [...s.cho, { bat: l.bat, ten: l.ten, lop: l.lop, de: l.de, ban: l.ban, lan: l.lan ?? 0, tl: l.tl }] : s.cho }));
+/** Chấm xong thì ghi điểm, thêm câu sai vào sổ sửa lỗi, bỏ câu đã sửa đúng. */
+export function ghiKetQua(l: Luot) {
   const k = cham(l.cau, l.tl), sai = new Set(k.sai), q = new Set(l.cau.map(khoaCau));
   const them = l.cau.filter((_, i) => sai.has(i + 1)).map((c) => ({ lop: l.lop, c }));
   ghiSo((s) => {
@@ -68,17 +73,23 @@ export function ghiKetQua(l: Luot, nop = false) {
       do: con, sai: [...them, ...s.sai.filter((x) => !q.has(khoaCau(x.c)))].slice(0, 100),
       ls: [{ luc: new Date().toISOString(), ten: l.ten, lop: l.lop, kieu: l.kieu, dung: k.dung, tong: k.tong, diem: k.diem, bat: l.bat }, ...s.ls].slice(0, 200),
       cao: l.khoa ? { ...s.cao, [l.khoa]: Math.max(s.cao[l.khoa] ?? 0, k.diem) } : s.cao,
-      cho: nop && l.de && l.ban ? [...s.cho, { bat: l.bat, ten: l.ten, de: l.de, ban: l.ban, lan: l.lan ?? 0, tl: l.tl }] : s.cho,
     };
   });
   return k;
 }
 /** Gửi một bài đang chờ. Máy chủ nhận hoặc trả lời dứt khoát thì bỏ khỏi danh sách chờ; mất mạng, hết phiên thì vẫn giữ. */
-export async function nopBai(c: ChoNop, hs: string): Promise<{ ok: boolean; con: boolean; text: string }> {
+export interface KqNop { ok: boolean; con: boolean; text: string; bai?: BaiNop; moi?: boolean }
+export async function nopBai(c: ChoNop, hs: string): Promise<KqNop> {
   const giu = day ? ' Đừng đóng trang này.' : ' Bài làm vẫn giữ trên máy này.', bo = () => ghiSo((s) => ({ cho: s.cho.filter((x) => x.bat !== c.bat) }));
   try {
-    const r = await fetch('/api/nop', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hs, bat: c.bat, de: c.de, ban: c.ban, lan: c.lan, tl: c.tl }) }), x = await r.json().catch(() => ({})) as { moi?: boolean; bai?: { diem: number }; error?: string };
-    if (r.ok && x.bai) { bo(); return { ok: true, con: false, text: x.moi ? 'Đã nộp bài cho thầy.' : `Thầy đã nhận bài em nộp lần đầu (${String(x.bai.diem).replace('.', ',')} điểm). Lần này chỉ để ôn.` }; }
+    const r = await fetch('/api/nop', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hs, bat: c.bat, de: c.de, ban: c.ban, lan: c.lan, tl: c.tl }) }), x = await r.json().catch(() => ({})) as { moi?: boolean; bai?: BaiNop; error?: string };
+    if (r.ok && x.bai) {
+      const b = x.bai; ghiSo((s) => ({
+        cho: s.cho.filter((y) => y.bat !== c.bat), nop: [{ ...b, lan: c.lan }, ...s.nop.filter((y) => y.de !== b.de)].slice(0, 40),
+        ls: s.ls.some((y) => y.bat === b.bat) ? s.ls : [{ luc: b.luc, ten: c.ten, lop: c.lop, kieu: 'thay' as const, dung: b.dung, tong: b.tong, diem: b.diem, bat: b.bat }, ...s.ls].slice(0, 200),
+      }));
+      return { ok: true, con: false, bai: b, moi: !!x.moi, text: x.moi ? 'Đã nộp bài cho thầy.' : `Em đã nộp đề này trước đó, thầy tính bài nộp lần đầu (${vietDiem(b.diem)} điểm).` };
+    }
     const dut = r.status === 400 || r.status === 404 || r.status === 410; if (dut) bo();
     return { ok: false, con: !dut, text: `${x.error ?? 'Chưa nộp được bài.'}${dut ? '' : giu}` };
   } catch { return { ok: false, con: true, text: `Mất mạng nên chưa nộp được bài.${giu} Có mạng thì bấm nộp lại.` }; }

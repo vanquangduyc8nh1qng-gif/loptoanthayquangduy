@@ -53,7 +53,9 @@ Nằm trong Vercel Blob (private), không nằm trong Git:
 - `dau-tri/v1/de.json`: đề thầy giao, tối đa 40 đề.
 - `bai-nop/v1/lop.json`: bài đã nộp, xóa đề thì xóa theo. Mỗi em chỉ tính lần nộp đầu, giáo viên bấm "Cho làm lại" thì em nộp lại được.
 
-Đáp án của đề có trong dữ liệu gửi về trình duyệt, nên học sinh rành máy tính có thể xem trước. Hợp để giao bài về nhà, không nên dùng làm bài thi lấy điểm quan trọng.
+Đề kiểm tra: đáp án và lời giải nằm lại ở máy chủ, trình duyệt của học sinh chỉ nhận câu hỏi; nộp bài thì nhận điểm và biết câu nào sai. Thầy bấm "Công bố đáp án" thì các em mới xem được đáp án và chơi đề đó trong Đấu Trí, đồng thời đề không nhận bài lấy điểm nữa. Đáp án các bài luyện tập và đề ôn học kỳ thì vẫn ở trình duyệt, vì các bài đó không nộp cho thầy.
+
+Kho Vercel Blob gói miễn phí giới hạn số lượt đọc và ghi mỗi tháng. Vì vậy trang dùng lại bản vừa đọc trong 30 giây và gộp các bài nộp cùng lúc vào một lượt ghi; em có thể thấy đề mới chậm tối đa nửa phút.
 
 ## Triển khai
 

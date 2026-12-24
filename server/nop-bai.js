@@ -1,14 +1,14 @@
 import { isTeacherSession } from './auth.js';
 import { hocSinhCon } from './hs-phien.js';
-import { docThan, taoSua } from './kho.js';
-import { banDe, cham } from '../.teacher-build/de-domain.mjs';
+import { docNhanh, docThan, taoSua } from './kho.js';
+import { cham } from '../.teacher-build/de-domain.mjs';
 
 export const THAN_TOI_DA = 400000; // đề 200 câu, mỗi câu chép lại một lựa chọn dài
 /** ds: mỗi em một bài cho mỗi bản đề. lan: số lần giáo viên cho em làm lại một đề; bài làm từ trước lần đó, kể cả còn kẹt ở máy khác, thì không nhận nữa. */
 const rong = () => ({ schema: 1, ds: [], lan: {} }), khoaLan = (de, hs) => `${de}|${hs}`;
 /** Bỏ mọi thứ thuộc một đề đã xóa. */
 export const boDe = (du, de) => ({ ...du, ds: du.ds.filter((b) => b.de !== de), lan: Object.fromEntries(Object.entries(du.lan ?? {}).filter(([k]) => !k.startsWith(`${de}|`))) });
-/** Học sinh nộp bài làm đề của thầy cô. Máy chủ tự chấm, mỗi em chỉ tính lần nộp đầu; giáo viên xóa bài thì em được làm lại. */
+/** Học sinh nộp bài làm đề của thầy cô. Máy chủ tự chấm, trả về điểm và số thứ tự câu sai chứ không trả đáp án; mỗi em chỉ tính lần nộp đầu; giáo viên xóa bài thì em được làm lại. */
 export function taoNopBai(khoNop, khoDe, khoHs) {
   const sua = taoSua(khoNop, rong);
   return async function xuLy(req, res) {
@@ -19,7 +19,7 @@ export function taoNopBai(khoNop, khoDe, khoHs) {
       if (thay && !gv) return gui(401, { error: 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.' });
       if (req.method === 'GET') { // giáo viên mở trang học sinh để xem thử thì không có bài nào
         if (!thay && !hs) return gv ? gui(200, { ds: [], xem: true }) : gui(401, { error: 'Hãy đăng nhập và nhập mã vào lớp thầy cô cấp.' });
-        const { ds, lan = {} } = (await khoNop.doc()).du ?? rong(); return gui(200, thay ? { ds } : { ds: ds.filter((b) => b.hs === hs.id), lan: Object.fromEntries(Object.entries(lan).filter(([k]) => k.endsWith(`|${hs.id}`)).map(([k, n]) => [k.split('|')[0], n])) });
+        const { ds, lan = {} } = (thay ? await khoNop.doc() : await docNhanh(khoNop)).du ?? rong(); return gui(200, thay ? { ds } : { ds: ds.filter((b) => b.hs === hs.id), lan: Object.fromEntries(Object.entries(lan).filter(([k]) => k.endsWith(`|${hs.id}`)).map(([k, n]) => [k.split('|')[0], n])) });
       }
       if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return gui(405, { error: 'Phương thức không hợp lệ.' }); }
       if (!thay && !hs) return gui(401, { error: 'Hãy đăng nhập bằng tài khoản học sinh rồi nộp lại.' });
@@ -33,12 +33,13 @@ export function taoNopBai(khoNop, khoDe, khoHs) {
         return kq.loi ? gui(kq.status, { error: kq.loi }) : gui(200, { ds: kq.du.ds });
       }
       if (x?.hs !== hs.id) return gui(409, { error: 'Máy này đang đăng nhập tài khoản khác. Hãy đăng nhập đúng tài khoản đã làm bài rồi nộp lại.' });
-      const timDe = async () => ((await khoDe.doc()).du?.ds ?? []).find((d) => d.id === x.de), de = await timDe(); if (!de) return gui(404, { error: 'Thầy cô đã xóa đề này.' });
-      const ban = banDe(de.de.cau); if (x.ban !== ban) return gui(410, { error: 'Thầy cô vừa sửa đề này nên bài làm theo đề cũ không nộp được. Vào mục Kiểm tra để làm bản mới.' });
+      // đọc bản gần đây trước cho đỡ tốn lượt; không khớp thì mới hỏi lại kho, vì thầy có thể vừa đăng hoặc vừa sửa
+      const tim = (k) => (k.du?.ds ?? []).find((d) => d.id === x.de); let de = tim(await docNhanh(khoDe)); if (!de || de.ban !== x.ban || de.mo) de = tim(await khoDe.doc());
+      if (!de) return gui(404, { error: 'Thầy cô đã xóa đề này.' });
+      if (x.ban !== de.ban) return gui(410, { error: 'Thầy cô vừa sửa đề này nên bài làm theo đề cũ không nộp được. Vào mục Kiểm tra để làm bản mới.' });
       if (!Number.isSafeInteger(x.bat) || !Number.isSafeInteger(x.lan) || !Array.isArray(x.tl) || x.tl.length !== de.de.cau.length || x.tl.some((v) => v !== null && (typeof v !== 'string' || v.length > 300))) return gui(400, { error: 'Bài làm không hợp lệ.' });
-      const bai = { de: de.id, hs: hs.id, ten: hs.ten, lop: hs.lop, ...cham(de.de.cau, x.tl), ban, bat: x.bat, luc: new Date().toISOString() }, cu = (b) => b.de === bai.de && b.hs === bai.hs && b.ban === ban;
-      const kq = await sua((du) => (du.lan?.[khoaLan(bai.de, bai.hs)] ?? 0) !== x.lan ? { status: 410, loi: 'Thầy cô đã cho em làm lại đề này. Vào mục Kiểm tra để làm bài mới.' } : du.ds.some(cu) ? { thoi: true } : { du: { ...du, ds: [...du.ds, bai] } });
-      const con = kq.loi || await timDe().catch(() => true); if (!con) { await sua((du) => ({ du: boDe(du, bai.de) })); return gui(404, { error: 'Thầy cô vừa xóa đề này.' }); } // thầy xóa đề đúng lúc em nộp
+      const bai = { de: de.id, hs: hs.id, ten: hs.ten, lop: hs.lop, ...cham(de.de.cau, x.tl), ban: de.ban, bat: x.bat, luc: new Date().toISOString() }, cu = (b) => b.de === bai.de && b.hs === bai.hs && b.ban === bai.ban;
+      const kq = await sua((du) => (du.lan?.[khoaLan(bai.de, bai.hs)] ?? 0) !== x.lan ? { status: 410, loi: 'Thầy cô đã cho em làm lại đề này. Vào mục Kiểm tra để làm bài mới.' } : du.ds.some(cu) ? { thoi: true } : de.mo ? { status: 410, loi: 'Thầy cô đã công bố đáp án đề này nên không nhận bài lấy điểm nữa. Em vẫn làm được để luyện tập.' } : { du: { ...du, ds: [...du.ds, bai] } });
       if (kq.loi) return gui(kq.status, { error: kq.loi }); const nhan = kq.du.ds.find(cu); return gui(200, { bai: nhan, moi: nhan.bat === bai.bat }); // gửi lại đúng lượt đã nhận thì vẫn là nộp thành công
     } catch (e) {
       if (e instanceof SyntaxError) return gui(400, { error: 'Dữ liệu JSON không hợp lệ.' });

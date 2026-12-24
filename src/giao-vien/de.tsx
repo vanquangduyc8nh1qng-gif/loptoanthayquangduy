@@ -3,17 +3,17 @@ import { LOPS, Screen, downloadText } from '../chung/ui';
 import { DE_MAU, docDe, type CauDe } from '../chung/docDe.js';
 import { docxToText } from '../chung/docx';
 import { Toan } from '../chung/toan';
-import { banDe, vietDiem } from '../chung/cham';
-import type { BaiNop } from '../hoc-sinh/trang-kiem-tra';
+import { vietDiem } from '../chung/cham';
+import type { BaiNop } from '../hoc-sinh/so';
 
-interface De { id: string; lop: number; luc: string; txt: string; de: { ten: string; tron: number; giay: number; cau: CauDe[] } }
+interface De { id: string; lop: number; luc: string; mo: boolean; ban: string; txt: string; de: { ten: string; tron: number; giay: number; cau: CauDe[] } }
 const NHAP = 'lop-toan:nhap-de-dau-tri';
-interface Nhap { id: string; goc: string; lop: number; giay: number; tron: boolean; txt: string }
-const TRONG: Nhap = { id: '', goc: '', lop: 0, giay: 30, tron: true, txt: '' };
+interface Nhap { id: string; goc: string; lop: number; giay: number; tron: boolean; mo: boolean; txt: string }
+const TRONG: Nhap = { id: '', goc: '', lop: 0, giay: 30, tron: true, mo: false, txt: '' };
 const docNhap = (): Nhap => { try { const x = JSON.parse(localStorage.getItem(NHAP) ?? 'null') as Partial<Nhap> | null; return x && typeof x.txt === 'string' ? { ...TRONG, ...x } : TRONG; } catch { return TRONG; } };
 
 const goi = async (init?: RequestInit) => {
-  let r: Response; try { r = await fetch(init ? '/api/de' : '/api/de?view=teacher', { cache: 'no-store', credentials: 'same-origin', ...init }); } catch { throw new Error('Mất kết nối mạng. Đề đang soạn vẫn còn trên máy này.'); }
+  let r: Response; try { r = await fetch('/api/de?view=teacher', { cache: 'no-store', credentials: 'same-origin', ...init }); } catch { throw new Error('Mất kết nối mạng. Đề đang soạn vẫn còn trên máy này.'); }
   const j = await r.json().catch(() => null) as { ds?: De[]; id?: string; error?: string } | null;
   if (!r.ok || !j?.ds) throw Object.assign(new Error(j?.error ?? 'Máy chủ chưa trả lời được. Hãy thử lại.'), { status: r.status });
   return { ds: j.ds, id: j.id ?? '' };
@@ -24,8 +24,8 @@ const goiNop = async (than?: object): Promise<BaiNop[]> => {
   if (!r.ok || !j?.ds) throw new Error(j?.error ?? 'Chưa tải được bảng điểm. Hãy tải lại trang.'); return j.ds;
 };
 /** Bảng điểm của một đề: ai nộp, mấy điểm, câu nào nhiều bạn sai. */
-function BangDiem({ tat, cau, lai }: { tat: BaiNop[]; cau: CauDe[]; lai: (b: BaiNop) => void }) {
-  const ban = banDe(cau), tong = cau.length, bai = tat.filter((b) => b.ban === ban), cu = tat.filter((b, i) => b.ban !== ban && !bai.some((y) => y.hs === b.hs) && !tat.slice(i + 1).some((y) => y.hs === b.hs));
+function BangDiem({ tat, ban, tong, lai }: { tat: BaiNop[]; ban: string; tong: number; lai: (b: BaiNop) => void }) {
+  const bai = tat.filter((b) => b.ban === ban), cu = tat.filter((b, i) => b.ban !== ban && !bai.some((y) => y.hs === b.hs) && !tat.slice(i + 1).some((y) => y.hs === b.hs));
   const nhac = cu.length > 0 && <p className="note">{cu.length} em nộp trước khi thầy sửa đề nên không tính ở đây: {cu.map((b) => `${b.ten} (${vietDiem(b.diem)} điểm)`).join(', ')}. Các em làm lại được bản mới.</p>;
   if (!bai.length) return <>{nhac}<p>Chưa có em nào nộp bài{cu.length > 0 && ' theo đề mới'}.</p></>;
   const tb = Math.round(bai.reduce((n, b) => n + b.diem, 0) / bai.length * 10) / 10, dem = Array.from({ length: tong }, (_, i) => [i + 1, bai.filter((b) => b.sai.includes(i + 1)).length]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -35,7 +35,7 @@ function BangDiem({ tat, cau, lai }: { tat: BaiNop[]; cau: CauDe[]; lai: (b: Bai
 
 /** Trang giáo viên: tải tệp Word hoặc dán đề, xem trước, đăng cho học sinh làm và xem bảng điểm. */
 export function TeacherDe() {
-  const [nop, setNop] = useState<BaiNop[]>([]), [mo, setMo] = useState('');
+  const [nop, setNop] = useState<BaiNop[]>([]), [xem, setXem] = useState('');
   const [n, setN] = useState<Nhap>(docNhap);
   const [ds, setDs] = useState<De[] | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -64,10 +64,11 @@ export function TeacherDe() {
   };
   const dang = async () => {
     if (doc.loi.length && !window.confirm(`Còn ${doc.loi.length} chỗ lỗi, các câu đó sẽ bị bỏ. Vẫn đăng ${doc.cau.length} câu còn lại?`)) return;
+    if (!n.mo && ds?.find((d) => d.id === n.id)?.mo && !window.confirm('Đáp án của đề này đã công bố. Chuyển lại thành bài kiểm tra thì em đã xem đáp án vẫn nộp lấy điểm được. Vẫn chuyển?')) return;
     setBusy(true); setMsg(null); const l = luot.current;
     try {
-      const r = await goi({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lam: 'luu', id: n.id || undefined, goc: n.goc, lop: n.lop, giay: n.giay, tron: n.tron, txt: n.txt }) });
-      setDs(r.ds); if (l === luot.current) setN((o) => ({ ...o, id: r.id, goc: r.ds.find((d) => d.id === r.id)?.luc ?? '' })); setMsg({ ok: true, text: `Đã đăng ${doc.cau.length} câu. Học sinh vào mục Kiểm tra là thấy đề này.` });
+      const r = await goi({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lam: 'luu', id: n.id || undefined, goc: n.goc, lop: n.lop, giay: n.giay, tron: n.tron, mo: n.mo, txt: n.txt }) });
+      setDs(r.ds); if (l === luot.current) setN((o) => ({ ...o, id: r.id, goc: r.ds.find((d) => d.id === r.id)?.luc ?? '' })); setMsg({ ok: true, text: `Đã đăng ${doc.cau.length} câu. Học sinh vào mục Kiểm tra là thấy đề này${n.mo ? ', và chơi được trong Đấu Trí' : '. Đáp án được giấu cho tới khi thầy bấm Công bố đáp án'}.` });
     } catch (e) {
       const s = (e as { status?: number }).status, tach = (s === 409 || s === 404) && !!n.id && l === luot.current;
       if (tach) { setN((o) => ({ ...o, id: '', goc: '' })); goi().then((r) => setDs(r.ds)).catch(() => { /* danh sách cũ vẫn dùng được */ }); }
@@ -82,9 +83,17 @@ export function TeacherDe() {
     catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
     setBusy(false);
   };
+  const congBo = async (d: De) => {
+    const n = new Set(nop.filter((b) => b.de === d.id && b.ban === d.ban).map((b) => b.hs)).size;
+    if (!window.confirm(`Công bố đáp án đề "${d.de.ten}"? Đã có ${n} em nộp. Từ lúc này các em xem được đáp án, chơi được đề trong Đấu Trí, và em nào chưa nộp thì không nộp lấy điểm được nữa.`)) return;
+    setBusy(true);
+    try { const r = await goi({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lam: 'cong-bo', id: d.id }) }); setDs(r.ds); setN((o) => (o.id === d.id ? { ...o, mo: true } : o)); setMsg({ ok: true, text: `Đã công bố đáp án đề "${d.de.ten}".` }); }
+    catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
+    setBusy(false);
+  };
   const moDe = (d: De) => {
     if (n.txt.trim() && n.id !== d.id && !window.confirm('Ô soạn đang có đề khác. Mở đề này thay vào?')) return;
-    luot.current++; sua({ id: d.id, goc: d.luc, lop: d.lop, giay: d.de.giay, tron: !!d.de.tron, txt: d.txt }); khung.current?.scrollIntoView({ behavior: 'smooth' });
+    luot.current++; sua({ id: d.id, goc: d.luc, lop: d.lop, giay: d.de.giay, tron: !!d.de.tron, mo: d.mo, txt: d.txt }); khung.current?.scrollIntoView({ behavior: 'smooth' });
   };
   const chep = async (d: De) => { const u = `${window.location.origin}/dau-tri?de=${d.id}`; try { await navigator.clipboard.writeText(u); setMsg({ ok: true, text: `Đã chép đường dẫn ${u}. Gửi cho học sinh, bấm vào là mở sẵn đề này.` }); } catch { setMsg({ ok: true, text: `Đường dẫn của đề: ${u}` }); } };
   const san = !!n.lop && doc.cau.length > 0 && !busy;
@@ -92,15 +101,15 @@ export function TeacherDe() {
 
   return (
     <Screen title="Đề và bảng điểm" back="#/giao-vien">
-      <p className="note">Tải tệp Word hoặc dán đề vào ô, xem lại rồi bấm Đăng. Học sinh làm đề ở mục <b>Kiểm tra</b> và nộp bài cho thầy, hoặc chơi đề đó trong Đấu Trí (không tính điểm).</p>
+      <p className="note">Tải tệp Word hoặc dán đề vào ô, xem lại rồi bấm Đăng. Đề <b>kiểm tra</b> thì máy chủ giữ kín đáp án, em nộp một lần và biết điểm ngay. Khi cả lớp nộp xong, bấm <b>Công bố đáp án</b> để các em xem lời giải và chơi đề đó trong Đấu Trí.</p>
       {msg && <p className={`note ${msg.ok ? 'good' : 'bad'}`} role="status">{msg.text}</p>}
       <section className="panel">
         <h2>Đề đã đăng{ds ? ` (${ds.length})` : ''}</h2>
         {!ds && !msg && <p>Đang tải…</p>}
         {ds && !ds.length && <p>Chưa có đề nào.</p>}
         {!!ds?.length && <ul className="de-ds">{ds.map((d) => (
-          <li key={d.id}><span><b>{d.de.ten}</b><br /><small>Lớp {d.lop} · {d.de.cau.length} câu · đăng {new Date(d.luc).toLocaleString('vi-VN')}</small></span>
-            <span className="rowbtns"><button type="button" className="small" aria-expanded={mo === d.id} onClick={() => setMo(mo === d.id ? '' : d.id)}>Bảng điểm ({new Set(nop.filter((b) => b.de === d.id).map((b) => b.hs)).size})</button><button type="button" className="small" onClick={() => moDe(d)}>Sửa</button><button type="button" className="small" onClick={() => void chep(d)}>Đường dẫn Đấu Trí</button><button type="button" className="small" disabled={busy} onClick={() => void xoa(d)}>Xóa</button></span>{mo === d.id && <div className="bang-diem"><BangDiem tat={nop.filter((b) => b.de === d.id)} cau={d.de.cau} lai={(b) => void choLamLai(b)} /></div>}</li>))}</ul>}
+          <li key={d.id}><span><b>{d.de.ten}</b><br /><small>Lớp {d.lop} · {d.de.cau.length} câu · {d.mo ? 'luyện tập, có đáp án' : 'kiểm tra, đang giấu đáp án'} · đăng {new Date(d.luc).toLocaleString('vi-VN')}</small></span>
+            <span className="rowbtns"><button type="button" className="small" aria-expanded={xem === d.id} onClick={() => setXem(xem === d.id ? '' : d.id)}>Bảng điểm ({new Set(nop.filter((b) => b.de === d.id).map((b) => b.hs)).size})</button><button type="button" className="small" onClick={() => moDe(d)}>Sửa</button>{d.mo ? <button type="button" className="small" onClick={() => void chep(d)}>Đường dẫn Đấu Trí</button> : <button type="button" className="small" disabled={busy} onClick={() => void congBo(d)}>Công bố đáp án</button>}<button type="button" className="small" disabled={busy} onClick={() => void xoa(d)}>Xóa</button></span>{xem === d.id && <div className="bang-diem"><BangDiem tat={nop.filter((b) => b.de === d.id)} ban={d.ban} tong={d.de.cau.length} lai={(b) => void choLamLai(b)} /></div>}</li>))}</ul>}
       </section>
       <section className="panel">
         <h2 ref={khung}>{n.id ? 'Sửa đề đã đăng' : 'Đề mới'}</h2>
@@ -121,12 +130,15 @@ export function TeacherDe() {
             <li>Dòng đầu: <code>Tên: Ôn tập chương 1</code>. Mỗi câu bắt đầu bằng <code>Câu 1:</code>, các lựa chọn A. B. C. D. theo thứ tự.</li>
             <li>Đáp án đúng: thêm dấu * trước lựa chọn (<code>*B. 12</code>), hoặc ghi dòng <code>Đáp án: B</code>. Trong tệp Word có thể gạch chân hoặc tô đỏ chữ cái của đáp án đúng.</li>
             <li>Câu tự điền số: không ghi lựa chọn, chỉ ghi <code>Đáp án: 25 cm²</code>.</li>
-            <li>Lời giải: <code>Giải: …</code>, học sinh xem sau khi nộp bài. Câu khó để ở đường tắt: <code>Câu 5 (khó):</code>.</li>
+            <li>Lời giải: <code>Giải: …</code>, học sinh xem được khi thầy công bố đáp án. Câu khó để ở đường tắt: <code>Câu 5 (khó):</code>.</li>
             <li>Phân số gõ <code>3/4</code>, số mũ gõ <code>x^2</code>, căn gõ <code>√16</code> hoặc <code>√(x+1)</code>.</li>
           </ul></details>
         <div className="formgrid de-cai">
           <label>Dành cho lớp
             <select value={n.lop || ''} onChange={(e) => sua({ lop: Number(e.target.value) })}><option value="">Chọn lớp</option>{LOPS.map((g) => <option key={g} value={g}>Lớp {g}</option>)}</select>
+          </label>
+          <label>Dùng để
+            <select value={n.mo ? '1' : '0'} onChange={(e) => sua({ mo: e.target.value === '1' })}><option value="0">Kiểm tra lấy điểm, giấu đáp án</option><option value="1">Luyện tập và chơi Đấu Trí, có đáp án</option></select>
           </label>
           <label>Giây cho mỗi câu (trong Đấu Trí)
             <input type="number" min={10} max={180} value={n.giay} onChange={(e) => sua({ giay: Number(e.target.value) })} />
