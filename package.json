@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "tsx --test tests/core.test.ts tests/session.test.ts tests/integration.test.ts tests/manage.test.ts tests/exam.test.ts tests/multigrade.test.ts tests/persist.test.ts tests/dinhtoan.test.ts tests/giaicuu.test.ts tests/thamtu.test.ts tests/audio.test.ts tests/cloud.test.ts tests/bo-cau.test.ts tests/de-dau-tri.test.ts",
-    "test:auth": "npm run build && node --test tests/teacher-auth.test.mjs"
+    "test:auth": "npm run build && node --test tests/teacher-auth.test.mjs tests/hoc-sinh.test.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",

@@ -681,6 +681,7 @@ $('sdf').onchange = async () => { const f = $('sdf').files[0]; await docTep(f); 
 for (const k of ['dragover', 'dragleave', 'drop']) $('soan').addEventListener(k, e => { e.preventDefault(); $('tha').classList.toggle('vao', k === 'dragover'); if (k === 'drop') docTep(e.dataTransfer.files[0]); });
 /* Đăng đề cho cả lớp: chỉ trên trang lớp, máy chủ bắt buộc đăng nhập giáo viên */
 if (WEB) { $('sdang').hidden = $('lopde').hidden = false; $('sdlop').insertAdjacentHTML('beforeend', [3, 4, 5, 6, 7, 8, 9].map(g => `<option value="${g}">Lớp ${g}</option>`).join('')); $('sdlop').onchange = () => $('sdlop').className = ''; }
+let nhoMay = false; // giáo viên đăng nhập nhờ trên máy học sinh: đăng đề xong thì tự đăng xuất phần giáo viên
 async function dangDe() {
   const lop = +$('sdlop').value, R = xemDe(); if (!R.cau.length || dangDang) return; if (!lop) { $('sdlop').className = 'thieu'; $('sdlop').focus(); return bao_('Hãy chọn đề này dành cho lớp mấy rồi bấm Đăng lại.', 1); }
   if (R.loi.length && !confirm(`Còn ${R.loi.length} chỗ lỗi, các câu đó sẽ bị bỏ. Vẫn đăng ${R.cau.length} câu còn lại?`)) return;
@@ -691,13 +692,16 @@ async function dangDe() {
     if (!r.ok) { if (r.status === 409 || r.status === 404) fetch('/api/de').then(x => x.json()).then(x => { DS = docDS(x); veDeWeb(); form(); }).catch(() => { }); throw Error(j?.error || 'Máy chủ chưa trả lời được. Hãy thử lại.'); }
     DS = docDS(j); $('dn').hidden = true; loiDe = ''; O.nguon = 'thay'; veDeWeb(); chonDeWeb(j.id); form();
     const u = `${location.origin}/dau-tri?de=${j.id}`; bao_(''); $('sdb').innerHTML = `Đã đăng ${R.cau.length} câu cho lớp ${lop}. Học sinh bấm Đề của thầy cô là thấy. Gửi thẳng đề này cho học sinh: <a href="${esc(u)}">${esc(u)}</a>`; $('sdb').scrollIntoView({ block: 'center' });
-  } catch (e) { bao_(e instanceof TypeError ? 'Mất kết nối mạng. Đề vẫn còn trong khung này, thử lại sau nhé.' : e.message, 1); $('sdb').scrollIntoView({ block: 'center' }); } finally { dangDang = false; xemDe(); }
+  } catch (e) { bao_(e instanceof TypeError ? 'Mất kết nối mạng. Đề vẫn còn trong khung này, thử lại sau nhé.' : e.message, 1); $('sdb').scrollIntoView({ block: 'center' }); } finally { dangDang = false; xemDe(); if (nhoMay) { nhoMay = false; fetch('/api/teacher?action=logout', { method: 'POST', redirect: 'manual' }).catch(() => { }); } }
 }
 $('sdang').onclick = dangDe;
+// Trên trang lớp: đăng xuất hoặc bị khóa ở tab khác thì tab này cũng phải đăng nhập lại
+const conVao = async () => { if (WEB) try { const r = await fetch('/api/hoc-sinh?action=toi', { cache: 'no-store' }); if (r.ok && (await r.json()).vao === false) location.reload(); } catch { } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) conVao(); });
 $('dn').onsubmit = async e => {
   e.preventDefault(); const F = $('dn'), n = F.querySelector('button'); if (n.disabled) return; n.disabled = true; bao_('Đang đăng nhập...'); let ok = false;
   try { const r = await fetch('/api/teacher', { method: 'POST', body: new URLSearchParams(new FormData(F)), redirect: 'manual' }); ok = r.type === 'opaqueredirect' && (await fetch('/api/teacher?action=session', { cache: 'no-store' })).ok; if (!ok) bao_(r.status === 429 ? 'Thử sai quá nhiều lần. Đợi 15 phút rồi đăng nhập lại.' : r.status === 401 ? 'Tài khoản hoặc mật khẩu chưa đúng.' : 'Chưa đăng nhập được. Hãy thử lại.', 1); } catch { bao_('Mất kết nối mạng. Hãy thử lại.', 1); }
-  F.elements.password.value = ''; n.disabled = false; if (ok) { F.hidden = true; dangDe(); }
+  F.elements.password.value = ''; n.disabled = false; if (ok) { F.hidden = true; nhoMay = true; dangDe(); }
 };
 function taiFile(ten, txt) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt.replace(/\r?\n/g, '\r\n')], { type: 'text/plain' })); a.download = ten.replace(/[\\/:*?"<>|]/g, '-'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 $('sdtai').onclick = () => taiFile((docDe($('sdt').value).ten || 'bo-de') + '.txt', $('sdt').value);
@@ -729,7 +733,7 @@ $('tao').disabled = $('vaop').disabled = true; const khongMang = () => { if (!NE
 $('ao').innerHTML = AO.map(() => '<button></button>').join(''); $$('#ao button').forEach((b, a) => b.onclick = () => { O.ao = a; form(); });
 form(); $('kh').textContent = touch ? '' : 'Bàn phím: trả lời bằng 1 2 3 4, skill Q W E, đổi mục tiêu R. Câu tự điền thì gõ số rồi Enter.';
 const mo = () => { try { ac ??= new AudioContext(); ac.resume(); } catch { } };
-$('play').onclick = () => { mo(); moi(); }; $('again').onclick = () => { mo(); if (NET.room) NET.sanSang(!NET.rd); else moi(); }; $('home2').onclick = () => { if (NET.room) { NET.rd = 0; NET.phong(); } else veNha(); }; $('quit').onclick = veNha; $('rule').onclick = $('rule2').onclick = () => $('help').hidden = false; $('hx').onclick = () => $('help').hidden = true; $('pause').onclick = () => ngung(true); $('res').onclick = () => ngung(false);
+$('play').onclick = () => { mo(); moi(); conVao(); }; $('again').onclick = () => { mo(); if (NET.room) NET.sanSang(!NET.rd); else { moi(); conVao(); } }; $('home2').onclick = () => { if (NET.room) { NET.rd = 0; NET.phong(); } else veNha(); }; $('quit').onclick = veNha; $('rule').onclick = $('rule2').onclick = () => $('help').hidden = false; $('hx').onclick = () => $('help').hidden = true; $('pause').onclick = () => ngung(true); $('res').onclick = () => ngung(false);
 const st = () => $('snd').textContent = O.snd ? 'Tiếng: bật' : 'Tiếng: tắt'; $('snd').onclick = () => { O.snd = !O.snd; mo(); st(); luu(); }; st();
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.kieu !== 'net') ngung(true); });
 addEventListener('keydown', e => {

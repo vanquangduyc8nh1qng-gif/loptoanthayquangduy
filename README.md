@@ -73,6 +73,15 @@ Thư viện sách giáo khoa mới ở giai đoạn kế hoạch: [KE_HOACH_TICH
 
 Ghi công font chữ và hướng thiết kế: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Kho mã không tự cấp thêm giấy phép cho tài liệu của bên thứ ba.
 
+## Tài khoản học sinh
+
+Chỉ người có tài khoản mới vào được trang. Giáo viên cấp tại Góc giáo viên → **Học sinh**: dán danh sách họ tên, chọn lớp, hệ thống tạo tên đăng nhập và mật khẩu; có khóa, mở khóa, cấp mật khẩu mới, xóa.
+
+- `middleware.js` chặn mọi đường dẫn trên Vercel, trừ `/dang-nhap`, khu giáo viên, biểu tượng và ảnh của Đấu Trí. Thêm trang công khai thì sửa `matcher` ở đây.
+- `server/hoc-sinh.js`: đăng nhập và quản lý tài khoản. `server/hs-phien.js`: phiên (cookie ký bằng `TEACHER_SESSION_SECRET`, hạn 30 ngày, quá 15 phút thì hỏi lại kho nên khóa tài khoản có hiệu lực chậm nhất chừng đó khi em tải trang hoặc bấm chơi).
+- Tài khoản nằm trong Blob riêng `hoc-sinh/v1/tai-khoan.json`, mật khẩu chỉ lưu bản băm scrypt. Tệp này có họ tên học sinh, không chép vào Git.
+- Kho mã GitHub đang công khai: người ngoài đọc được mã nguồn và câu hỏi có sẵn trong mã, dù không vào được trang.
+
 ## Giao diện và điều hướng
 
 - Thanh trên cùng, thanh dưới (điện thoại), đường dẫn "đang ở đâu" và dải chọn lớp nằm trong `src/components/nav.tsx`. Lúc đang trả lời câu hỏi, thanh dưới được ẩn để học sinh không bấm nhầm.
@@ -87,7 +96,7 @@ Trang tĩnh trong `public/dau-tri/`, mở tại `/dau-tri`. `scripts/build.mjs` 
 
 Góc giáo viên → **Nạp đề cho game Đấu Trí**: tải tệp Word (.docx), .txt hoặc dán đề, xem trước, chọn lớp rồi đăng. Tệp mẫu: `public/mau/de-mau.docx` (sinh bằng `scripts/tao-de-mau-word.mjs`). Cũng có thể làm ngay trong trò: bấm **Đề của thầy cô** → chọn tệp → **Đăng cho cả lớp** (hỏi tài khoản giáo viên nếu chưa đăng nhập); bấm **Dùng đề này** thì chỉ máy đó chơi. Học sinh chọn **Đề của thầy cô** trong trò, hoặc mở đường dẫn `/dau-tri?de=<mã đề>`.
 
-- `api/de.js`: GET công khai, ghi thì phải đăng nhập giáo viên. Lưu ở tệp Blob riêng `dau-tri/v1/de.json`, tối đa 40 đề, mỗi đề 200 câu. Luật kiểm nằm trong `server/de-domain.ts`.
+- `api/de.js`: học sinh đã đăng nhập thì đọc được, ghi thì phải đăng nhập giáo viên. Lưu ở tệp Blob riêng `dau-tri/v1/de.json`, tối đa 40 đề, mỗi đề 200 câu. Luật kiểm nằm trong `server/de-domain.ts`.
 - `src/core/dauTriDe.js` là bản chép tự động của `public/dau-tri/bode.js` mỗi lần build, để trang và trò hiểu đề giống nhau.
 - `src/core/docx.ts` đọc tệp Word ngay trên trình duyệt: đánh số tự động, phân số, số mũ, căn; đáp án gạch chân hoặc tô đỏ được hiểu là đáp án đúng. Không lấy được hình vẽ.
 - Đáp án của đề nằm trong dữ liệu gửi cho trò, học sinh rành kỹ thuật có thể xem được. Dùng để ôn tập, không dùng làm đề thi lấy điểm.

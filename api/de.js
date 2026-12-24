@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { get, head, put, BlobPreconditionFailedError } from '@vercel/blob';
 import { isTeacherSession } from '../server/auth.js';
+import { hocSinhCon } from '../server/hs-phien.js';
+import { khoHs } from '../server/kho-hs.js';
 import { khoRong, congKhai, luuDe, xoaDe } from '../.teacher-build/de-domain.mjs';
 
 // Đề của thầy cô cho trò Đấu Trí. Tệp riêng, không đụng tới ngân hàng câu hỏi.
@@ -20,6 +22,7 @@ export default async function handler(req, res) {
     const cuaThay = new URL(req.url, `https://${req.headers.host}`).searchParams.get('view') === 'teacher';
     if (req.method === 'GET') {
       if (cuaThay && !await isTeacherSession(req)) return send(401, { error: 'Vui lòng đăng nhập giáo viên.' });
+      if (!cuaThay && !await hocSinhCon(req, res, khoHs) && !await isTeacherSession(req)) return send(401, { error: 'Hãy đăng nhập bằng tài khoản thầy cô cấp.' });
       const { kho } = await docKho();
       return send(200, cuaThay ? kho : congKhai(kho));
     }

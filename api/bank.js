@@ -1,5 +1,7 @@
 import { get, head, put, BlobPreconditionFailedError } from '@vercel/blob';
 import { isTeacherSession } from '../server/auth.js';
+import { hocSinhCon } from '../server/hs-phien.js';
+import { khoHs } from '../server/kho-hs.js';
 import { seedDocument, applyPatch, publicDocument } from '../.teacher-build/bank-domain.mjs';
 
 const path = 'question-bank/v1/content.json';
@@ -21,6 +23,7 @@ export default async function handler(req, res) {
     const teacher = await isTeacherSession(req);
     if (url.searchParams.get('view') === 'teacher' && !teacher) return send(401, { error: 'Vui lòng đăng nhập giáo viên.' });
     if (req.method === 'GET') {
+      if (!teacher && !await hocSinhCon(req, res, khoHs)) return send(401, { error: 'Hãy đăng nhập bằng tài khoản thầy cô cấp.' });
       const { document, etag, unchanged } = await readDocument(req.headers['if-none-match']);
       res.setHeader('ETag', etag || '"bank-seed-v1"');
       if (unchanged) { res.statusCode = 304; return res.end(); }

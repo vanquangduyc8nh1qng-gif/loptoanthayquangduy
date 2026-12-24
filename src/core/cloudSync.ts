@@ -58,6 +58,7 @@ export function createCloudSync(d: Deps) {
     if (response.status === 304) return null;
     const data = await response.json();
     if (!response.ok) {
+      if (response.status === 401 && !url.includes('view=teacher') && typeof window !== 'undefined' && !init?.method) window.location.reload(); // học sinh hết phiên: tải lại trang thì máy chủ đưa về trang đăng nhập
       const error = new Error(data.error || 'Chưa đồng bộ được dữ liệu.') as Error & { status?: number };
       error.status = response.status; throw error;
     }

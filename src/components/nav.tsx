@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useApp } from '../app/appContext';
 import type { Route } from '../app/routes';
 import { findLessonIn, findTopicIn, findProgram, gradeReady, gradesOf, programsOfGrade } from '../core/programs';
@@ -23,8 +24,16 @@ const TABS: { id: Tab; href: string; label: string }[] = [
   { id: 'games', href: '#/tro-choi', label: 'Trò chơi' }, { id: 'wins', href: '#/thanh-tich', label: 'Thành tích' },
 ];
 const TEACHER_LINKS: [string, string, string][] = [
-  ['teacher', '#/giao-vien', 'Tổng quan'], ['teacherBank', '#/giao-vien/ngan-hang', 'Câu hỏi'], ['teacherDe', '#/giao-vien/de-dau-tri', 'Đề Đấu Trí'], ['teacherPrograms', '#/giao-vien/chuong-trinh', 'Chương trình'], ['teacherData', '#/giao-vien/du-lieu', 'Sao lưu'],
+  ['teacher', '#/giao-vien', 'Tổng quan'], ['teacherHocSinh', '#/giao-vien/hoc-sinh', 'Học sinh'], ['teacherBank', '#/giao-vien/ngan-hang', 'Câu hỏi'], ['teacherDe', '#/giao-vien/de-dau-tri', 'Đề Đấu Trí'], ['teacherPrograms', '#/giao-vien/chuong-trinh', 'Chương trình'], ['teacherData', '#/giao-vien/du-lieu', 'Sao lưu'],
 ];
+
+/** Tên học sinh đang đăng nhập và nút đăng xuất; chưa biết là ai (giáo viên xem thử, mở trên máy không có máy chủ) thì là nút Giáo viên. */
+function HocSinh() {
+  const [ten, setTen] = useState('');
+  useEffect(() => { fetch('/api/hoc-sinh?action=toi', { cache: 'no-store', credentials: 'same-origin' }).then((r) => r.json()).then((x: { ten?: string }) => setTen(x.ten ?? '')).catch(() => { /* không có máy chủ */ }); }, []);
+  if (!ten) return <a className="teacher-link" href="/giao-vien#/giao-vien"><Icon name="teacher" />Giáo viên</a>;
+  return <form className="hoc-sinh" method="post" action="/api/hoc-sinh?action=ra"><span title={ten}>{ten.split(' ').slice(-2).join(' ')}</span><button className="small" type="submit">Đăng xuất</button></form>;
+}
 
 export function TopNav({ route }: { route: Route }) {
   const tab = tabOf(route);
@@ -37,7 +46,7 @@ export function TopNav({ route }: { route: Route }) {
             <form method="post" action="/api/teacher?action=logout"><button className="small" type="submit">Đăng xuất</button></form></>
         ) : (
           <><nav className="top-nav" aria-label="Điều hướng chính">{TABS.map((t) => <a key={t.id} href={t.href} aria-current={tab === t.id ? 'page' : undefined}><Icon name={t.id} />{t.label}</a>)}</nav>
-            <a className="teacher-link" href="/giao-vien#/giao-vien"><Icon name="teacher" />Giáo viên</a></>
+            <HocSinh /></>
         )}
       </div>
     </header>

@@ -279,3 +279,8 @@ progress { accent-color:var(--green); }
 .de-ds { list-style:none; padding:0; margin:0; } .de-ds li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); } .de-ds li:first-child { border-top:0; }
 .de-cai { margin-top:16px; } .de-xem > li { padding:8px 0; } .de-xem ul { list-style:none; padding-left:0; margin:4px 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:4px 16px; } .de-xem .dung { color:#12703a; font-weight:700; }
 .phan-so { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.15; margin:0 3px; } .phan-so > span + span { border-top:1.5px solid currentColor; } .can > span { border-top:1.5px solid currentColor; }
+/* Tài khoản học sinh */
+.hoc-sinh { display:flex; align-items:center; gap:8px; margin:0; } .hoc-sinh span { max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+.hs-bang { overflow-x:auto; margin-top:12px; } .hs-bang table { border-collapse:collapse; width:100%; } .hs-bang th, .hs-bang td { text-align:left; padding:8px 12px 8px 0; border-top:1px solid var(--line); }
+.hs-bang code, .de-ds code { font-size:1.05em; font-weight:700; user-select:all; } .hs-khoa { color:#b3352a; font-style:normal; font-weight:700; }
+@media (max-width:760px) { .hoc-sinh span { max-width:84px; } }
