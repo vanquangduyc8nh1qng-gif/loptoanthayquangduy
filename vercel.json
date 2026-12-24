@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": false,
+  "functions": {
+    "api/teacher.js": { "includeFiles": ".teacher-build/*.html" },
+    "api/bank.js": { "includeFiles": ".teacher-build/bank-domain.mjs" }
+  },
+  "rewrites": [
+    { "source": "/giao-vien", "destination": "/api/teacher" },
+    { "source": "/giao-vien/:path*", "destination": "/api/teacher" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ] }
+  ]
+}

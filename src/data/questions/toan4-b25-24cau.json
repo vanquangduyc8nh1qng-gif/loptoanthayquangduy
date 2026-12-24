@@ -1,0 +1,656 @@
+{
+  "grade": 4,
+  "textbook": "Kết nối tri thức với cuộc sống - Tập 1",
+  "lessonId": "g4-b25",
+  "lessonName": "Tìm hai số biết tổng và hiệu của hai số đó",
+  "questions": [
+    {
+      "id": "g4-b25-q01",
+      "difficulty": "Nhận biết",
+      "question": "Muốn tìm số bé khi biết tổng và hiệu của hai số, ta làm thế nào?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Lấy tổng cộng với hiệu rồi chia cho 2"
+        },
+        {
+          "id": "B",
+          "text": "Lấy tổng trừ đi hiệu rồi chia cho 2"
+        },
+        {
+          "id": "C",
+          "text": "Lấy tổng nhân với hiệu"
+        },
+        {
+          "id": "D",
+          "text": "Lấy hiệu trừ đi tổng rồi chia cho 2"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanation": "Số bé = (Tổng - Hiệu) : 2.",
+      "hint": "Muốn tìm số bé, ta dùng phép trừ trước.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q02",
+      "difficulty": "Nhận biết",
+      "question": "Muốn tìm số lớn khi biết tổng và hiệu của hai số, ta làm thế nào?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Lấy tổng trừ hiệu rồi chia cho 2"
+        },
+        {
+          "id": "B",
+          "text": "Lấy tổng chia cho hiệu"
+        },
+        {
+          "id": "C",
+          "text": "Lấy hiệu cộng với 2"
+        },
+        {
+          "id": "D",
+          "text": "Lấy tổng cộng với hiệu rồi chia cho 2"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanation": "Số lớn = (Tổng + Hiệu) : 2.",
+      "hint": "Muốn tìm số lớn, ta dùng phép cộng trước.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q03",
+      "difficulty": "Nhận biết",
+      "question": "Tổng của hai số là 86, hiệu của hai số là 20. Phép tính nào dùng để tìm số bé?",
+      "options": [
+        {
+          "id": "A",
+          "text": "(86 - 20) : 2"
+        },
+        {
+          "id": "B",
+          "text": "(86 + 20) : 2"
+        },
+        {
+          "id": "C",
+          "text": "86 - 20"
+        },
+        {
+          "id": "D",
+          "text": "86 + 20"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanation": "Số bé = (86 - 20) : 2.",
+      "hint": "Chọn công thức tìm số bé.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q04",
+      "difficulty": "Nhận biết",
+      "question": "Số bé là 27, hiệu của hai số là 9. Số lớn là bao nhiêu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "18"
+        },
+        {
+          "id": "B",
+          "text": "27"
+        },
+        {
+          "id": "C",
+          "text": "36"
+        },
+        {
+          "id": "D",
+          "text": "45"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Số lớn = 27 + 9 = 36.",
+      "hint": "Số lớn hơn số bé một lượng bằng hiệu.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q05",
+      "difficulty": "Nhận biết",
+      "question": "Hai số có tổng là 64. Một số là 29. Số còn lại được tìm bằng phép tính nào?",
+      "options": [
+        {
+          "id": "A",
+          "text": "64 + 29"
+        },
+        {
+          "id": "B",
+          "text": "64 - 29"
+        },
+        {
+          "id": "C",
+          "text": "64 x 29"
+        },
+        {
+          "id": "D",
+          "text": "64 : 29"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanation": "Số còn lại = 64 - 29 = 35.",
+      "hint": "Lấy tổng trừ đi số đã biết.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q06",
+      "difficulty": "Nhận biết",
+      "question": "Tổng hai số là 72, hiệu hai số là 16. Muốn tìm số lớn, ta tính:",
+      "options": [
+        {
+          "id": "A",
+          "text": "(72 - 16) : 2"
+        },
+        {
+          "id": "B",
+          "text": "72 - 16"
+        },
+        {
+          "id": "C",
+          "text": "72 + 16"
+        },
+        {
+          "id": "D",
+          "text": "(72 + 16) : 2"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanation": "Số lớn = (72 + 16) : 2 = 44.",
+      "hint": "Nhớ công thức tìm số lớn.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q07",
+      "difficulty": "Cơ bản",
+      "question": "Tổng của hai số là 70, hiệu của hai số là 18. Số bé là bao nhiêu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "26"
+        },
+        {
+          "id": "B",
+          "text": "44"
+        },
+        {
+          "id": "C",
+          "text": "35"
+        },
+        {
+          "id": "D",
+          "text": "52"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanation": "Số bé = (70 - 18) : 2 = 26.",
+      "hint": "Lấy tổng trừ hiệu rồi chia cho 2.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q08",
+      "difficulty": "Cơ bản",
+      "question": "Tổng của hai số là 95, hiệu của hai số là 15. Số lớn là bao nhiêu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "40"
+        },
+        {
+          "id": "B",
+          "text": "47"
+        },
+        {
+          "id": "C",
+          "text": "55"
+        },
+        {
+          "id": "D",
+          "text": "80"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Số lớn = (95 + 15) : 2 = 55.",
+      "hint": "Lấy tổng cộng hiệu rồi chia cho 2.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q09",
+      "difficulty": "Cơ bản",
+      "question": "Tìm hai số biết tổng của chúng là 128 và hiệu của chúng là 36.",
+      "options": [
+        {
+          "id": "A",
+          "text": "72 và 56"
+        },
+        {
+          "id": "B",
+          "text": "82 và 46"
+        },
+        {
+          "id": "C",
+          "text": "84 và 44"
+        },
+        {
+          "id": "D",
+          "text": "92 và 36"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanation": "Số lớn = (128 + 36) : 2 = 82. Số bé = 128 - 82 = 46.",
+      "hint": "Tìm số lớn trước, sau đó tìm số bé.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q10",
+      "difficulty": "Cơ bản",
+      "question": "Một lớp học có 40 học sinh. Số học sinh nữ nhiều hơn số học sinh nam 4 bạn. Hỏi lớp đó có bao nhiêu học sinh nữ?",
+      "options": [
+        {
+          "id": "A",
+          "text": "18 học sinh"
+        },
+        {
+          "id": "B",
+          "text": "20 học sinh"
+        },
+        {
+          "id": "C",
+          "text": "21 học sinh"
+        },
+        {
+          "id": "D",
+          "text": "22 học sinh"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanation": "Số học sinh nữ = (40 + 4) : 2 = 22 học sinh.",
+      "hint": "Số học sinh nữ là số lớn.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q11",
+      "difficulty": "Cơ bản",
+      "question": "Hai số có hiệu là 15. Biết số lớn là 63. Số bé là bao nhiêu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "48"
+        },
+        {
+          "id": "B",
+          "text": "52"
+        },
+        {
+          "id": "C",
+          "text": "78"
+        },
+        {
+          "id": "D",
+          "text": "42"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanation": "Số bé = 63 - 15 = 48.",
+      "hint": "Số bé bằng số lớn trừ hiệu.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q12",
+      "difficulty": "Cơ bản",
+      "question": "Tổng hai số là 90, hiệu hai số là 24. Cặp số nào dưới đây đúng?",
+      "options": [
+        {
+          "id": "A",
+          "text": "36 và 54"
+        },
+        {
+          "id": "B",
+          "text": "32 và 58"
+        },
+        {
+          "id": "C",
+          "text": "33 và 57"
+        },
+        {
+          "id": "D",
+          "text": "35 và 55"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Số lớn = (90 + 24) : 2 = 57. Số bé = 90 - 57 = 33.",
+      "hint": "Tính số lớn và số bé rồi đối chiếu.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q13",
+      "difficulty": "Vận dụng",
+      "question": "Tổng số tuổi của hai anh em là 26 tuổi. Anh hơn em 4 tuổi. Hỏi anh bao nhiêu tuổi?",
+      "options": [
+        {
+          "id": "A",
+          "text": "11 tuổi"
+        },
+        {
+          "id": "B",
+          "text": "13 tuổi"
+        },
+        {
+          "id": "C",
+          "text": "14 tuổi"
+        },
+        {
+          "id": "D",
+          "text": "15 tuổi"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanation": "Tuổi anh = (26 + 4) : 2 = 15 tuổi.",
+      "hint": "Tuổi anh là số lớn.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q14",
+      "difficulty": "Vận dụng",
+      "question": "Một lớp học có 36 học sinh. Số học sinh nam nhiều hơn số học sinh nữ 8 bạn. Hỏi lớp đó có bao nhiêu học sinh nam?",
+      "options": [
+        {
+          "id": "A",
+          "text": "14 học sinh"
+        },
+        {
+          "id": "B",
+          "text": "22 học sinh"
+        },
+        {
+          "id": "C",
+          "text": "20 học sinh"
+        },
+        {
+          "id": "D",
+          "text": "24 học sinh"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanation": "Số học sinh nam = (36 + 8) : 2 = 22 học sinh.",
+      "hint": "Số học sinh nam là số lớn.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q15",
+      "difficulty": "Vận dụng",
+      "question": "Hai ngăn sách có tất cả 84 quyển sách. Ngăn thứ nhất nhiều hơn ngăn thứ hai 12 quyển. Hỏi ngăn thứ nhất có bao nhiêu quyển sách?",
+      "options": [
+        {
+          "id": "A",
+          "text": "36 quyển"
+        },
+        {
+          "id": "B",
+          "text": "42 quyển"
+        },
+        {
+          "id": "C",
+          "text": "48 quyển"
+        },
+        {
+          "id": "D",
+          "text": "52 quyển"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Số sách ngăn thứ nhất = (84 + 12) : 2 = 48 quyển.",
+      "hint": "Ngăn thứ nhất có nhiều sách hơn nên là số lớn.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q16",
+      "difficulty": "Vận dụng",
+      "question": "Một hình chữ nhật có chu vi 54 cm, chiều dài hơn chiều rộng 5 cm. Hỏi diện tích hình chữ nhật đó là bao nhiêu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "176 cm²"
+        },
+        {
+          "id": "B",
+          "text": "154 cm²"
+        },
+        {
+          "id": "C",
+          "text": "180 cm²"
+        },
+        {
+          "id": "D",
+          "text": "165 cm²"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanation": "Nửa chu vi = 54 : 2 = 27 cm. Chiều dài = (27 + 5) : 2 = 16 cm. Chiều rộng = 27 - 16 = 11 cm. Diện tích = 16 x 11 = 176 cm².",
+      "hint": "Tính nửa chu vi trước, rồi tìm chiều dài và chiều rộng.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q17",
+      "difficulty": "Vận dụng",
+      "question": "Tổng của hai số là 150. Số lớn hơn số bé 26 đơn vị. Số bé là bao nhiêu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "76"
+        },
+        {
+          "id": "B",
+          "text": "62"
+        },
+        {
+          "id": "C",
+          "text": "87"
+        },
+        {
+          "id": "D",
+          "text": "88"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanation": "Số bé = (150 - 26) : 2 = 62.",
+      "hint": "Muốn tìm số bé, lấy tổng trừ hiệu rồi chia cho 2.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q18",
+      "difficulty": "Vận dụng",
+      "question": "Hai bể chứa tất cả 96 lít nước. Bể thứ nhất ít hơn bể thứ hai 18 lít nước. Hỏi bể thứ nhất có bao nhiêu lít nước?",
+      "options": [
+        {
+          "id": "A",
+          "text": "48 lít"
+        },
+        {
+          "id": "B",
+          "text": "42 lít"
+        },
+        {
+          "id": "C",
+          "text": "57 lít"
+        },
+        {
+          "id": "D",
+          "text": "39 lít"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanation": "Lượng nước bể thứ nhất = (96 - 18) : 2 = 39 lít.",
+      "hint": "Bể thứ nhất ít nước hơn nên là số bé.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q19",
+      "difficulty": "Vận dụng cao",
+      "question": "Tổng của hai số là 120. Nếu thêm 8 đơn vị vào số bé thì hai số bằng nhau. Số lớn là bao nhiêu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "64"
+        },
+        {
+          "id": "B",
+          "text": "68"
+        },
+        {
+          "id": "C",
+          "text": "60"
+        },
+        {
+          "id": "D",
+          "text": "72"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanation": "Hiệu hai số là 8. Số lớn = (120 + 8) : 2 = 64.",
+      "hint": "Số bé cần thêm 8 để bằng số lớn, vậy hiệu là 8.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q20",
+      "difficulty": "Vận dụng cao",
+      "question": "Một hình chữ nhật có chu vi 72 cm. Chiều dài hơn chiều rộng 6 cm. Chiều rộng hình chữ nhật là bao nhiêu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "18 cm"
+        },
+        {
+          "id": "B",
+          "text": "21 cm"
+        },
+        {
+          "id": "C",
+          "text": "15 cm"
+        },
+        {
+          "id": "D",
+          "text": "12 cm"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Nửa chu vi = 72 : 2 = 36 cm. Chiều rộng = (36 - 6) : 2 = 15 cm.",
+      "hint": "Nửa chu vi chính là tổng chiều dài và chiều rộng.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q21",
+      "difficulty": "Vận dụng cao",
+      "question": "Tổng của hai số lẻ liên tiếp là 84. Số lớn là bao nhiêu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "39"
+        },
+        {
+          "id": "B",
+          "text": "41"
+        },
+        {
+          "id": "C",
+          "text": "44"
+        },
+        {
+          "id": "D",
+          "text": "43"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanation": "Hai số lẻ liên tiếp hơn kém nhau 2. Số lớn = (84 + 2) : 2 = 43.",
+      "hint": "Hai số lẻ liên tiếp hơn kém nhau 2 đơn vị.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q22",
+      "difficulty": "Vận dụng cao",
+      "question": "Tổng của hai số là 96, hiệu của hai số là 18. Bạn An tính số bé như sau: (96 + 18) : 2 = 57. Bạn An đã mắc lỗi gì?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Lấy tổng trừ hiệu thay vì cộng hiệu"
+        },
+        {
+          "id": "B",
+          "text": "Dùng công thức tìm số lớn để tìm số bé"
+        },
+        {
+          "id": "C",
+          "text": "Quên chia cho 2"
+        },
+        {
+          "id": "D",
+          "text": "Tính sai phép cộng"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanation": "An dùng công thức tìm số lớn. Số bé đúng là (96 - 18) : 2 = 39.",
+      "hint": "Hãy nhớ công thức tìm số bé.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q23",
+      "difficulty": "Vận dụng cao",
+      "question": "Hai giỏ có tất cả 76 quả cam. Nếu chuyển 6 quả cam từ giỏ thứ nhất sang giỏ thứ hai thì số cam ở hai giỏ bằng nhau. Hỏi lúc đầu giỏ thứ nhất có bao nhiêu quả cam?",
+      "options": [
+        {
+          "id": "A",
+          "text": "38 quả"
+        },
+        {
+          "id": "B",
+          "text": "32 quả"
+        },
+        {
+          "id": "C",
+          "text": "44 quả"
+        },
+        {
+          "id": "D",
+          "text": "40 quả"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Ban đầu giỏ thứ nhất nhiều hơn giỏ thứ hai 12 quả. Số cam giỏ thứ nhất = (76 + 12) : 2 = 44 quả.",
+      "hint": "Chuyển 6 quả làm giỏ thứ nhất giảm 6 và giỏ thứ hai tăng 6.",
+      "status": "Reviewed"
+    },
+    {
+      "id": "g4-b25-q24",
+      "difficulty": "Vận dụng cao",
+      "question": "Tổng của hai số là 200. Nếu giảm số lớn đi 20 đơn vị thì số lớn mới bằng số bé. Số lớn ban đầu là bao nhiêu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "80"
+        },
+        {
+          "id": "B",
+          "text": "100"
+        },
+        {
+          "id": "C",
+          "text": "110"
+        },
+        {
+          "id": "D",
+          "text": "120"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Hiệu hai số là 20. Số lớn = (200 + 20) : 2 = 110.",
+      "hint": "Số lớn giảm 20 thì bằng số bé, vậy hiệu là 20.",
+      "status": "Reviewed"
+    }
+  ]
+}

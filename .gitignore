@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vercel/
+.env*
+*.log
+.teacher-build/
+.private/
+.agents/
+*.zip
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+
+.vercel

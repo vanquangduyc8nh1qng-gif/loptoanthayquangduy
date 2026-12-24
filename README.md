@@ -1,0 +1,66 @@
+# Lớp Toán Thầy Quang Duy
+
+Website học và luyện Toán qua trò chơi dành cho **lớp 3 đến lớp 9**, gồm tiểu học và THCS. Lớp 4 là phần nội dung được phát triển trước; các lớp còn lại cần được bổ sung chương trình và câu hỏi đã kiểm tra.
+
+- Website: https://loptoanthayquangduy.vercel.app
+- Khu giáo viên: https://loptoanthayquangduy.vercel.app/giao-vien#/giao-vien
+- Hướng dẫn bàn giao cho người phát triển tiếp: [BAN_GIAO_ADMIN.md](BAN_GIAO_ADMIN.md)
+- Hướng dẫn dữ liệu dùng chung: [DONG_BO_NGAN_HANG.md](DONG_BO_NGAN_HANG.md)
+
+## Cài đặt và kiểm tra
+
+Cần Node.js 22 và npm. Mở thư mục dự án trong VS Code, rồi chạy:
+
+```sh
+npm ci
+npx tsc --noEmit
+npm test
+npm run test:auth
+```
+
+Trên PowerShell, nếu máy chặn `npm.ps1`/`npx.ps1`, dùng `npm.cmd` và `npx.cmd`.
+
+```sh
+npm run build
+```
+
+Build tạo trang học sinh trong `dist/` và phần giáo viên/API đã biên dịch trong `.teacher-build/`. Chỉ mở `dist/index.html` cho phép xem bản học sinh tĩnh; đăng nhập giáo viên và ngân hàng dùng chung cần máy chủ Vercel cùng các biến môi trường.
+
+## Kiến trúc
+
+React + TypeScript, đóng gói bằng esbuild; chuyển trang bằng hash URL. API Vercel xác thực giáo viên bằng cookie phiên và lưu ngân hàng trong Vercel Blob private.
+
+| Đường dẫn | Chức năng |
+| --- | --- |
+| `src/app/` | Khởi động, điều hướng, CSS và bố cục chung |
+| `src/pages/` | Trang học sinh và các trang quản lý giáo viên |
+| `src/games/` | Các trò chơi |
+| `src/core/` | Luật chơi, kiểm tra dữ liệu, lưu trữ và đồng bộ |
+| `src/data/` | Chương trình và câu hỏi ban đầu trong mã nguồn |
+| `api/` | Đăng nhập giáo viên và API ngân hàng |
+| `server/` | Xác thực và xử lý dữ liệu phía máy chủ |
+| `scripts/build.mjs` | Tạo hai bản HTML và mô-đun máy chủ |
+| `tests/` | Kiểm thử nghiệp vụ, đồng bộ và đăng nhập |
+
+## Triển khai
+
+Vercel đọc cấu hình từ `vercel.json`: cài bằng `npm ci`, build bằng `npm run build`, phục vụ `dist` cùng các API. Cấu hình các biến sau trực tiếp trên Vercel:
+
+| Biến | Ý nghĩa |
+| --- | --- |
+| `TEACHER_USERNAME` | Tên đăng nhập giáo viên |
+| `TEACHER_PASSWORD_HASH` | Scrypt dạng `salt:hex` với khóa 64 byte; không phải mật khẩu thô |
+| `TEACHER_SESSION_SECRET` | Khóa ký phiên ngẫu nhiên, ít nhất 32 ký tự |
+| `BLOB_READ_WRITE_TOKEN` | Token do kho Vercel Blob private được kết nối cấp |
+
+Không đặt các giá trị này trong GitHub, JavaScript trình duyệt hay tệp chia sẻ công khai. Không thêm tiền tố công khai cho các biến bí mật.
+
+Ngân hàng đang chạy nằm trong Blob `question-bank/v1/content.json`, **không nằm trong Git**. Clone kho mã không tự mang theo các câu hỏi được giáo viên thêm trên web. Khi bàn giao, cần giữ quyền truy cập đúng dự án/kho Blob hoặc xuất và chuyển dữ liệu riêng theo [hướng dẫn bàn giao](BAN_GIAO_ADMIN.md).
+
+## Nội dung và bản quyền
+
+Chỉ câu hỏi đã duyệt được API ngân hàng gửi cho học sinh. Các tệp nguồn vẫn chứa dữ liệu khởi tạo, bao gồm câu chờ duyệt để giáo viên kiểm tra; không xem việc có trong Git là đã duyệt toán học.
+
+Thư viện sách giáo khoa mới ở giai đoạn kế hoạch: [KE_HOACH_TICH_HOP_SACH_GIAO_KHOA.md](KE_HOACH_TICH_HOP_SACH_GIAO_KHOA.md). Chỉ tích hợp nội dung được phép sử dụng.
+
+Ghi công font chữ và hướng thiết kế: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Kho mã không tự cấp thêm giấy phép cho tài liệu của bên thứ ba.

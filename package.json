@@ -1,0 +1,24 @@
+{
+  "name": "math-adventure",
+  "version": "0.9.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "tsx --test tests/core.test.ts tests/session.test.ts tests/integration.test.ts tests/manage.test.ts tests/exam.test.ts tests/multigrade.test.ts tests/persist.test.ts tests/dinhtoan.test.ts tests/giaicuu.test.ts tests/thamtu.test.ts tests/audio.test.ts tests/cloud.test.ts",
+    "test:auth": "npm run build && node --test tests/teacher-auth.test.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1",
+    "jose": "^6.3.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.12",
+    "typescript": "6.0.3"
+  }
+}

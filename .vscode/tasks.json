@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Math Adventure: Build",
+      "type": "shell",
+      "command": "npm.cmd",
+      "args": ["run", "build"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Math Adventure: Open in Chrome",
+      "type": "shell",
+      "command": "start",
+      "args": ["", "${workspaceFolder}\\dist\\index.html"],
+      "windows": { "command": "cmd", "args": ["/c", "start", "", "${workspaceFolder}\\dist\\index.html"] },
+      "dependsOn": "Math Adventure: Build",
+      "problemMatcher": []
+    }
+  ]
+}

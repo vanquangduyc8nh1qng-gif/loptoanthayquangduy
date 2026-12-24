@@ -1,0 +1,13 @@
+node_modules
+.agents
+.vscode
+.git
+tests
+tools
+dist
+*.zip
+*.log
+.env*
+*.pem
+.teacher-build
+.private

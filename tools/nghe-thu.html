@@ -1,0 +1,10 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nghe thử âm thanh Math Adventure v0.9.1</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;background:#f4f8ff;color:#14264a}h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:24px}button{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;font-size:1rem;border:2px solid #2d6cdf;border-radius:12px;background:#fff;color:#14264a;cursor:pointer;min-height:48px}button:hover{background:#eaf1ff}button.on{background:#2d6cdf;color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{width:auto;flex:1 1 200px}p.note{background:#fff7e0;border-radius:8px;padding:10px 12px}</style></head><body>
+<h1>🎧 Nghe thử âm thanh – Math Adventure v0.9.1</h1>
+<p class="note">Trang này chạy ngay trên máy, không cần Internet. Bấm nút để nghe. Nhớ bật loa/tai nghe và đặt âm lượng vừa phải.</p>
+<label>Âm lượng: <input id="vol" type="range" min="0" max="100" value="70"></label>
+<h2>1. Nhạc nền khi chơi (bấm lần nữa để dừng)</h2><div id="bgm"></div><button id="stop">■ Dừng nhạc nền</button>
+<h2>2. Âm thanh trả lời ĐÚNG</h2><div class="row"><button id="ok">✔ Đúng</button><button id="ok3">✔✔ Đúng liên tiếp (chuỗi 3)</button><button id="ok6">✔✔✔ Đúng liên tiếp (chuỗi 6)</button></div>
+<h2>3. Âm thanh trả lời SAI</h2><div class="row"><button id="bad">✘ Sai</button></div>
+<h2>Thêm: hoàn thành màn</h2><div class="row"><button id="fin">🏁 Hoàn thành</button></div>
+<script src="nghe-thu.js"></script></body></html>
