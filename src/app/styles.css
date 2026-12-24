@@ -257,7 +257,7 @@ progress { accent-color:var(--green); }
 .question { font-family:"Nunito",sans-serif; font-weight:700; letter-spacing:0; } @media(min-width:680px) { .options { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
 .site-footer { padding:26px 24px; background:var(--ink); color:#dcd6f7; font-size:.95rem; text-align:left; } .site-footer p { margin:0; } .site-footer b { color:#fff; font:700 1.15rem var(--display); }
-.footer-inner { display:flex; flex-wrap:wrap; justify-content:space-between; gap:18px 40px; max-width:1112px; margin:auto; } .footer-inner nav { display:flex; flex-wrap:wrap; gap:4px 22px; } .footer-inner a { padding:8px 0; color:#fff; } .site-footer .footer-note { max-width:1112px; margin:14px auto 0; color:#bdb4e6; font-size:.88rem; }
+.footer-inner { display:flex; flex-wrap:wrap; justify-content:space-between; gap:18px 40px; max-width:1112px; margin:auto; } .footer-inner nav { display:flex; flex-wrap:wrap; gap:4px 22px; } .footer-inner a { padding:8px 0; color:#fff; }
 
 .cloud-status { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:0 0 20px; padding:12px 16px; border:2px solid var(--line); border-radius:14px; background:var(--paper); font-size:.92rem; } .page-home > .cloud-status,.page-home > .note { max-width:1112px; margin:14px auto; }
 .cloud-status b { font-weight:700; } .cloud-status small { display:block; color:var(--muted); margin-top:4px; } .cloud-status.saved { border-left:5px solid var(--green); } .cloud-status.offline,.cloud-status.conflict { border-left:5px solid var(--margin); background:#fff3f1; } .cloud-status .small { font-size:.9rem; padding:8px 12px; flex:none; }

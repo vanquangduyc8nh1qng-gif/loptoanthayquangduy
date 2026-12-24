@@ -120,7 +120,6 @@ function App() {
   const note = [bank.loadNote(), curriculum.note(), history.note(), settings.note(), dinhToan.note(), giaiCuu.note(), thamTu.note()].find(Boolean);
   const ps = persistence.status();
   const route = parseRoute(hash, registry);
-  const unverified = registry.some((p) => !p.hidden && !p.verified);
   return (
     <AppCtx.Provider value={value}>
       <TopNav route={route} />
@@ -136,7 +135,7 @@ function App() {
         <LearnBar route={route} />
         <Page route={route} />
       </main>
-      {!isPlaying(route) && <SiteFooter unverified={unverified} />}
+      {!isPlaying(route) && <SiteFooter />}
       <TabBar route={route} />
     </AppCtx.Provider>
   );

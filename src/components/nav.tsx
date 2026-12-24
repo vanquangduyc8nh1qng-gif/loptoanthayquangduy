@@ -85,12 +85,12 @@ export function LearnBar({ route }: { route: Route }) {
   );
 }
 
-export function SiteFooter({ unverified }: { unverified: boolean }) {
+export function SiteFooter() {
+  if (__TEACHER_APP__) return null;
   return (
     <footer className="site-footer">
-      {!__TEACHER_APP__ && <div className="footer-inner"><p><b>Lớp Toán Thầy Quang Duy</b><br />Toán lớp 3 đến lớp 9</p>
-        <nav aria-label="Liên kết cuối trang">{TABS.map((t) => <a key={t.id} href={t.href}>{t.label}</a>)}<a href="/giao-vien#/giao-vien">Góc giáo viên</a></nav></div>}
-      {unverified && <p className="footer-note">Có mục lục chưa được giáo viên đối chiếu với sách giáo khoa.</p>}
+      <div className="footer-inner"><p><b>Lớp Toán Thầy Quang Duy</b><br />Toán lớp 3 đến lớp 9</p>
+        <nav aria-label="Liên kết cuối trang">{TABS.map((t) => <a key={t.id} href={t.href}>{t.label}</a>)}<a href="/giao-vien#/giao-vien">Góc giáo viên</a></nav></div>
     </footer>
   );
 }
