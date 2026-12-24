@@ -19,7 +19,7 @@ export function TeacherHome() {
       {!persistent && <p className="note bad" role="alert">Trình duyệt đang chặn việc lưu dữ liệu, nên mọi thay đổi sẽ mất khi đóng trang.</p>}
       {!last && s.total > 0 && <p className="note">Chưa có bản sao lưu nào. Nên vào “Sao lưu và khôi phục” để tải một bản về máy.</p>}
       <div className="grid">
-        <Card href="#/giao-vien/hoc-sinh" icon="🧑‍🎓" title="Tài khoản học sinh" text="Cấp, khóa tài khoản; không có tài khoản thì không vào được trang" />
+        <Card href="#/giao-vien/hoc-sinh" icon="🔑" title="Học sinh và mã vào lớp" text="Xem, đổi mã vào lớp; cấp mật khẩu mới cho em quên; khóa, xóa tài khoản" />
         <Card href="#/giao-vien/chuong-trinh" icon="📚" title="Thiết lập chương trình học" text={`${registry.length} chương trình (bộ sách), các khối lớp 3 đến 9`} />
         <Card href="#/giao-vien/ngan-hang" icon="🗂️" title="Quản lý ngân hàng câu hỏi" text={`${s.total} câu: ${s.approved} đã duyệt, ${s.pending} chờ duyệt`} />
         <Card href="#/giao-vien/nhap" icon="📥" title="Nhập ngân hàng câu hỏi" text="Chọn lớp, bộ sách, bài, rồi nhập JSON" />

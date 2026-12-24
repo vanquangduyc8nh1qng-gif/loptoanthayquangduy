@@ -31,22 +31,18 @@ for (const teacher of [false, true]) {
 .login-shell{max-width:480px;min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;margin:auto;padding:32px 20px}
 .login-shell h1{font-size:32px;margin:16px 0}.login-shell .button{width:100%;border:0;margin:12px 0 0;background:var(--blue);color:white;box-shadow:none;font-size:16px;padding:14px;font-weight:600}
 .login-shell .panel{padding:28px}.login-shell input{min-height:48px}.login-shell .field{gap:8px;margin:20px 0}.login-brand{color:var(--ink);text-decoration:none;font-weight:600}
-.login-subtitle{color:var(--muted);margin:0 0 24px}.login-shell .back{margin-top:20px}.login-shell .note:empty{display:none}
+.login-subtitle{color:var(--muted);margin:0 0 24px}.login-shell .back{margin-top:20px}.login-shell .note:empty{display:none}.login-shell .meta a{color:var(--blue)}
+.nut-phu{display:block;text-align:center;padding:12px;border:2px solid var(--blue);border-radius:16px;color:var(--blue);font-weight:700;text-decoration:none}
 </style></head><body><main class="login-shell"><a class="login-brand" href="/">Lớp Toán Thầy Quang Duy</a>
 <h1>Góc giáo viên</h1><p class="login-subtitle">Đăng nhập để quản lý bài học và ngân hàng câu hỏi</p>
 <section class="panel"><p class="note bad" role="alert">{{ERROR}}</p><form method="post" action="/api/teacher">
 <label class="field" for="username">Tài khoản<input id="username" name="username" autocomplete="username" required maxlength="100" autocapitalize="none" spellcheck="false"></label>
 <label class="field" for="password">Mật khẩu<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
 <button class="button" type="submit">Đăng nhập</button></form></section><a class="back" href="/">← Về trang học sinh</a></main></body></html>`);
-  if (teacher) writeFileSync(`${dir}/dang-nhap.html`, readFileSync(`${dir}/login.html`, 'utf8') // trang đăng nhập của học sinh, cùng kiểu với trang của giáo viên
-    .replace(/<title>.*?<\/title>/, '<title>Đăng nhập · Lớp Toán Thầy Quang Duy</title><meta name="robots" content="noindex">')
-    .replace(/<main[\s\S]*<\/main>/, `<main class="login-shell"><span class="login-brand">Lớp Toán Thầy Quang Duy</span>
-<h1>Đăng nhập để vào học</h1><p class="login-subtitle">Dùng tài khoản thầy cô cấp cho em</p>
-<section class="panel"><p class="note bad" role="alert">{{ERROR}}</p><form method="post" action="/api/hoc-sinh"><input type="hidden" name="tiep" value="{{TIEP}}">
-<label class="field" for="tk">Tài khoản<input id="tk" name="tk" value="{{TK}}" autocomplete="username" required maxlength="40" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
-<label class="field" for="mk">Mật khẩu<input id="mk" name="mk" type="password" autocomplete="current-password" required maxlength="60"></label>
-<button class="button" type="submit">Vào học</button></form><p class="meta">Chưa có tài khoản hoặc quên mật khẩu thì hỏi thầy cô.</p></section><a class="back" href="/giao-vien#/giao-vien">Góc giáo viên →</a></main>`));
+  if (teacher) writeFileSync(`${dir}/dang-nhap.html`, readFileSync(`${dir}/login.html`, 'utf8') // khung chung cho các trang đăng nhập, đăng ký, quên mật khẩu, nhập mã của học sinh; nội dung ở server/hoc-sinh.js
+    .replace(/<title>.*?<\/title>/, '<title>{{TIEUDE}} · Lớp Toán Thầy Quang Duy</title><meta name="robots" content="noindex">')
+    .replace(/<main[\s\S]*<\/main>/, '<main class="login-shell"><span class="login-brand">Lớp Toán Thầy Quang Duy</span>{{THAN}}<a class="back" href="/giao-vien#/giao-vien">Góc giáo viên →</a></main>'));
   console.log(`Đã tạo ${dir}/index.html${teacher ? ' (chỉ máy chủ được phục vụ sau khi đăng nhập)' : ''}`);
 }
 if (existsSync('public')) cpSync('public', 'dist', { recursive: true }); // trang tĩnh kèm theo, hiện có trò Đấu Trí (/dau-tri)
-for (const f of ['bank-domain', 'de-domain', 'hs-domain']) await esbuild.build({ entryPoints: [`server/${f}.ts`], bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile: `.teacher-build/${f}.mjs`, minify: true });
+for (const f of ['bank-domain', 'de-domain']) await esbuild.build({ entryPoints: [`server/${f}.ts`], bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile: `.teacher-build/${f}.mjs`, minify: true });

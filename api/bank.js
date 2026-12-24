@@ -23,7 +23,7 @@ export default async function handler(req, res) {
     const teacher = await isTeacherSession(req);
     if (url.searchParams.get('view') === 'teacher' && !teacher) return send(401, { error: 'Vui lòng đăng nhập giáo viên.' });
     if (req.method === 'GET') {
-      if (!teacher && !await hocSinhCon(req, res, khoHs)) return send(401, { error: 'Hãy đăng nhập bằng tài khoản thầy cô cấp.' });
+      if (!teacher && !await hocSinhCon(req, res, khoHs)) return send(401, { error: 'Hãy đăng nhập và nhập mã vào lớp thầy cô cấp.' });
       const { document, etag, unchanged } = await readDocument(req.headers['if-none-match']);
       res.setHeader('ETag', etag || '"bank-seed-v1"');
       if (unchanged) { res.statusCode = 304; return res.end(); }

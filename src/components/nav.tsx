@@ -27,12 +27,12 @@ const TEACHER_LINKS: [string, string, string][] = [
   ['teacher', '#/giao-vien', 'Tổng quan'], ['teacherHocSinh', '#/giao-vien/hoc-sinh', 'Học sinh'], ['teacherBank', '#/giao-vien/ngan-hang', 'Câu hỏi'], ['teacherDe', '#/giao-vien/de-dau-tri', 'Đề Đấu Trí'], ['teacherPrograms', '#/giao-vien/chuong-trinh', 'Chương trình'], ['teacherData', '#/giao-vien/du-lieu', 'Sao lưu'],
 ];
 
-/** Tên học sinh đang đăng nhập và nút đăng xuất; chưa biết là ai (giáo viên xem thử, mở trên máy không có máy chủ) thì là nút Giáo viên. */
+/** Tên học sinh đang đăng nhập và nút Thoát; giáo viên xem thử hoặc mở trên máy không có máy chủ thì là nút Giáo viên. */
 function HocSinh() {
   const [ten, setTen] = useState('');
   useEffect(() => { fetch('/api/hoc-sinh?action=toi', { cache: 'no-store', credentials: 'same-origin' }).then((r) => r.json()).then((x: { ten?: string }) => setTen(x.ten ?? '')).catch(() => { /* không có máy chủ */ }); }, []);
   if (!ten) return <a className="teacher-link" href="/giao-vien#/giao-vien"><Icon name="teacher" />Giáo viên</a>;
-  return <form className="hoc-sinh" method="post" action="/api/hoc-sinh?action=ra"><span title={ten}>{ten.split(' ').slice(-2).join(' ')}</span><button className="small" type="submit">Đăng xuất</button></form>;
+  return <form className="hoc-sinh" method="post" action="/api/hoc-sinh?action=ra"><span title={ten}>{ten.split(' ').slice(-2).join(' ')}</span><button className="small" type="submit">Thoát</button></form>;
 }
 
 export function TopNav({ route }: { route: Route }) {

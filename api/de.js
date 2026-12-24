@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     const cuaThay = new URL(req.url, `https://${req.headers.host}`).searchParams.get('view') === 'teacher';
     if (req.method === 'GET') {
       if (cuaThay && !await isTeacherSession(req)) return send(401, { error: 'Vui lòng đăng nhập giáo viên.' });
-      if (!cuaThay && !await hocSinhCon(req, res, khoHs) && !await isTeacherSession(req)) return send(401, { error: 'Hãy đăng nhập bằng tài khoản thầy cô cấp.' });
+      if (!cuaThay && !await hocSinhCon(req, res, khoHs) && !await isTeacherSession(req)) return send(401, { error: 'Hãy đăng nhập và nhập mã vào lớp thầy cô cấp.' });
       const { kho } = await docKho();
       return send(200, cuaThay ? kho : congKhai(kho));
     }

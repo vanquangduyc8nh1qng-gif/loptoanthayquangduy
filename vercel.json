@@ -9,10 +9,13 @@
     "api/teacher.js": { "includeFiles": ".teacher-build/*.html" },
     "api/bank.js": { "includeFiles": ".teacher-build/bank-domain.mjs" },
     "api/de.js": { "includeFiles": ".teacher-build/de-domain.mjs" },
-    "api/hoc-sinh.js": { "includeFiles": ".teacher-build/{dang-nhap.html,hs-domain.mjs}" }
+    "api/hoc-sinh.js": { "includeFiles": ".teacher-build/dang-nhap.html" }
   },
   "rewrites": [
-    { "source": "/dang-nhap", "destination": "/api/hoc-sinh" },
+    { "source": "/dang-nhap", "destination": "/api/hoc-sinh?trang=dang-nhap" },
+    { "source": "/dang-ky", "destination": "/api/hoc-sinh?trang=dang-ky" },
+    { "source": "/quen-mat-khau", "destination": "/api/hoc-sinh?trang=quen-mat-khau" },
+    { "source": "/nhap-ma", "destination": "/api/hoc-sinh?trang=nhap-ma" },
     { "source": "/giao-vien", "destination": "/api/teacher" },
     { "source": "/giao-vien/:path*", "destination": "/api/teacher" }
   ],
