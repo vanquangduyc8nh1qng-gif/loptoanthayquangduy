@@ -71,7 +71,7 @@ function Thi({ luot, tl, chon, ket, em }: P & { em: Em }) {
 /** Đầu tờ bài đã làm: tên em, tên đề, khung điểm và lời phê. */
 const DauBai = ({ luot, em, k }: { luot: Luot; em: Em; k?: { diem: number; dung: number; tong: number } }) => <>
   <header><p><b>LỚP TOÁN THẦY QUANG DUY</b><br />Họ và tên: <span className="viet-tay">{em.ten || 'Khách'}</span></p><h1 tabIndex={-1}>{luot.ten}</h1></header>
-  {k && <div className="khung-diem"><div><small>Điểm</small><b>{vietDiem(k.diem)}</b></div><div><small>Lời phê</small><p>{LOI_PHE(k.diem)}</p><span>Đúng {k.dung} trên {k.tong} câu.</span></div></div>}
+  {k && <div className="khung-diem"><div><small>Điểm</small><b>{vietDiem(k.diem)}</b></div><div><small>Lời phê</small><p>{k.diem < 5 && luot.kieu === 'thay' && !luot.on ? 'Em xem lại bài học phần này nhé.' : LOI_PHE(k.diem)}</p><span>Đúng {k.dung} trên {k.tong} câu.</span></div></div>}
 </>;
 
 /** Đề kiểm tra: gửi bài lên máy chủ, nhận về điểm và câu nào đúng, câu nào sai. Đáp án chỉ có khi thầy công bố. */

@@ -36,7 +36,8 @@ export const LOP3: Bai[] = [
   { ten: 'Đo lường và thời gian', hinh: 'dongHo', nho: [
     'Độ dài: 1 km = 1 000 m; 1 m = 10 dm = 100 cm; 1 cm = 10 mm.',
     'Khối lượng: 1 kg = 1 000 g. Dung tích: 1 l = 1 000 ml.',
-    'Thời gian: 1 giờ = 60 phút; 1 ngày = 24 giờ; 1 tuần = 7 ngày.',
+    'Nhiệt độ đo bằng độ C, viết là °C.',
+    'Thời gian: 1 giờ = 60 phút; 1 ngày = 24 giờ; 1 tuần = 7 ngày; 1 năm = 12 tháng.',
     'Trên mặt đồng hồ, kim dài đi từ số này sang số kế tiếp là **5 phút**.'],
     vd: { de: 'Bao gạo nặng 6 kg 300 g. Lấy ra 2 000 g. Trong bao còn bao nhiêu gam?', giai: ['Đổi 6 kg 300 g = 6 000 g + 300 g = 6 300 g.', 'Còn lại: 6 300 − 2 000 = 4 300 (g).', '**Đáp số: 4 300 g.**'] },
     meo: 'Đổi hết về một đơn vị trước, rồi mới cộng trừ.' },
@@ -53,6 +54,7 @@ export const LOP3: Bai[] = [
     vd: { de: 'Cả lớp góp 32 quyển sách. Tổ Một góp 12 quyển, tổ Hai góp 9 quyển, còn lại là tổ Ba. Tổ Ba góp bao nhiêu quyển?', giai: ['Hai tổ đầu góp: 12 + 9 = 21 (quyển).', 'Tổ Ba góp: 32 − 21 = 11 (quyển).', '**Đáp số: 11 quyển.**'] } },
   { ten: 'Hình tròn, hình khối, biểu thức số', hinh: 'tron', nho: [
     'Đường kính dài **gấp đôi** bán kính.',
+    'Góc vuông thì kiểm tra bằng **ê ke**. Hình chữ nhật và hình vuông đều có 4 góc vuông.',
     'Trung điểm chia đoạn thẳng thành **hai phần bằng nhau**.',
     'Khối lập phương và khối hộp chữ nhật đều có 6 mặt, 8 đỉnh, 12 cạnh.',
     'Biểu thức có ngoặc: tính **trong ngoặc trước**. Không có ngoặc: **nhân chia trước, cộng trừ sau**.'],
@@ -62,6 +64,7 @@ export const LOP3: Bai[] = [
     'Các hàng từ phải sang trái: đơn vị, chục, trăm, nghìn, chục nghìn.',
     '10 nghìn = 1 chục nghìn; 10 chục nghìn = 100 000.',
     'So sánh hai số: số nào **nhiều chữ số hơn** thì lớn hơn; bằng nhau thì so từng hàng từ trái sang phải.',
+    'Chữ số La Mã: I là 1, V là 5, X là 10. Đứng bên phải thì cộng thêm: VI là 6; đứng bên trái thì bớt đi: IV là 4, IX là 9.',
     'Làm tròn đến hàng nghìn: nhìn chữ số hàng trăm. **Từ 5 trở lên** thì làm tròn lên, **bé hơn 5** thì làm tròn xuống.'],
     vd: { de: 'Làm tròn số 92 573 đến hàng nghìn.', giai: ['Chữ số hàng trăm là 5.', '5 thì làm tròn lên: 92 nghìn thành 93 nghìn.', '**Kết quả: 93 000.**'] } },
 ];
@@ -82,7 +85,7 @@ export const LOP4: Bai[] = [
     vd: { de: 'Tính {4/6} + {2/12}.', giai: ['Mẫu số chung là 12: {4/6} = {8/12}.', '{8/12} + {2/12} = {10/12}.', 'Rút gọn, chia cả tử và mẫu cho 2: {10/12} = {5/6}.', '**Kết quả: {5/6}.**'] },
     meo: 'Tính xong nhớ xem còn rút gọn được không.' },
   { ten: 'Góc, hình bình hành, hình thoi và diện tích', hinh: 'goc', nho: [
-    'Góc nhọn bé hơn 90°. Góc vuông bằng 90°. Góc tù lớn hơn 90° và bé hơn 180°. Góc bẹt bằng 180°.',
+    'Đo góc bằng **thước đo góc**, đơn vị là độ (°). Góc nhọn bé hơn 90°. Góc vuông bằng 90°. Góc tù lớn hơn 90° và bé hơn 180°. Góc bẹt bằng 180°.',
     'Hai đường thẳng **vuông góc** cắt nhau tạo thành góc vuông. Hai đường thẳng **song song** không bao giờ cắt nhau.',
     'Hình bình hành có hai cặp cạnh đối diện song song và bằng nhau. Hình thoi còn có **bốn cạnh bằng nhau**.',
     'Hình chữ nhật: diện tích = dài × rộng, các số đo phải cùng đơn vị.'],
@@ -104,7 +107,8 @@ export const LOP4: Bai[] = [
   { ten: 'Đọc biểu đồ và dãy số liệu', hinh: 'cot', nho: [
     'Biểu đồ cột: **chiều cao của cột** cho biết số liệu, đọc theo vạch chia ở bên trái.',
     'Đọc tên biểu đồ, tên hai trục và đơn vị trước khi trả lời.',
-    'Muốn biết hơn kém bao nhiêu thì lấy hai số liệu trừ nhau.'],
+    'Muốn biết hơn kém bao nhiêu thì lấy hai số liệu trừ nhau.',
+    'Số lần xuất hiện của một sự kiện: đếm xem sự kiện đó xảy ra mấy lần trong các lần thử. Tung đồng xu 10 lần, 6 lần ra mặt sấp thì mặt sấp xuất hiện 6 lần.'],
     vd: { de: 'Bốn ngày thu gom lần lượt 19, 12, 16, 19 kg giấy. Muốn đạt 100 kg thì ngày thứ năm phải thu thêm bao nhiêu?', giai: ['Bốn ngày đầu: 19 + 12 + 16 + 19 = 66 (kg).', 'Còn thiếu: 100 − 66 = 34 (kg).', '**Đáp số: 34 kg.**'] } },
   { ten: 'Phân số trong thực tế', hinh: 'phanSo', nho: [
     'Tìm phân số của một số: lấy số đó **nhân với phân số**. Chẳng hạn {2/3} của 18 là 18 × {2/3} = 12.',
@@ -136,9 +140,9 @@ export const LOP5: Bai[] = [
     meo: 'Chia cho số bé hơn 1 thì kết quả lớn hơn số bị chia.' },
   { ten: 'Tỉ số phần trăm', nho: [
     'a% nghĩa là {a/100}. Chẳng hạn 25% = {25/100} = 0,25.',
-    'Tìm tỉ số phần trăm của a và b: tính **a : b**, nhân 100 rồi viết thêm kí hiệu %.',
+    'Tìm tỉ số phần trăm của a và b: tìm thương của **a : b**, nhân thương đó với 100 rồi viết thêm kí hiệu %.',
     'Tìm a% của một số: lấy số đó **chia 100 rồi nhân a**.',
-    'Biết a% của một số, tìm số đó: lấy giá trị đã biết **chia a rồi nhân 100**.'],
+    '**Mở rộng**, biết a% của một số, tìm số đó: lấy giá trị đã biết **chia a rồi nhân 100**.'],
     vd: { de: 'Cái cặp giá 300 nghìn đồng, giảm 25%. Giá sau khi giảm là bao nhiêu?', giai: ['Số tiền giảm: 300 : 100 × 25 = 75 (nghìn đồng).', 'Giá sau khi giảm: 300 − 75 = 225 (nghìn đồng).', '**Đáp số: 225 nghìn đồng.**'] },
     meo: 'Giảm 25% tức là còn trả 75%.' },
   { ten: 'Diện tích tam giác, hình thang, hình tròn', hinh: 'tamGiac', nho: [
@@ -150,13 +154,14 @@ export const LOP5: Bai[] = [
     meo: 'Đừng quên chia 2 ở tam giác và hình thang.' },
   { ten: 'Vận tốc, quãng đường, thời gian', hinh: 'quangDuong', nho: [
     'v = s : t; s = v × t; t = s : v.',
+    'Cộng, trừ số đo thời gian: tính riêng giờ, riêng phút; đủ **60 phút** thì đổi thành 1 giờ.',
     'Vận tốc km/giờ thì quãng đường tính bằng km và thời gian tính bằng giờ.',
-    'Đi **ngược chiều** gặp nhau: thời gian = khoảng cách : **tổng** hai vận tốc.',
-    'Đi **cùng chiều** đuổi nhau: thời gian = khoảng cách : **hiệu** hai vận tốc.'],
+    '**Mở rộng**, đi **ngược chiều** gặp nhau: thời gian = khoảng cách : **tổng** hai vận tốc.',
+    '**Mở rộng**, đi **cùng chiều** đuổi nhau: thời gian = khoảng cách : **hiệu** hai vận tốc.'],
     vd: { de: 'Hai xe cách nhau 260 km, chạy ngược chiều với vận tốc 50 km/giờ và 15 km/giờ. Sau mấy giờ thì gặp nhau?', giai: ['Mỗi giờ hai xe lại gần nhau: 50 + 15 = 65 (km).', 'Thời gian gặp nhau: 260 : 65 = 4 (giờ).', '**Đáp số: 4 giờ.**'] },
     meo: '30 phút là 0,5 giờ, không phải 0,3 giờ.' },
   { ten: 'Tỉ số, tỉ lệ bản đồ, tổng tỉ và hiệu tỉ', nho: [
-    'Tỉ số của a và b là a : b, viết là {a/b}.',
+    'Tỉ số của a và b (b khác 0) là a : b, viết là {a/b}.',
     'Bản đồ tỉ lệ 1 : 1 000 nghĩa là 1 cm trên bản đồ ứng với 1 000 cm ngoài thực tế.',
     'Biết **tổng và tỉ số**: tính tổng số phần, tìm một phần, rồi tìm từng số.',
     'Biết **hiệu và tỉ số**: tính hiệu số phần, tìm một phần, rồi tìm từng số.'],
@@ -166,7 +171,7 @@ export const LOP5: Bai[] = [
     '1 m³ = 1 000 dm³; 1 dm³ = 1 000 cm³. Hai đơn vị thể tích liền nhau hơn kém **1 000 lần**.',
     '1 lít = 1 dm³.',
     'Thể tích hình hộp chữ nhật = dài × rộng × cao. Hình lập phương = cạnh × cạnh × cạnh.',
-    'Diện tích xung quanh hình hộp = chu vi đáy × chiều cao. Diện tích toàn phần hình lập phương = cạnh × cạnh × 6.'],
+    'Hình hộp chữ nhật: diện tích xung quanh = chu vi đáy × chiều cao; diện tích toàn phần = diện tích xung quanh + diện tích hai đáy. Diện tích toàn phần hình lập phương = cạnh × cạnh × 6.'],
     vd: { de: 'Hình lập phương có diện tích toàn phần 150 cm². Tính thể tích.', giai: ['Diện tích một mặt: 150 : 6 = 25 (cm²).', '25 = 5 × 5 nên cạnh dài 5 cm.', 'Thể tích: 5 × 5 × 5 = 125 (cm³).', '**Đáp số: 125 cm³.**'] } },
   { ten: 'Biểu đồ hình quạt và số lần xuất hiện', hinh: 'quat', nho: [
     'Cả hình tròn trong biểu đồ hình quạt ứng với **100%**.',

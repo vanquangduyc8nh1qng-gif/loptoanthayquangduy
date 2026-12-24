@@ -84,7 +84,8 @@ export function TeacherDe() {
     setBusy(false);
   };
   const congBo = async (d: De) => {
-    const n = new Set(nop.filter((b) => b.de === d.id && b.ban === d.ban).map((b) => b.hs)).size;
+    let moi = nop; try { moi = await goiNop(); setNop(moi); } catch (e) { return setMsg({ ok: false, text: (e as Error).message }); } // đếm trên bảng điểm mới nhất, vì công bố rồi thì em chưa nộp không nộp được nữa
+    const n = new Set(moi.filter((b) => b.de === d.id && b.ban === d.ban).map((b) => b.hs)).size;
     if (!window.confirm(`Công bố đáp án đề "${d.de.ten}"? Đã có ${n} em nộp. Từ lúc này các em xem được đáp án, chơi được đề trong Đấu Trí, và em nào chưa nộp thì không nộp lấy điểm được nữa.`)) return;
     setBusy(true);
     try { const r = await goi({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lam: 'cong-bo', id: d.id }) }); setDs(r.ds); setN((o) => (o.id === d.id ? { ...o, mo: true } : o)); setMsg({ ok: true, text: `Đã công bố đáp án đề "${d.de.ten}".` }); }
@@ -109,7 +110,7 @@ export function TeacherDe() {
         {ds && !ds.length && <p>Chưa có đề nào.</p>}
         {!!ds?.length && <ul className="de-ds">{ds.map((d) => (
           <li key={d.id}><span><b>{d.de.ten}</b><br /><small>Lớp {d.lop} · {d.de.cau.length} câu · {d.mo ? 'luyện tập, có đáp án' : 'kiểm tra, đang giấu đáp án'} · đăng {new Date(d.luc).toLocaleString('vi-VN')}</small></span>
-            <span className="rowbtns"><button type="button" className="small" aria-expanded={xem === d.id} onClick={() => setXem(xem === d.id ? '' : d.id)}>Bảng điểm ({new Set(nop.filter((b) => b.de === d.id).map((b) => b.hs)).size})</button><button type="button" className="small" onClick={() => moDe(d)}>Sửa</button>{d.mo ? <button type="button" className="small" onClick={() => void chep(d)}>Đường dẫn Đấu Trí</button> : <button type="button" className="small" disabled={busy} onClick={() => void congBo(d)}>Công bố đáp án</button>}<button type="button" className="small" disabled={busy} onClick={() => void xoa(d)}>Xóa</button></span>{xem === d.id && <div className="bang-diem"><BangDiem tat={nop.filter((b) => b.de === d.id)} ban={d.ban} tong={d.de.cau.length} lai={(b) => void choLamLai(b)} /></div>}</li>))}</ul>}
+            <span className="rowbtns"><button type="button" className="small" aria-expanded={xem === d.id} onClick={() => { setXem(xem === d.id ? '' : d.id); if (xem !== d.id) goiNop().then(setNop).catch((e: Error) => setMsg({ ok: false, text: e.message })); }}>Bảng điểm ({new Set(nop.filter((b) => b.de === d.id).map((b) => b.hs)).size})</button><button type="button" className="small" onClick={() => moDe(d)}>Sửa</button>{d.mo ? <button type="button" className="small" onClick={() => void chep(d)}>Đường dẫn Đấu Trí</button> : <button type="button" className="small" disabled={busy} onClick={() => void congBo(d)}>Công bố đáp án</button>}<button type="button" className="small" disabled={busy} onClick={() => void xoa(d)}>Xóa</button></span>{xem === d.id && <div className="bang-diem"><BangDiem tat={nop.filter((b) => b.de === d.id)} ban={d.ban} tong={d.de.cau.length} lai={(b) => void choLamLai(b)} /></div>}</li>))}</ul>}
       </section>
       <section className="panel">
         <h2 ref={khung}>{n.id ? 'Sửa đề đã đăng' : 'Đề mới'}</h2>
@@ -138,7 +139,7 @@ export function TeacherDe() {
             <select value={n.lop || ''} onChange={(e) => sua({ lop: Number(e.target.value) })}><option value="">Chọn lớp</option>{LOPS.map((g) => <option key={g} value={g}>Lớp {g}</option>)}</select>
           </label>
           <label>Dùng để
-            <select value={n.mo ? '1' : '0'} onChange={(e) => sua({ mo: e.target.value === '1' })}><option value="0">Kiểm tra lấy điểm, giấu đáp án</option><option value="1">Luyện tập và chơi Đấu Trí, có đáp án</option></select>
+            <select value={n.mo ? '1' : '0'} onChange={(e) => sua({ mo: e.target.value === '1' })}><option value="0">Kiểm tra lấy điểm</option><option value="1">Luyện tập, chơi Đấu Trí</option></select>
           </label>
           <label>Giây cho mỗi câu (trong Đấu Trí)
             <input type="number" min={10} max={180} value={n.giay} onChange={(e) => sua({ giay: Number(e.target.value) })} />

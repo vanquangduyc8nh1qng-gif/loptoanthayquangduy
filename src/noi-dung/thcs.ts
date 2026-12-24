@@ -7,12 +7,13 @@ export const LOP6: Bai[] = [
     'Số nguyên gồm số nguyên âm, số 0 và số nguyên dương. Trên trục số, số nằm **bên trái thì bé hơn**.',
     'Cộng hai số cùng dấu: cộng phần số, giữ dấu chung. Khác dấu: lấy phần số lớn trừ phần số bé, giữ dấu của số có phần số lớn hơn.',
     'Trừ một số là **cộng với số đối**: a − b = a + (−b).',
+    'Bỏ ngoặc: trước ngoặc có dấu cộng thì **giữ nguyên dấu** các số hạng, có dấu trừ thì **đổi dấu** tất cả.',
     'Nhân, chia: **cùng dấu ra dương, khác dấu ra âm**.'],
     vd: { de: 'Tính 9 − 7 · (−5) − 10.', giai: ['Nhân trước: 7 · (−5) = −35.', '9 − (−35) − 10 = 9 + 35 − 10.', '9 + 35 − 10 = 34.', '**Kết quả: 34.**'] },
     meo: 'Hai dấu trừ đứng liền nhau thì thành dấu cộng.' },
   { ten: 'Lũy thừa, ước và bội, ƯCLN và BCNN', nho: [
     'a^{n} là tích của n thừa số a: 4^{3} = 4 · 4 · 4 = 64.',
-    'Chia hết cho 2: tận cùng là số chẵn. Cho 5: tận cùng là 0 hoặc 5. Cho 3, cho 9: **tổng các chữ số** chia hết cho 3, cho 9.',
+    'Chia hết cho 2: chữ số tận cùng là 0, 2, 4, 6 hoặc 8. Cho 5: tận cùng là 0 hoặc 5. Cho 3, cho 9: **tổng các chữ số** chia hết cho 3, cho 9.',
     'ƯCLN: phân tích ra thừa số nguyên tố, lấy các thừa số **chung** với số mũ **nhỏ nhất**.',
     'BCNN: lấy các thừa số **chung và riêng** với số mũ **lớn nhất**.'],
     vd: { de: 'Tuyến buýt A cứ 12 phút có một chuyến, tuyến B cứ 18 phút có một chuyến. Hai tuyến vừa cùng rời bến. Sau ít nhất bao nhiêu phút lại cùng rời bến?', giai: ['Số phút cần tìm là BCNN(12, 18).', '12 = 2^{2} · 3 và 18 = 2 · 3^{2}.', 'BCNN(12, 18) = 2^{2} · 3^{2} = 36.', '**Đáp số: 36 phút.**'] },
@@ -31,6 +32,7 @@ export const LOP6: Bai[] = [
     vd: { de: 'Tìm x biết 29 − 7x = 64.', giai: ['Coi 7x là số trừ: 7x = 29 − 64.', '29 − 64 = −35 nên 7x = −35.', 'x = −35 : 7 = −5.', '**Kết quả: x = −5.**'] },
     meo: 'Thay x vừa tìm được vào đề để thử lại, chỉ mất 5 giây.' },
   { ten: 'Điểm, đoạn thẳng, góc', hinh: 'doanThang', nho: [
+    'Qua hai điểm phân biệt có **một và chỉ một** đường thẳng.',
     'M nằm giữa A và B thì AM + MB = AB.',
     'M là **trung điểm** của AB khi M nằm giữa A, B và AM = MB = AB : 2.',
     'Góc nhọn bé hơn 90°, góc vuông 90°, góc tù từ trên 90° đến dưới 180°, góc bẹt 180°.',
@@ -112,12 +114,14 @@ export const LOP7: Bai[] = [
     'Hai góc đối đỉnh thì bằng nhau. Tia phân giác chia góc thành hai góc bằng nhau.',
     'Hai đường thẳng song song bị cắt: góc **so le trong bằng nhau**, góc **đồng vị bằng nhau**.',
     'Tam giác bằng nhau khi: cạnh – cạnh – cạnh, cạnh – góc – cạnh, góc – cạnh – góc.',
+    'Hai tam giác **vuông** còn bằng nhau khi có: cạnh huyền và một góc nhọn, hoặc cạnh huyền và một cạnh góc vuông bằng nhau.',
     'Viết △ABC = △MNP thì các đỉnh tương ứng theo **đúng thứ tự**: AB = MN, BC = NP, CA = PM.',
     'Tam giác cân có hai góc ở đáy bằng nhau.'],
     vd: { de: 'Cho △ABC = △DEF. Biết góc A = 80°, góc E = 30°. Tính góc C.', giai: ['Hai tam giác bằng nhau nên góc B = góc E = 30°.', 'Góc C = 180° − 80° − 30° = 70°.', '**Kết quả: 70°.**'] } },
   { ten: 'Quan hệ các cạnh trong tam giác, hình lăng trụ', hinh: 'langTru', nho: [
     'Bất đẳng thức tam giác: **tổng hai cạnh luôn lớn hơn cạnh còn lại**.',
-    'Ba đường trung tuyến gặp nhau tại **trọng tâm** G, và AG = {2/3} AM.',
+    'Trong một tam giác, đối diện với **cạnh lớn hơn là góc lớn hơn** và ngược lại. Đường vuông góc ngắn hơn mọi đường xiên kẻ từ cùng một điểm.',
+    'Ba đường trung tuyến gặp nhau tại **trọng tâm** G; AM là trung tuyến thì AG = {2/3} AM. Điểm chung của ba đường phân giác **cách đều ba cạnh**, của ba đường trung trực **cách đều ba đỉnh**.',
     'Hình lăng trụ đứng: diện tích xung quanh = chu vi đáy · chiều cao; thể tích = diện tích đáy · chiều cao.'],
     vd: { de: 'Tam giác cân có hai cạnh dài 7 cm và 20 cm. Tính chu vi.', giai: ['Nếu hai cạnh bên là 7 cm: 7 + 7 = 14, bé hơn 20 nên không thành tam giác.', 'Vậy hai cạnh bên dài 20 cm.', 'Chu vi: 20 + 20 + 7 = 47 (cm).', '**Đáp số: 47 cm.**'] },
     meo: 'Thử tổng hai cạnh ngắn hơn với cạnh dài nhất là đủ.' },
@@ -158,9 +162,10 @@ export const LOP8: Bai[] = [
     meo: 'Chỉ rút gọn được nhân tử chung, không gạch được số hạng.' },
   { ten: 'Tam giác đồng dạng, hình chóp đều', hinh: 'dongDang', nho: [
     'Hai tam giác đồng dạng có các góc bằng nhau và các cạnh tương ứng **tỉ lệ**.',
+    'Hai tam giác đồng dạng khi: ba cạnh tỉ lệ; hai cạnh tỉ lệ và góc xen giữa bằng nhau; hoặc **hai góc bằng nhau**.',
     'Đường trung bình của tam giác song song với cạnh thứ ba và **bằng nửa** cạnh đó.',
     'Tỉ số đồng dạng là k thì tỉ số chu vi là k, tỉ số diện tích là **k^{2}**.',
-    'Thể tích hình chóp đều = {1/3} · diện tích đáy · chiều cao.'],
+    'Hình chóp đều: thể tích = {1/3} · diện tích đáy · chiều cao; diện tích xung quanh = nửa chu vi đáy · trung đoạn.'],
     vd: { de: 'Cọc cao 4 m có bóng dài 5 m. Cùng lúc đó, một cái cây có bóng dài 20 m. Cây cao bao nhiêu mét?', giai: ['Tia nắng tạo thành hai tam giác vuông đồng dạng.', 'Tỉ số hai bóng: 20 : 5 = 4.', 'Chiều cao cây: 4 · 4 = 16 (m).', '**Đáp số: 16 m.**'] } },
   { ten: 'Xác suất của biến cố', nho: [
     'Xác suất = {số kết quả thuận lợi/tổng số kết quả có thể}, khi các kết quả đồng khả năng.',
@@ -176,7 +181,7 @@ export const LOP8: Bai[] = [
     meo: 'Rút gọn trước rồi mới thay số, nhanh hơn nhiều.' },
   { ten: 'Tứ giác và định lí Thalès', hinh: 'thales', nho: [
     'Tổng bốn góc của tứ giác bằng 360°.',
-    'Hình bình hành: góc đối bằng nhau, hai đường chéo cắt nhau tại **trung điểm** mỗi đường. Hình chữ nhật: hai đường chéo bằng nhau.',
+    'Hình bình hành: góc đối bằng nhau, hai đường chéo cắt nhau tại **trung điểm** mỗi đường. Hình chữ nhật: hai đường chéo bằng nhau. Hình thoi: hai đường chéo vuông góc. Hình vuông có cả hai tính chất đó.',
     'Định lí Thalès: MN // BC thì {AM/AB} = {AN/AC} và {AM/MB} = {AN/NC}.',
     'Đường phân giác AD của tam giác ABC: {DB/DC} = {AB/AC}.'],
     vd: { de: 'Tam giác ABC có MN // BC, M trên AB, N trên AC. Biết AM = 12 cm, MB = 16 cm, AN = 15 cm. Tính NC.', giai: ['Theo định lí Thalès: {AM/MB} = {AN/NC}.', 'NC = 15 · 16 : 12.', '15 · 16 : 12 = 20.', '**Đáp số: 20 cm.**'] } },
@@ -187,7 +192,8 @@ export const LOP9: Bai[] = [
     '√[A] xác định khi **A ≥ 0**. Với mọi A: √[A^{2}] = |A|.',
     '√[A · B] = √[A] · √[B] với A ≥ 0, B ≥ 0.',
     'Đưa thừa số ra ngoài dấu căn: √[20] = √[4 · 5] = 2√[5].',
-    'Trục căn thức ở mẫu: nhân cả tử và mẫu với căn hoặc với **biểu thức liên hợp**.'],
+    'Trục căn thức ở mẫu: nhân cả tử và mẫu với căn hoặc với **biểu thức liên hợp**.',
+    'Căn bậc ba của a là số x sao cho x^{3} = a, số âm cũng có căn bậc ba: ³√[64] = 4, ³√[−8] = −2.'],
     vd: { de: 'Rút gọn √[45] + √[20] + 2√[5].', giai: ['√[45] = √[9 · 5] = 3√[5]; √[20] = √[4 · 5] = 2√[5].', 'Cộng các căn giống nhau: 3√[5] + 2√[5] + 2√[5].', '**Kết quả: 7√[5].**'] },
     meo: '√[a] + √[b] không bằng √[a + b].' },
   { ten: 'Phương trình bậc hai và định lí Viète', nho: [
@@ -205,8 +211,9 @@ export const LOP9: Bai[] = [
   { ten: 'Tỉ số lượng giác, tiếp tuyến và cung tròn', hinh: 'tamGiacVuong', nho: [
     'sin α = {đối/huyền}; cos α = {kề/huyền}; tan α = {đối/kề}; cot α = {kề/đối}.',
     'sin 30° = {1/2}; cos 60° = {1/2}; sin 45° = {√[2]/2}; sin 60° = {√[3]/2}; tan 45° = 1.',
+    'Hai góc phụ nhau: sin góc này bằng cos góc kia. Cạnh góc vuông = cạnh huyền · sin góc đối = cạnh huyền · cos góc kề.',
     'Tiếp tuyến **vuông góc** với bán kính tại tiếp điểm.',
-    'Độ dài cung n° của đường tròn bán kính R: l = {πRn/180}.'],
+    'Cung n° của đường tròn bán kính R dài l = {πRn/180}; hình quạt tròn n° có diện tích S = {πR^{2}n/360}.'],
     vd: { de: 'Đường tròn bán kính 10 cm, dây AB cách tâm 6 cm. Tính độ dài dây AB.', giai: ['Kẻ OH vuông góc với AB, H là trung điểm của AB và OH = 6 cm.', 'AH^{2} = 10^{2} − 6^{2} = 64 nên AH = 8 (cm).', 'AB = 2 · 8 = 16 (cm).', '**Đáp số: 16 cm.**'] },
     meo: 'Nhớ câu: sin đi học (đối/huyền), cos không hư (kề/huyền), tan đoàn kết (đối/kề), cot kết đoàn (kề/đối).' },
   { ten: 'Bất phương trình bậc nhất một ẩn', hinh: 'trucSo', nho: [
@@ -216,7 +223,7 @@ export const LOP9: Bai[] = [
     vd: { de: 'Có 105 nghìn đồng. Vé vào cổng 20 nghìn đồng, mỗi lượt chơi 25 nghìn đồng. Chơi được nhiều nhất mấy lượt?', giai: ['Gọi số lượt chơi là x (số tự nhiên).', 'Bất phương trình: 20 + 25x ≤ 105.', '25x ≤ 85 nên x ≤ 3,4.', '**Đáp số: 3 lượt.**'] },
     meo: '−2x > 14 thì x < −7: chia cho số âm nên đổi chiều.' },
   { ten: 'Góc nội tiếp, tứ giác nội tiếp, hình trụ và hình nón', hinh: 'noiTiep', nho: [
-    'Góc nội tiếp bằng **nửa số đo cung bị chắn**, và bằng nửa góc ở tâm cùng chắn cung đó.',
+    'Góc nội tiếp bằng **nửa số đo cung bị chắn**. Nếu đó là cung nhỏ thì góc nội tiếp bằng nửa góc ở tâm cùng chắn cung.',
     'Góc nội tiếp chắn nửa đường tròn là góc vuông.',
     'Tứ giác nội tiếp có tổng hai góc đối bằng **180°**.',
     'Hình trụ: V = πr^{2}h. Hình nón: V = {1/3}πr^{2}h; S xung quanh = πrl với l^{2} = r^{2} + h^{2}.'],
