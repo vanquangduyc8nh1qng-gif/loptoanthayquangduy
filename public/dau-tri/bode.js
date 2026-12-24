@@ -20,7 +20,7 @@ A. 123   B. 235   C. 729   D. 401
 // chữ gõ thường -> ký hiệu của game: 3/4 thành phân số, x^2 thành số mũ, √16 hoặc √(x+1) thành căn
 const kyHieu = s => s.trim().replace(/√\(([^()]*)\)/g, '√[$1]').replace(/√(\d+(?:,\d+)?)/g, '√[$1]').replace(/\^\(([^()]*)\)/g, '^{$1}').replace(/\^([-−]?(?:\d+|[a-zA-Z]))/g, '^{$1}').replace(/(?<![\p{L}\d{\/,.^])(\d+)\/(\d+)(?![\p{L}\d}\/]|[.,]\d)/gu, '{$1/$2}');
 function doSo(s) { // "12,5 cm" -> ['12,5', 'cm']; không phải số thì null, viết mập mờ thì trả chuỗi báo lỗi
-  const m = String(s).trim().match(/^([-−+]?)\s*(\d[\d .]*(?:,\d+)?)\s*(.*)$/); if (!m) return null; let n = m[2].trim(); const u = m[3].trim();
+  const m = String(s).trim().match(/^([-−+]?)\s*(\d[\d .]*(?:,\d+)?)\s*(.*)$/); if (!m) return null; let n = m[2].trim(); const u = m[3].trim().replace(/(?<!\p{L})((?:[kdcm]|da|h)?m)\^[({]?([23])[)}]?(?!\d)/gu, (_, d, k) => d + '²³'[k - 2]); // cm^2 -> cm²
   if (u && !/^[\p{L}%°][\p{L}\d%°²³\/ ]*$/u.test(u) || /\s\d|(^|\s)(hoặc|hay|và|or|and)(\s|$)/iu.test(u)) return null;
   if (/^[1-9]\d{0,2}\.\d{3}$/.test(n)) return `không rõ ${n} là số nghìn hay số thập phân. Hãy gõ ${n.replace('.', '')} hoặc ${n.replace('.', ',')}.`;
   if (/^[1-9]\d{0,2}([ .]\d{3})+(,\d+)?$/.test(n)) n = n.replace(/[ .]/g, ''); else if (/^\d+\.\d+$/.test(n)) n = n.replace('.', ','); else if (!/^\d+(,\d+)?$/.test(n)) return null;

@@ -64,3 +64,21 @@ test('teacher access requires a valid server session; forms validate origin and 
     }
   }
 });
+
+test('kho đề Đấu Trí: chưa đăng nhập thì không ghi và không xem bản gốc được', async () => {
+  const { default: de } = await import('../api/de.js');
+  const before = { ...process.env };
+  process.env.BLOB_READ_WRITE_TOKEN = 'giả'; process.env.TEACHER_USERNAME = 'teacher-test'; process.env.TEACHER_SESSION_SECRET = randomBytes(48).toString('base64url');
+  const phien = await new SignJWT({ role: 'teacher' }).setProtectedHeader({ alg: 'HS256' }).setSubject('teacher-test').setAudience('teacher').setIssuer('quangduy-teacher').setIssuedAt().setExpirationTime('1h').sign(new TextEncoder().encode(process.env.TEACHER_SESSION_SECRET));
+  const goi = async (method, url, headers = {}, body) => { const res = { statusCode: 200, headers: {}, body: '', setHeader(k, v) { this.headers[k.toLowerCase()] = v; }, end(t = '') { this.body = t; } }; await de({ method, url, body, headers: { host: 'example.test', origin: 'https://example.test', 'content-type': 'application/json', ...headers } }, res); return res; };
+  const cookie = `__Host-teacher_session=${phien}`, x = { lam: 'luu', lop: 5, txt: 'Câu 1: 1+1\nĐáp án: 2' };
+  try {
+    assert.equal((await goi('GET', '/api/de?view=teacher')).statusCode, 401);
+    assert.equal((await goi('POST', '/api/de', {}, x)).statusCode, 401);
+    assert.equal((await goi('POST', '/api/de', { cookie, origin: 'https://other.test' }, x)).statusCode, 403);
+    assert.equal((await goi('POST', '/api/de', { cookie, 'content-type': 'text/plain' }, x)).statusCode, 415);
+    assert.equal((await goi('POST', '/api/de', { cookie }, { ...x, txt: 'a'.repeat(950000) })).statusCode, 413);
+    assert.equal((await goi('DELETE', '/api/de', { cookie })).statusCode, 405);
+    delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_STORE_ID; assert.equal((await goi('GET', '/api/de')).statusCode, 503);
+  } finally { for (const k of ['BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID', 'TEACHER_USERNAME', 'TEACHER_SESSION_SECRET']) { if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k]; } }
+});

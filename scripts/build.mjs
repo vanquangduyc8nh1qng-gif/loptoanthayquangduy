@@ -1,7 +1,9 @@
 import * as esbuild from 'esbuild';
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+// Bộ đọc đề dùng chung với trò Đấu Trí: chép từ bản trong trò để hai nơi luôn hiểu đề giống nhau.
+writeFileSync('src/core/dauTriDe.js', '// Tệp tự sinh bởi scripts/build.mjs từ public/dau-tri/bode.js, đừng sửa tay.\n' + readFileSync('public/dau-tri/bode.js', 'utf8').replace(/\r\n/g, '\n').replace(/\nif \(typeof module[^\n]*\n?/, '\n') + 'export { docDe, chuanDe, DE_MAU, DE_MAX };\n');
 for (const teacher of [false, true]) {
   const result = await esbuild.build({
     entryPoints: ['src/app/main.tsx'], bundle: true, minify: true, write: false, outdir: 'dist',
@@ -39,4 +41,4 @@ for (const teacher of [false, true]) {
   console.log(`Đã tạo ${dir}/index.html${teacher ? ' (chỉ máy chủ được phục vụ sau khi đăng nhập)' : ''}`);
 }
 if (existsSync('public')) cpSync('public', 'dist', { recursive: true }); // trang tĩnh kèm theo, hiện có trò Đấu Trí (/dau-tri)
-await esbuild.build({ entryPoints: ['server/bank-domain.ts'], bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile: '.teacher-build/bank-domain.mjs', minify: true });
+for (const f of ['bank-domain', 'de-domain']) await esbuild.build({ entryPoints: [`server/${f}.ts`], bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile: `.teacher-build/${f}.mjs`, minify: true });

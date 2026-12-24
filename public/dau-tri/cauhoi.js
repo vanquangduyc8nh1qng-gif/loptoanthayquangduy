@@ -83,7 +83,7 @@ const KHO = {
     'Hình học': [
       () => { const a = ri(3, 12) * 2, h = ri(4, 15); return num(`Tam giác có đáy ${a} cm, chiều cao ${h} cm. Diện tích là bao nhiêu?`, a * h / 2, `${a} × ${h} : 2 = ${a * h / 2} (cm²)`, [a * h, a + h, a * h / 2 + h], 'cm²'); },
       () => { const h = ri(2, 6) * 2, b = ri(4, 9), a = b + ri(2, 8); return num(`Hình thang có hai đáy ${a} cm và ${b} cm, cao ${h} cm. Diện tích là bao nhiêu?`, (a + b) * h / 2, `(${a} + ${b}) × ${h} : 2 = ${(a + b) * h / 2} (cm²)`, [(a + b) * h, a * b * h / 2, a + b + h], 'cm²'); },
-      () => { const a = ri(4, 9), b = ri(3, 6), h = ri(3, 9); return rnd() < 0.5 ? num(`Bể nước hình hộp chữ nhật có thể tích ${a * b * h} m³, đáy dài ${a} m, rộng ${b} m. Bể cao bao nhiêu?`, h, `${a * b * h} : (${a} × ${b}) = ${h} (m)`, [h + 1, a * b, h + 3], 'm') : num(`Hình tròn có đường kính ${a * 10} cm. Chu vi là bao nhiêu? (lấy π = 3,14)`, a * 31.4, `${a * 10} × 3,14 = ${vn(a * 31.4)} (cm)`, [a * 15.7, a * 62.8, a * 314], 'cm'); }],
+      () => { const b = ri(3, 6), a = b + ri(1, 4), h = ri(3, 9); return rnd() < 0.5 ? num(`Bể nước hình hộp chữ nhật có thể tích ${a * b * h} m³, đáy dài ${a} m, rộng ${b} m. Bể cao bao nhiêu?`, h, `${a * b * h} : (${a} × ${b}) = ${h} (m)`, [h + 1, a * b, h + 3], 'm') : num(`Hình tròn có đường kính ${a * 10} cm. Chu vi là bao nhiêu? (lấy π = 3,14)`, a * 31.4, `${a * 10} × 3,14 = ${vn(a * 31.4)} (cm)`, [a * 15.7, a * 62.8, a * 314], 'cm'); }],
     'Chuyển động': [
       () => { const v = ri(3, 12) * 5, t = ri(2, 5); return num(`Xe máy đi ${v} km/giờ trong ${t} giờ. Quãng đường là bao nhiêu?`, v * t, `${v} × ${t} = ${v * t} (km)`, [v + t, v * t + v, v * t - v], 'km'); },
       () => { const v = ri(6, 24) * 2, t = pick([1.5, 2.5, 0.5]); return num(`Đi ${vn(v * t)} km hết ${vn(t)} giờ. Vận tốc là bao nhiêu?`, v, `${vn(v * t)} : ${vn(t)} = ${v} (km/giờ)`, [v * t * t, v + 10, v / 2], 'km/giờ'); },
@@ -207,7 +207,7 @@ Object.assign(KHO[5], {
   'Thể tích và đơn vị': [
     () => { const a = ri(2, 9), b = ri(1, 9) * 100; return num(`${a} dm³ ${b} cm³ bằng bao nhiêu xăng-ti-mét khối?`, a * 1000 + b, `1 dm³ = 1 000 cm³; tổng ${a * 1000 + b} cm³.`, [], 'cm³'); },
     () => { const a = ri(3, 9); return num(`Khối lập phương có cạnh ${a} cm. Thể tích bằng bao nhiêu?`, a ** 3, `${a} × ${a} × ${a} = ${a ** 3} cm³.`, [], 'cm³'); },
-    () => { const a = ri(4, 9), b = ri(3, 7), h = ri(2, 6); return num(`Bể hộp chữ nhật đáy dài ${a} dm, rộng ${b} dm. Mực nước cao ${h} dm. Thêm ${a * b} lít thì nước cao bao nhiêu đề-xi-mét?`, h + 1, `1 lít = 1 dm³. Nước dâng ${a * b} : (${a} × ${b}) = 1 dm; cao ${h + 1} dm.`, [], 'dm'); }
+    () => { const b = ri(3, 7), a = b + ri(1, 4), h = ri(2, 6); return num(`Bể hộp chữ nhật đáy dài ${a} dm, rộng ${b} dm. Mực nước cao ${h} dm. Thêm ${a * b} lít thì nước cao bao nhiêu đề-xi-mét?`, h + 1, `1 lít = 1 dm³. Nước dâng ${a * b} : (${a} × ${b}) = 1 dm; cao ${h + 1} dm.`, [], 'dm'); }
   ],
   'Dữ liệu và cơ hội': [
     () => { const n = ri(3, 9) * 20, p = pick([10, 20, 25, 50]); return num(`Biểu đồ ghi ${p}% trong ${n} học sinh thích cờ vua. Có bao nhiêu bạn thích cờ vua?`, n * p / 100, `${n} × ${p} : 100 = ${n * p / 100} bạn.`, [], 'bạn'); },
@@ -283,9 +283,28 @@ Object.assign(KHO[9], {
     () => { const n = ri(4, 9); return frq(`Có ${n} thẻ đánh số từ 1 đến ${n}. Rút lần lượt 2 thẻ, không hoàn lại. Xác suất cả hai số đều lớn hơn 2 là bao nhiêu?`, (n - 2) * (n - 3), n * (n - 1), `Có ${n * (n - 1)} cặp có thứ tự; ${(n - 2) * (n - 3)} cặp gồm hai số lớn hơn 2. Xác suất ${fr((n - 2) * (n - 3), n * (n - 1))}.`, [[(n - 2) ** 2, n ** 2], [n - 2, n], [n - 3, n], [1, n * (n - 1) + 1]]); }
   ]
 });
-const CHU_DE = Object.fromEntries(Object.entries(KHO).map(([k, v]) => [k, Object.keys(v)]));
-const THEM = (typeof KHO_THEM !== 'undefined' ? KHO_THEM : require('./kho-them.js'))({ rnd, ri, pick, mix, gcd, vn, br, fr, raw, co, pm, lin, num, cho, frq, TEN, PYT });
-const MAU = (lop, t, k) => [KHO[lop], THEM[lop]].flatMap(K => K[CHU_DE[lop][t]]?.[k] || []); // mọi dạng câu của một nhóm ở một mức
+const DO_NGHE = { rnd, ri, pick, mix, gcd, vn, br, fr, raw, co, pm, lin, num, cho, frq, TEN, PYT };
+const THEM = (typeof KHO_THEM !== 'undefined' ? KHO_THEM : require('./kho-them.js'))(DO_NGHE), THEM_HK = (typeof KHO_HK !== 'undefined' ? KHO_HK : require('./kho-hk.js'))(DO_NGHE);
+const CHU_DE = Object.fromEntries(Object.entries(KHO).map(([k, v]) => [k, [...Object.keys(v), ...Object.keys(THEM_HK[k])]])); // 7 nhóm gốc rồi tới 2 nhóm thêm để ôn học kỳ
+// Dạng nào học ở học kỳ nào, theo mục lục SGK Kết nối tri thức (tập 1 = học kỳ 1, tập 2 = học kỳ 2). Mỗi chuỗi là một nhóm trong CHU_DE,
+// sáu chữ số ứng với dễ-1, dễ-2, vừa-1, vừa-2, khó-1, khó-2; một chữ số là cả nhóm cùng học kỳ
+const HK = {
+  3: ['1', '111122', '2', '1', '122122', '2', '2', '1', '2'], 4: ['212222', '2', '1', '221122', '111112', '2', '2', '1', '1'],
+  5: ['1', '2', '111112', '2', '2', '2', '2', '1', '1'], 6: ['1', '1', '2', '1', '222122', '2', '2', '1', '1'],
+  7: ['1', '2', '111112', '2', '1', '2', '122222', '1', '2'], 8: ['1', '2', '2', '2', '2', '212222', '2', '1', '1'], 9: ['1', '2', '1', '1', '1', '2', '2', '2', '2']
+};
+const hocKy = (lop, t, k, j) => +(HK[lop][t][k * 2 + j] || HK[lop][t][0]);
+// Chương, chủ đề của sách theo học kỳ, để hiện cho học sinh biết ôn phần nào
+const CHUONG = {
+  3: [['Bảng nhân, bảng chia', 'Hình phẳng, hình khối', 'Nhân chia trong phạm vi 100 và 1 000', 'Đơn vị đo độ dài, khối lượng, dung tích', 'Biểu thức số'], ['Các số đến 100 000', 'Chu vi, diện tích', 'Cộng trừ nhân chia số lớn', 'Đồng hồ, tiền Việt Nam', 'Thống kê, xác suất']],
+  4: [['Số có nhiều chữ số', 'Góc, hình bình hành', 'Đơn vị đo khối lượng, diện tích, thời gian', 'Cộng, trừ số lớn', 'Biểu thức chứa chữ', 'Tìm hai số khi biết tổng và hiệu'], ['Nhân, chia', 'Trung bình cộng', 'Thống kê', 'Phân số và phép tính phân số']],
+  5: [['Ôn phân số, hỗn số', 'Số thập phân và phép tính', 'Đơn vị đo diện tích', 'Tam giác, hình thang, hình tròn'], ['Tỉ số, tỉ số phần trăm', 'Thể tích và hình khối', 'Vận tốc, quãng đường, thời gian', 'Thống kê, xác suất']],
+  6: [['Tập hợp số tự nhiên', 'Tính chia hết, ƯCLN, BCNN', 'Số nguyên', 'Hình phẳng trong thực tiễn', 'Tính đối xứng'], ['Phân số', 'Số thập phân', 'Hình học cơ bản', 'Dữ liệu và xác suất thực nghiệm']],
+  7: [['Số hữu tỉ', 'Số thực', 'Góc và đường thẳng song song', 'Tam giác bằng nhau', 'Biểu đồ hình quạt tròn'], ['Tỉ lệ thức', 'Biểu thức đại số, đa thức một biến', 'Biến cố và xác suất', 'Quan hệ trong tam giác', 'Hình khối']],
+  8: [['Đa thức', 'Hằng đẳng thức', 'Tứ giác', 'Định lí Thalès'], ['Phân thức đại số', 'Phương trình và hàm số bậc nhất', 'Xác suất', 'Tam giác đồng dạng, định lí Pythagore', 'Hình khối']],
+  9: [['Hệ hai phương trình', 'Bất phương trình bậc nhất', 'Căn thức', 'Hệ thức lượng trong tam giác vuông', 'Đường tròn'], ['Hàm số y = ax², phương trình bậc hai', 'Tần số', 'Xác suất', 'Đường tròn ngoại tiếp, nội tiếp', 'Hình trụ, nón, cầu']]
+};
+const MAU = (lop, t, k) => [KHO[lop], THEM[lop], THEM_HK[lop]].flatMap(K => K[CHU_DE[lop][t]]?.[k] || []); // mọi dạng câu của một nhóm ở một mức
 const GIAY = [15, 22, 32];
 
 // Ra một câu: lop 3-9, t = vị trí trong CHU_DE[lop], k = độ khó (0-2), j = dạng thứ mấy (bỏ trống thì ngẫu nhiên)
@@ -295,11 +314,12 @@ function raCau(lop, t, k, chiChon, j) { const L = MAU(lop, t, k); j ??= ri(0, L.
 // Có hạt giống (seed) thì cùng seed luôn ra cùng dãy câu.
 const hat = s => { let h = 2166136261; for (const x of String(s)) h = Math.imul(h ^ x.charCodeAt(0), 16777619); return h >>> 0; };
 const quay = h => () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-function taoDe(seed) {
+// hk: 1 hoặc 2 thì chỉ ra dạng của học kỳ đó, 0 là cả năm
+function taoDe(seed, hk = 0) {
   const ng = seed === undefined ? Math.random : quay(hat(seed)), tui = {}, gan = []; let cu = -1;
   return (lop, k, chiChon) => {
     const luu = nguon; nguon = ng; try {
-      const T = tui[lop + '.' + k] ??= [], khac = () => T.filter(x => x[0] !== cu); if (!khac().length) T.push(...mix(CHU_DE[lop].flatMap((_, t) => MAU(lop, t, k).map((_, j) => [t, j]))));
+      const T = tui[lop + '.' + k] ??= [], khac = () => T.filter(x => x[0] !== cu); if (!khac().length) T.push(...mix(CHU_DE[lop].flatMap((_, t) => MAU(lop, t, k).map((_, j) => [t, j]).filter(([, j]) => !hk || hocKy(lop, t, k, j) === hk))));
       const con = t => T.filter(x => x[0] === t).length, L = khac(), nhieu = Math.max(...L.map(x => con(x[0]))), x = L.find(x => con(x[0]) === nhieu), [t, j] = x; T.splice(T.indexOf(x), 1); cu = t; // lấy nhóm còn nhiều dạng nhất để cuối vòng không bị dồn một nhóm
       let Q; for (let n = 0; n < 12; n++) { Q = raCau(lop, t, k, chiChon, j); if (!gan.includes(Q.q)) break; } gan.push(Q.q); if (gan.length > 80) gan.shift(); return Q;
     } finally { nguon = luu; }
@@ -322,4 +342,4 @@ function motCau(mau, lop, t, k, chiChon) {
   Q.opts = mix([...S]); return Q;
 }
 const dung = (Q, v) => v != null && (Q.type === 'pick' ? v === Q.a : v !== '' && Number(String(v).replace(/\s/g, '').replace('−', '-').replace(',', '.')) === Number(Q.a.replace(/\s/g, '').replace('−', '-').replace(',', '.')));
-if (typeof module !== 'undefined') module.exports = { KHO, THEM, CHU_DE, MAU, raCau, taoDe, dung, vn };
+if (typeof module !== 'undefined') module.exports = { KHO, THEM, THEM_HK, HK, hocKy, CHUONG, CHU_DE, MAU, raCau, taoDe, dung, vn };

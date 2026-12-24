@@ -81,7 +81,16 @@ Ghi công font chữ và hướng thiết kế: [THIRD_PARTY_NOTICES.md](THIRD_P
 
 ## Trò Đấu Trí
 
-Trang tĩnh trong `public/dau-tri/`, mở tại `/dau-tri`. `scripts/build.mjs` chép `public/` vào `dist/`. Trò này có bộ câu hỏi riêng, không dùng ngân hàng câu hỏi của trang và không gửi dữ liệu đi đâu; điểm và cài đặt lưu trong trình duyệt (khóa bắt đầu bằng `dautri`). Thư mục này là bản đã đóng gói, không sửa tay. Trò chỉ chạy khi trang được mở qua máy chủ web; mở thẳng tệp `dist/index.html` thì liên kết và ảnh bìa của Đấu Trí không hoạt động.
+Trang tĩnh trong `public/dau-tri/`, mở tại `/dau-tri`. `scripts/build.mjs` chép `public/` vào `dist/`. Trò này có bộ câu hỏi riêng (ôn thi học kỳ 1, học kỳ 2 hoặc cả năm, lớp 3 đến 9), không dùng ngân hàng câu hỏi của trang. Trò chỉ tải đề giáo viên đã đăng từ `/api/de`, không gửi bài làm đi đâu; điểm và cài đặt lưu trong trình duyệt (khóa bắt đầu bằng `dautri`). Thư mục này là bản đã đóng gói, không sửa tay. Trò chỉ chạy khi trang được mở qua máy chủ web; mở thẳng tệp `dist/index.html` thì liên kết và ảnh bìa của Đấu Trí không hoạt động.
+
+### Đề của giáo viên cho Đấu Trí
+
+Góc giáo viên → **Nạp đề cho game Đấu Trí**: tải tệp Word (.docx), .txt hoặc dán đề, xem trước, chọn lớp rồi đăng. Tệp mẫu: `public/mau/de-mau.docx` (sinh bằng `scripts/tao-de-mau-word.mjs`). Học sinh chọn **Đề của thầy cô** trong trò, hoặc mở đường dẫn `/dau-tri?de=<mã đề>`.
+
+- `api/de.js`: GET công khai, ghi thì phải đăng nhập giáo viên. Lưu ở tệp Blob riêng `dau-tri/v1/de.json`, tối đa 40 đề, mỗi đề 200 câu. Luật kiểm nằm trong `server/de-domain.ts`.
+- `src/core/dauTriDe.js` là bản chép tự động của `public/dau-tri/bode.js` mỗi lần build, để trang và trò hiểu đề giống nhau.
+- `src/core/docx.ts` đọc tệp Word ngay trên trình duyệt: đánh số tự động, phân số, số mũ, căn; đáp án gạch chân hoặc tô đỏ được hiểu là đáp án đúng. Không lấy được hình vẽ.
+- Đáp án của đề nằm trong dữ liệu gửi cho trò, học sinh rành kỹ thuật có thể xem được. Dùng để ôn tập, không dùng làm đề thi lấy điểm.
 
 ## Bộ câu soạn sẵn lớp 4
 

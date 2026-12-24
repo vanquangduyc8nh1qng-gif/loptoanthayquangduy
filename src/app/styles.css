@@ -275,3 +275,7 @@ progress { accent-color:var(--green); }
 }
 @media(max-width:520px) { body { font-size:16px; } header a.brand { font-size:1rem; } .brand b { display:block; } .teacher-link .nav-icon { display:none; } .ruler ol { gap:8px; } .ruler small,.ruler a small { font-size:.75rem; padding-inline:4px; } .hero-actions .button { flex:1 1 100%; } .cloud-status { align-items:flex-start; flex-direction:column; gap:8px; } .stats li { flex:1 1 40%; } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+/* Trang nạp đề Đấu Trí của giáo viên */
+.de-ds { list-style:none; padding:0; margin:0; } .de-ds li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); } .de-ds li:first-child { border-top:0; }
+.de-cai { margin-top:16px; } .de-xem > li { padding:8px 0; } .de-xem ul { list-style:none; padding-left:0; margin:4px 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:4px 16px; } .de-xem .dung { color:#12703a; font-weight:700; }
+.phan-so { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.15; margin:0 3px; } .phan-so > span + span { border-top:1.5px solid currentColor; } .can > span { border-top:1.5px solid currentColor; }

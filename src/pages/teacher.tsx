@@ -23,6 +23,7 @@ export function TeacherHome() {
         <Card href="#/giao-vien/ngan-hang" icon="🗂️" title="Quản lý ngân hàng câu hỏi" text={`${s.total} câu: ${s.approved} đã duyệt, ${s.pending} chờ duyệt`} />
         <Card href="#/giao-vien/nhap" icon="📥" title="Nhập ngân hàng câu hỏi" text="Chọn lớp, bộ sách, bài, rồi nhập JSON" />
         <Card href="#/giao-vien/tao" icon="✍️" title="Tạo câu hỏi mới" text="Nhập một câu ngay trên phần mềm" />
+        <Card href="#/giao-vien/de-dau-tri" icon="⚔️" title="Nạp đề cho game Đấu Trí" text="Tải tệp Word hoặc dán đề, đăng lên cho học sinh chơi" />
         <Card href="#/giao-vien/dinh-toan" icon="🏔️" title="Game Chinh phục đỉnh Toán học" text="Chọn nội dung cho game, xem số câu đủ điều kiện" />
         <Card href="#/giao-vien/giai-cuu" icon="🛡️" title="Game Giải cứu vương quốc" text="Chọn nội dung cho game, xem số câu đủ điều kiện" />
         <Card href="#/giao-vien/tham-tu" icon="🔍" title="Game Thám tử Toán học" text="Chọn nội dung cho game, xem vụ án nào đủ câu hỏi" />

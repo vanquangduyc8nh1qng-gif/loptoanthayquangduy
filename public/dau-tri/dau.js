@@ -7,6 +7,9 @@ const TOC = 58, NL_DAU = 0, NL_MAX = 5, PHAT = 3.4, NGHI = 1.35, HOI = 9, DUNG =
 const DUNGX = { nam: 26, da: 28, rong: 46, rong2: 38, cua: 20, ech: 22, cu: 24, oc: 28, ...Object.fromEntries(Object.entries(BOSS).filter(([, b]) => b.co).map(([k, b]) => [k, Math.max(26, b.co / 2 - 70)])) }, MAU1 = 50, CAU = 2;
 // máu nhân vật: đầy, giây nằm khi hết máu, hồi khi đúng, hồi khi hạ boss, đòn boss, đòn skill
 const HP = 300, GUC = 6, HOI_DUNG = 15, HOI_HA = 80, DON_SKILL = { cau: 55, tuong: 80, bang: 50, bao: 40, chuoi: 70, khoi: 30, doi: 0, leo: 45, thuoc: 0, trieu: 100, loc: 70 };
+const HOI1 = [25, 150]; // đua với bot chỉ có một mạng nên hồi nhiều hơn: [khi đúng, khi hạ quái]
+const DON1 = 0.6; // và mỗi đòn của quái chỉ bằng chừng này so với chơi 2 máy
+const donQuai = (s, p) => Math.round(DON_QUAI[s] * (motMang() ? DON1 : 1) * (p.mau <= p.max / 2 ? GIAN : 1) / 5) * 5;
 const SAI_MAX = 3; // sai chừng này câu liền thì bị loại, bên kia đi tiếp một mình
 // đòn của quái theo chặng (hai đường như nhau), GIAN: nhân thêm khi quái còn nửa máu. Càng gần cúp càng đau
 const DON_QUAI = { s0: 70, a1: 85, b1: 85, s2: 105, a2: 125, b2: 125, s3: 150 }, GIAN = 1.25;
@@ -20,7 +23,7 @@ const MOC = { s0: [0, 0.17], a1: [0.17, 0.38], b1: [0.17, 0.38], s2: [0.38, 0.52
 
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const toan = s => esc(s).replace(/\{((?:\^\{[^{}]*\}|[^{}\/])+)\/((?:\^\{[^{}]*\}|[^{}])+)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/√\[([^\]]*)\]/g, '<span class="rt">√<span>$1</span></span>').replace(/√(\d)/g, '<span class="rt">√<span>$1</span></span>').replace(/\n/g, '<br>');
-let O = { mode: 'bot', the: -1, g: [5, 5], n: ['', ''], bot: 1, snd: true, ch: [0, 1], ao: 0, cup: 0 }; try { O = { ...O, ...JSON.parse(localStorage.getItem('dautri') || '{}') }; } catch { }
+let O = { mode: 'bot', the: -1, g: [5, 5], hk: 0, n: ['', ''], bot: 1, snd: true, ch: [0, 1], ao: 0, cup: 0 }; try { O = { ...O, ...JSON.parse(localStorage.getItem('dautri') || '{}') }; } catch { }
 const luu = () => { try { localStorage.setItem('dautri', JSON.stringify(O)); } catch { } };
 const touch = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -39,13 +42,14 @@ const CANHV = [{ ten: 'Bình minh', nhan: '#fff6e0', nang: 'rgba(255,226,150,.07
 let G = null, W = null, bay = [], chu = [], nho = [], BV = {}, SAO = {};
 for (const k in DOAN) { SAO[k] = []; for (let d = 46; d < DOAN[k].len - 16; d += 62) if (Math.abs(d - DOAN[k].bd) > 70 && d < (k === 's3' ? DOAN[k].bd : 1e9)) SAO[k].push(d); }
 const doi = i => 1 - i, kia = i => i === 1, laBot = i => G.tu || i === 1 && G.kieu === 'bot', mucBot = i => G.muc ? G.muc[i] : G.bot, conMinh = i => G.loai === doi(i) || G.dau?.xong && G.dau.thua === doi(i); // G.tu, G.muc: chỉ để chạy thử cân bằng, máy đánh cả hai bên
-function moi(net) { const de = net ? net.de : deDung(); // net: { ch, lop, n, ln, hat } của bạn ở máy kia, lop và hat là lớp và hạt giống bộ đề chung
+const motMang = () => G.kieu === 'bot' && !G.hs; // đua với bot: hết máu là chết hẳn. G.hs: chỉ để chạy thử cân bằng theo luật 2 máy
+function moi(net) { const de = net ? net.de : deDung(), hk = net ? net.hk : O.hk; // net: { ch, lop, n, ln, hat } của bạn ở máy kia, lop và hat là lớp và hạt giống bộ đề chung
   const lop = net ? net.lop : O.g[0], g = [lop, lop];
   const ch = [O.ch[0], net ? net.ch : pick(NV.map((_, c) => c).filter(c => c !== O.ch[0]))], ln = net ? net.ln : 0;
   const ao = net ? net.ao : [0, 0, 1, 2][O.bot]; const vung = net ? net.the : O.the >= 0 ? O.the : pick(THE.map((_, k) => k).filter(k => k !== the)); moTheGioi(vung); canhG = net ? THE[vung].canh[net.canh % THE[vung].canh.length] : pick(THE[vung].canh); RU = []; QUAY = 0; doiAnh = 0;
-  G = { the: vung, dau: null, ao: [O.ao, ao], kieu: net ? 'net' : 'bot', bot: net ? -1 : O.bot, g, hat: net ? net.hat : String(Math.random()), de, ch, dem: 3.2, t: 0, id: 1, het: 0, loai: -1, tLoai: 0, vay: -1, tVay: 0, ngung: false,
+  G = { the: vung, dau: null, ao: [O.ao, ao], kieu: net ? 'net' : 'bot', bot: net ? -1 : O.bot, g, hat: net ? net.hat : String(Math.random()), de, hk: de ? 0 : hk, ch, dem: 3.2, t: 0, id: 1, het: 0, loai: -1, tLoai: 0, vay: -1, tVay: 0, ngung: false,
     n: [O.n[0].trim() || 'Bạn', net ? net.n : `Bot ${NV[ch[1]].ten}`],
-    p: [0, 1].map(i => ({ lane: i ? 1 - ln : ln, hp: HP, hpm: HP, dc: 0, manh: 0, yeu: 0, seg: 's0', d: 0, mode: 'run', re: null, ha: {}, mau: 4, max: 4, trg: 0, them: 0, cho: 0, combo: 0, best: 0, noi: null, nham: 1, an: {}, sao: 0, nl: NL_DAU, hoi: 0, q: null, cat: null, kq: null, def: null, so: {}, stun: 0, kieu: '', cham: 0, nhanh: 0, khien: 0, goi: 0, mo: 0, bt: 0, dung: 0, sai: 0, dodo: 0, ban: 0, rec: CHU_DE[g[i]].map(() => [0, 0]), nk: [], lien: 0, vui: 0 })) };
+    p: [0, 1].map(i => ({ lane: i ? 1 - ln : ln, hp: HP, hpm: HP, dc: 0, manh: 0, yeu: 0, seg: 's0', d: 0, mode: 'run', re: null, ha: {}, mau: 4, max: 4, trg: 0, them: 0, cho: 0, combo: 0, best: 0, noi: null, nham: 1, an: {}, sao: 0, nl: NL_DAU, hoi: 0, q: null, cat: null, kq: null, def: null, so: {}, stun: 0, kieu: '', cham: 0, nhanh: 0, khien: 0, goi: 0, mo: 0, bt: 0, dung: 0, sai: 0, dodo: 0, ban: 0, rec: CHU_DE[g[i]].map(() => [0, 0]), nk: [], qua: [], lien: 0, vui: 0 })) };
   BO = {}; napNguoi(ch[0], O.ao); napNguoi(ch[1], ao); vao();
 }
 const tien = p => { const [a, b] = MOC[p.seg]; return a + (b - a) * p.d / DOAN[p.seg].len; };
@@ -54,8 +58,9 @@ function bao(i, txt, mau = '#fff') { chu.push({ i, txt, mau, t: 0, to: 1 }); }
 /* ---------- Đề ---------- */
 // Đua với bot: mỗi bên một bộ trộn, giữ qua các trận để đua lại vẫn gặp dạng mới.
 // 2 máy: câu thứ n của mỗi phần (đường đua, sân đấu, câu đỡ từng mức) giống hệt nhau ở cả hai máy, ai làm nhanh thì sang câu trước.
-const RIENG = [taoDe(), taoDe()], MACH = [0, 0, 1, 0, 1, 1, 0, 1, 2, 1, 0, 1, 2, 1, 2], CAU_NGA = { a1: 2, b1: 3, a2: 3, b2: 4 }; let BO = {}; // MACH: độ khó lần lượt của bộ đề đường đua, hết thì quay lại từ câu thứ 7
-const mucSan = m => { const [tang, k] = MUC[Math.min(m, MUC.length - 1)], lop = Math.min(9, G.g[0] + tang); return [lop, tang && lop === G.g[0] ? 2 : k]; };
+const TEN_HK = ['', 'học kỳ 1', 'học kỳ 2'], RIENG = {}, boTron = i => RIENG[i + '.' + G.hk] ??= taoDe(undefined, G.hk); // mỗi học kỳ một bộ trộn
+const MACH = [0, 0, 1, 0, 1, 1, 0, 1, 2, 1, 0, 1, 2, 1, 2], CAU_NGA = { a1: 2, b1: 3, a2: 3, b2: 4 }; let BO = {}; // MACH: độ khó lần lượt của bộ đề đường đua, hết thì quay lại từ câu thứ 7
+const mucSan = m => { const [tang, k] = MUC[Math.min(m, MUC.length - 1)], lop = G.hk ? G.g[0] : Math.min(9, G.g[0] + tang); return [lop, tang && lop === G.g[0] ? 2 : k]; };
 const TAP_KHO = new WeakMap(), tapKho = d => { if (!TAP_KHO.has(d)) TAP_KHO.set(d, cauKho(d.cau)); return TAP_KHO.get(d); }; // để riêng, không ghi vào đề vì mã đề tính từ nội dung đề
 function cauChung(p, kenh, lv) { // lấy câu sớm nhất chưa trả lời và không đang để dở (đang làm mà bị skill thì câu cũ để dở)
   const K = G.de && tapKho(G.de), tat = kenh === 'tat', vong = K && kenh === 'duong' && p.seg[0] === 'b' && K.size < G.de.cau.length, hop = i => tat ? K.has(i) : !vong || !K.has(i), soHop = K ? tat ? K.size : G.de.cau.length - (vong ? K.size : 0) : 0; if (G.de) kenh = 'thay'; // đường tắt chỉ lấy câu khó, đường vòng chỉ lấy câu thường
@@ -65,7 +70,7 @@ function cauChung(p, kenh, lv) { // lấy câu sớm nhất chưa trả lời v�
   return { ...lay(n), kenh, stt: n + 1, tat: tat ? 1 : 0 };
 }
 function layCau(kenh, stt) { // câu thứ stt của một phần trong bộ đề chung
-  const B = BO[kenh] ??= { ke: G.de ? deThay() : taoDe(G.hat + kenh), ds: [] };
+  const B = BO[kenh] ??= { ke: G.de ? deThay() : taoDe(G.hat + kenh, G.hk), ds: [] };
   while (B.ds.length < stt) { const j = B.ds.length, [lop, k] = kenh === 'duong' ? [G.g[0], MACH[j < MACH.length ? j : 7 + (j - 7) % (MACH.length - 7)]] : kenh === 'san' ? mucSan(j >> 1) : kenh === 'tat' ? [G.g[0], 2] : [G.g[0], +kenh[2] || 0]; B.ds.push(B.ke(lop, k)); }
   return B.ds[stt - 1];
 }
@@ -74,7 +79,7 @@ function deThay() { // đi lần lượt hết bộ đề rồi mới quay lại
 }
 const soCau = (p, s = p.seg) => (G.kieu === 'net' || G.de) && 'ab'.includes(s[0]) ? CAU_NGA[s] : DUONG[p.lane][s].cau.length; // 2 máy: đường tắt ít câu mà khó, đường vòng thêm một câu thường
 function cauMoi(i, lv, boss, lop) { // boss: câu của boss hoặc sân đấu, không thì là câu đỡ skill
-  const p = G.p[i], q = G.kieu === 'net' || G.de && !laBot(i) ? cauChung(p, !boss ? 'do' + lv : p.mode === 'dau' ? 'san' : p.seg[0] === 'a' ? 'tat' : 'duong', lv) : RIENG[i](lop || G.g[i], lv, p.goi > 0 && boss);
+  const p = G.p[i], q = G.kieu === 'net' || G.de && !laBot(i) ? cauChung(p, !boss ? 'do' + lv : p.mode === 'dau' ? 'san' : p.seg[0] === 'a' ? 'tat' : 'duong', lv) : boTron(i)(lop || G.g[i], lv, p.goi > 0 && boss);
   q.id = G.id++; q.boss = boss; q.left = boss ? 0 : q.time; if (boss && p.mo > 0) { p.mo--; q.mo = 5; } if (boss && p.goi > 0 && q.type === 'pick') { p.goi--; q.cat = mix(q.opts.filter(o => o !== q.a)).slice(0, 2); }
   if (laBot(i)) { const B = BOT[mucBot(i)]; p.bt = B.t[lv] * (0.6 + Math.random() * 0.8) + (q.mo ? 5 : 0); p.bok = Math.random() < B.p[lv] + (q.cat ? 0.15 : 0); } return q;
 }
@@ -86,14 +91,21 @@ function vaoBoss(i) { const p = G.p[i]; p.mode = 'boss'; if (p.gapBoss !== p.seg
 const tayNv = i => { const [x, y] = cho(i); return [x + (nho[i].f ? -34 : 34), y - 48]; }, nguc = i => { const [x, y] = cho(i); return [x, y - 38]; }, bossO = (ln, s) => { const [x, y] = DUONG[ln][s].bp; return [x + 10, y + 14]; }, nguBoss = (ln, s) => { const [x, y] = bossO(ln, s); return [x, y - CAOQ(DUONG[ln][s].b) * 0.46]; };
 const so = (x, y, txt, mau, to = 1.3) => chu.push({ x, y, txt, mau, t: 0, to }), BVs = (ln, s) => BV[ln + s] ??= { hit: 0, atk: 0, die: 0, to: 0 };
 const dangVay = () => G.vay >= 0 && G.loai < 0 && !G.dau; // một bên đã tới sân đấu, bên kia còn trên đường: hết máu là bị loại hẳn
-function matMau(i, dmg, tre = 0.45) { // nhân vật mất máu; hết thì nằm một lúc rồi đứng dậy đầy máu
+function matMau(i, dmg, tre = 0.45) { // nhân vật mất máu. Hết máu: 2 máy thì nằm một lúc rồi đứng dậy đầy máu, đua với bot thì chết hẳn
   const p = G.p[i]; if (!dmg || p.hp <= 0 || p.mode === 'chet') return; p.hp = Math.max(0, p.hp - dmg); chu.push({ i, txt: `−${dmg}`, mau: '#ff6a5e', t: -tre, to: 1.35 }); if (p.hp > 0) return; if (G.dau && p.mode === 'dau') { ketDau(i); return; } if (dangVay()) { p.ly = i === G.vay ? 'guc' : 'vay'; biLoai(i); return; }
+  if (motMang()) { p.ly = 'het'; if (conMinh(i)) hetTran(i); else biLoai(i); return; }
   p.stun = Math.max(p.stun, GUC); p.kieu = 'guc'; p.combo = 0; chu.push({ i, txt: 'Hết máu!', mau: '#ff6a5e', t: -tre - 0.5, to: 1.5 });
 }
-const QUA = { nl: ['+2 năng lượng', '#ffd23f'], hp: ['Hồi 150 máu', '#8df07a'], khien: ['Khiên miễn phí', '#bfe6fb'], toc: ['Giày gió 5 giây', '#ffb52b'] };
-function hinhRuong(i, s, q) { const [x, y] = bossO(G.p[i].lane, s); RU.push({ x, y: y + 6, t: -1.35, q, i }); chu.push({ i, txt: QUA[q][0], mau: QUA[q][1], t: -2.1, to: 1.3 }); }
-function moRuong(i, s) { // rương rơi ra sau mỗi boss, quà ngẫu nhiên
-  const p = G.p[i], q = pick(p.hp < 160 ? ['hp', 'hp', 'nl', 'khien', 'toc'] : p.khien ? ['nl', 'nl', 'toc'] : ['nl', 'nl', 'khien', 'toc']); if (q === 'nl') p.nl = Math.min(NL_MAX, p.nl + 2); if (q === 'hp') p.hp = Math.min(p.hpm, p.hp + 150); if (q === 'khien') p.khien = 1; if (q === 'toc') p.nhanh = Math.max(p.nhanh, 5); hinhRuong(i, s, q); phat(i, { k: 'r', e: s, q });
+const CUP_QUA = 10, QUA = { nl: ['+2 năng lượng', '#ffd23f', 'Đủ sức tung skill sớm hơn'], hp: ['Hồi 150 máu', '#8df07a', 'Khỏe lại để đánh con sau'], khien: ['Khiên miễn phí', '#bfe6fb', 'Đỡ hộ bạn một đòn'], toc: ['Giày gió 5 giây', '#ffb52b', 'Chạy nhanh gấp đôi'], cup: ['Kho báu: +' + CUP_QUA + ' cúp', '#ffe27a', 'Phần thưởng hạ boss cuối'] };
+const demQua = L => Object.keys(QUA).map(q => [QUA[q][0], L.filter(x => x === q).length]).filter(x => x[1]).map(([t, n]) => n > 1 ? `${t} ×${n}` : t).join(', ');
+function theQua(s, q) { // thẻ quà to giữa màn, hiện lúc rương bật nắp
+  const g = G, b = BOSS[DUONG[G.p[0].lane][s].b].ten; setTimeout(() => { if (G !== g) return; const d = document.createElement('div'); d.className = 'qua'; d.style.setProperty('--k', QUA[q][1]); d.innerHTML = `<i>${QUA_HINH[q]}</i><span><small>Quà hạ ${esc(b)}</small><b>${esc(QUA[q][0])}</b><em>${QUA[q][2]}</em></span>`; $('arena').append(d); am.sao(); setTimeout(() => d.remove(), 2700); }, calm ? 0 : 900);
+}
+const QUA_HINH = Object.fromEntries(Object.entries({ nl: '<path d="M36 6 14 36h15l-5 22 24-32H33z"/>', hp: '<path d="M32 56C8 38 6 24 12 16c6-8 16-6 20 3 4-9 14-11 20-3 6 8 4 22-20 40z"/>', khien: '<path d="M32 6 54 14v16c0 14-9 23-22 28C19 53 10 44 10 30V14z"/><path d="M32 15v33c8-4 13-10 13-19V20z" fill="#14080b" opacity=".28"/>', toc: '<path d="M10 20h20l4 14 20 6v10H12z"/><path d="M2 26h10M0 34h11M4 42h8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>', cup: '<path d="M18 8h28v14c0 10-6 17-14 17s-14-7-14-17z"/><path d="M18 12H8c0 10 4 15 11 16M46 12h10c0 10-4 15-11 16" fill="none" stroke="currentColor" stroke-width="4"/><path d="M28 38h8v9h8v8H20v-8h8z"/>' }).map(([k, v]) => [k, `<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">${v}</svg>`]));
+function hinhRuong(i, s, q) { const [x, y] = bossO(G.p[i].lane, s); RU.push({ x, y: y + 6, t: -1.35, q, i }); G.p[i].qua.push(q); if (!kia(i)) theQua(s, q); chu.push({ i, txt: QUA[q][0], mau: QUA[q][1], t: -2.1, to: 1.3 }); }
+function moRuong(i, s) { // rương rơi ra sau mỗi boss, quà ngẫu nhiên; boss cuối luôn cho kho báu
+  const p = G.p[i], q = s === 's3' ? 'cup' : pick([...(p.hp <= p.hpm - 150 ? ['hp', 'hp'] : []), ...(p.nl <= NL_MAX - 2 ? ['nl', 'nl'] : []), ...(p.khien ? [] : ['khien']), 'toc']); // chỉ cho món nhận được trọn vẹn
+  if (q === 'nl') p.nl = Math.min(NL_MAX, p.nl + 2); if (q === 'hp') p.hp = Math.min(p.hpm, p.hp + 150); if (q === 'khien') p.khien = 1; if (q === 'toc') p.nhanh = Math.max(p.nhanh, 5); hinhRuong(i, s, q); phat(i, { k: 'r', e: s, q });
 }
 const CAUNOI = ['Cố lên!', 'Đuổi kịp nè!', 'Hay quá!', 'Ối trời ơi!'];
 function noi(i, k) { const p = G.p[i]; if (p.noi && p.noi.t > 0 || G.het) return; p.noi = { k, t: 2.6 }; am.sao(); phat(i, { k: 'n', n: k }); }
@@ -106,7 +118,7 @@ function danhBoss(i, don, chieu, dmg, manh = 1, nhan = '') { // trừ máu ngay,
   const p = G.p[i], s = p.seg, het = p.mau - dmg <= 0, gian = !het && p.mau > p.max / 2 && p.mau - dmg <= p.max / 2; p.mau = Math.max(0, p.mau - dmg);
   if (gian) { const [x, y] = nguBoss(p.lane, s); chu.push({ x, y: y - 100, txt: 'Boss nổi giận!', mau: '#ff6a5e', t: -0.8, to: 1.6 }); if (!kia(i)) setTimeout(() => G && am.gam(DUONG[p.lane][s].b), 800); }
   hinhDanh(i, s, chieu, dmg, manh, nhan, het); phat(i, { k: 'd', e: s, c: chieu, g: dmg, m: manh, n: nhan, h: het ? 1 : 0 });
-  if (het) { hoiMau(i, HOI_HA); if (s !== 's3') moRuong(i, s); p.ha[s] = 1; p.mode = 'run'; p.q = p.cat = p.q0 = null; p.cho = 1.75; p.vui = 2.2; p.kq = { ok: 1, t: 1.5, txt: `Hạ được ${BOSS[D(p).b].ten}!` }; } return het;
+  if (het) { hoiMau(i, motMang() ? HOI1[1] : HOI_HA); moRuong(i, s); p.ha[s] = 1; p.mode = 'run'; p.q = p.cat = p.q0 = null; p.cho = 1.75; p.vui = 2.2; p.kq = { ok: 1, t: 1.5, txt: `Hạ được ${BOSS[D(p).b].ten}!` }; } return het;
 }
 /* ---------- Hai bên đánh nhau ---------- */
 function hinhKia(i, chieu, manh) { // đòn của i bay trúng đối thủ
@@ -137,22 +149,25 @@ function traLoiDau(i, ok, v, q) {
     p.kq = { ok, t: 1, txt: 'Trúng rồi!' }; if (cm) bao(i, 'Chí mạng!', '#ff9f2b'); else if (p.combo > 1) bao(i, `Combo ${p.combo}`, '#ff9f2b'); if (!kia(i)) am.ok(); danhKia(i, g, 'd' + G.ch[i], cm ? 1.5 : 1.1);
   } else { p.kq = { ok, t: 2.8, txt: v == null && !laBot(i) ? 'Hết giờ, mất máu' : 'Sai rồi, mất máu', q }; if (!kia(i)) am.no(); nho[i].kn = 1; p.dau = 0.8; matMau(i, 25 + Math.min(6, mucDau()) * 5, 0); }
 }
+function hetTran(i) { // đua với bot: người chơi chết là hết trận, chơi lại từ đầu
+  if (G.het) return; const L = G.p[i]; if (L.mode !== 'chet') { sachBang(L); Object.assign(L, { mode: 'chet', hp: 0, khien: 0, cho: 0, combo: 0 }); const [x, y] = nguc(i); PHEP.haBoss(x, y, 0.6); am.no(); }
+  nho[0].k = nho[1].k = ''; bay = []; G.het = 1; G.chet = 1; G.thang = doi(i); ket();
+}
 function ketDau(thua) { // một bên gục: bên còn lại đầy máu, một mình vào boss cuối
   const w = doi(thua), L = G.p[thua], T = G.p[w]; Object.assign(G.dau, { xong: 1, thua, tx: 0 }); bay = [];
   sachBang(L); Object.assign(L, { mode: 'chet', hp: 0, khien: 0, cho: 0, combo: 0 }); sachBang(T); Object.assign(T, { mode: 'run', seg: 's3', d: 0, hpm: HP, hp: HP, cho: 3.4, vui: 1.8, nham: 1, manh: 0, yeu: 0 });
-  const [x, y] = SAN[thua]; PHEP.haBoss(x, y - 30, 0.7); am.ha(); if (!calm) QUAY = 1.2; bao(thua, 'Gục ngã!', '#ff6a5e'); nho[0].k = nho[1].k = '';
+  const [x, y] = SAN[thua]; PHEP.haBoss(x, y - 30, 0.7); am.ha(); if (!calm) QUAY = 1.2; bao(thua, 'Gục ngã!', '#ff6a5e'); nho[0].k = nho[1].k = ''; if (motMang() && !thua) hetTran(0);
 }
 function biLoai(i) { // i sai SAI_MAX câu liền khi còn trên đường: nằm lại. Bên kia đi tiếp một mình, vẫn đánh đủ quái còn lại và boss cuối rồi mới tới cúp (chỉ không có trận tay đôi vì hết đối thủ)
   if (G.loai >= 0 || G.dau) return; const L = G.p[i], T = G.p[doi(i)], tuSan = T.mode === 'dau'; G.loai = i; G.tLoai = G.t; bay = [];
   sachBang(L); Object.assign(L, { mode: 'chet', hp: 0, khien: 0, cho: 0, combo: 0 }); if (T.def) { T.def = null; T.q = T.cat; T.cat = null; } T.vui = 1.5; T.nham = 1; T.lien = 0; if (tuSan) { sachBang(T); Object.assign(T, { mode: 'run', seg: 's3', d: 0, hpm: HP, hp: HP, cho: 2.4, tuSan: 1, manh: 0, yeu: 0 }); }
-  const [x, y] = nguc(i); PHEP.haBoss(x, y, 0.6, kia(i)); if (kia(i)) am.ha(); else am.no(); bao(i, 'Bị loại!', '#ff6a5e'); nho[0].k = nho[1].k = '';
+  const [x, y] = nguc(i); PHEP.haBoss(x, y, 0.6, kia(i)); if (kia(i)) am.ha(); else am.no(); bao(i, motMang() ? 'Gục ngã!' : 'Bị loại!', '#ff6a5e'); nho[0].k = nho[1].k = ''; if (motMang() && !i) hetTran(0);
 }
 function saiLien(i, q) { // gọi sau mỗi câu sai
-  const p = G.p[i]; if (p.mode === 'chet') { p.cuoi = q; return; } if (p.lien < SAI_MAX) { if (p.lien === SAI_MAX - 1 && !conMinh(i)) bao(i, 'Sai thêm 1 câu là bị loại!', '#ff6a5e'); return; }
-  p.lien = 0; if (conMinh(i)) { matMau(i, p.hp, 0); return; } // chỉ còn một mình thì nằm một lúc rồi đi tiếp, để luôn có người tới cúp
+  const p = G.p[i]; if (p.mode === 'chet') { p.cuoi = q; return; } if (p.lien < SAI_MAX) { if (p.lien === SAI_MAX - 1 && (motMang() || !conMinh(i))) bao(i, motMang() ? 'Sai thêm 1 câu là thua!' : 'Sai thêm 1 câu là bị loại!', '#ff6a5e'); return; }
+  p.lien = 0; if (conMinh(i)) { if (motMang()) { p.cuoi = q; p.ly = 'sai'; hetTran(i); } else matMau(i, p.hp, 0); return; } // chỉ còn một mình thì nằm một lúc rồi đi tiếp, để luôn có người tới cúp
   p.cuoi = q; p.ly = 'sai'; if (G.dau) ketDau(i); else biLoai(i);
 }
-const xemXong = () => { if (!G || G.het || G.kieu !== 'bot' || G.p[0].mode !== 'chet') return; for (let k = 0; k < 40000 && !G.het; k++) { buoc(0.05); if (k % 100 === 0) { PHEP.xoa(); chu = []; } } }; // tua nhanh: bot vẫn phải đánh đủ quái mới tới cúp
 const donB = b => BOSS[b].chieu || 'b_' + b;
 function hinhBossDanh(i, s, kh) {
   const ln = G.p[i].lane, b = DUONG[ln][s].b, bv = BVs(ln, s); bv.atk = 0.8; if (!kia(i)) am.gam(b);
@@ -164,9 +179,9 @@ function traLoi(i, v) {
   if (q.dau) traLoiDau(i, ok, v, q);
   else if (q.boss) {
     p.q = null; const s = p.seg;
-    if (ok) { p.nl = Math.min(NL_MAX, p.nl + 1); p.trg++; hoiMau(i, HOI_DUNG); const cm = p.combo % 3 === 0; if (!danhBoss(i, 1, 'd' + G.ch[i], CAU + (cm ? 1 : 0), cm ? 1.5 : 1, cm ? 'Chí mạng!' : p.combo > 1 ? `Combo ${p.combo}` : '')) p.kq = { ok, t: NGHI, txt: cm ? 'Chí mạng!' : 'Trúng rồi!' }; if (!kia(i)) am.ok(); if (!G.dau && G.loai < 0) danhKia(i, DON_LAN * (cm ? 2 : 1), 'd' + G.ch[i], cm ? 1.1 : 0.8); }
+    if (ok) { p.nl = Math.min(NL_MAX, p.nl + 1); p.trg++; hoiMau(i, motMang() ? HOI1[0] : HOI_DUNG); const cm = p.combo % 3 === 0; if (!danhBoss(i, 1, 'd' + G.ch[i], CAU + (cm ? 1 : 0), cm ? 1.5 : 1, cm ? 'Chí mạng!' : p.combo > 1 ? `Combo ${p.combo}` : '')) p.kq = { ok, t: NGHI, txt: cm ? 'Chí mạng!' : 'Trúng rồi!' }; if (!kia(i)) am.ok(); if (!G.dau && G.loai < 0) danhKia(i, DON_LAN * (cm ? 2 : 1), 'd' + G.ch[i], cm ? 1.1 : 0.8); }
     else {
-      const kh = p.khien; if (kh) p.khien = 0; p.kq = { ok, t: kh ? 2.2 : PHAT, txt: v == null ? 'Hết giờ' : kh ? 'Sai rồi, may có khiên đỡ' : 'Sai rồi, boss đánh trả', q }; hinhBossDanh(i, s, kh); if (!kh) matMau(i, Math.round(DON_QUAI[s] * (p.mau <= p.max / 2 ? GIAN : 1) / 5) * 5); phat(i, { k: 'b', e: s, h: kh ? 1 : 0 });
+      const kh = p.khien; if (kh) p.khien = 0; p.kq = { ok, t: kh ? 2.2 : PHAT, txt: v == null ? 'Hết giờ' : kh ? 'Sai rồi, may có khiên đỡ' : 'Sai rồi, boss đánh trả', q }; hinhBossDanh(i, s, kh); if (!kh) matMau(i, donQuai(s, p)); phat(i, { k: 'b', e: s, h: kh ? 1 : 0 });
     }
   } else {
     const s = p.def; p.def = null; p.q = null;
@@ -225,7 +240,7 @@ function buoc(dt) {
   if (G.dem > 0) { const a = Math.ceil(G.dem); G.dem -= dt; if (Math.ceil(G.dem) !== a) G.dem > 0 ? am.dem() : am.chay(); return; }
   G.t += dt; if (G.dau) { G.dau.t += dt; if (G.dau.xong) G.dau.tx += dt; else if (mucDau() > G.dau.muc) { G.dau.muc = mucDau(); so(1270, 470, G.de ? 'Đòn đau hơn!' : 'Câu khó hơn, đòn đau hơn!', '#ffd23f', 1.7); am.bao(); } }
   for (const i of [0, 1]) {
-    if (G.kieu === 'net' && i === 1) { buocKia(dt); continue; } const p = G.p[i]; if (p.mode === 'xong' || p.mode === 'chet') continue; for (const k of ['hoi', 'stun', 'dau', 'vui', 'cho']) if (p[k] > 0) p[k] = Math.max(0, p[k] - dt);
+    if (G.het) return; if (G.kieu === 'net' && i === 1) { buocKia(dt); continue; } const p = G.p[i]; if (p.mode === 'xong' || p.mode === 'chet') continue; for (const k of ['hoi', 'stun', 'dau', 'vui', 'cho']) if (p[k] > 0) p[k] = Math.max(0, p[k] - dt);
     if (p.hp <= 0 && p.stun <= 0) { p.hp = p.hpm; p.kieu = ''; p.vui = 1; PHEP.doDon(...nguc(i), '140,255,150'); bao(i, 'Đứng dậy!', '#8df07a'); if (!kia(i)) am.do(); }
     if (p.kq && (p.kq.t -= dt) <= 0) { p.kq = null; if (p.q0) { p.q = p.q0; p.q0 = null; if (laBot(i)) p.bt = 2 + Math.random() * 3; } else if (p.mode === 'boss' && !p.q) cauBoss(i); }
     if (p.q?.mo > 0) p.q.mo = Math.max(0, p.q.mo - dt);
@@ -439,7 +454,7 @@ function veNua(i) {
   if (k !== M.k) {
     M.k = k; H.classList.toggle('bi', !!p.def); let an = false;
     if (p.kq) { const x = p.kq; if (x.q) { bang(i, `<div><b class="dn">${esc(x.txt)}.</b> ${toan(x.q.q.replace(/\n/g, '  '))} <b>Đáp án: ${toan(x.q.a)} ${esc(x.q.unit)}</b><div class="sol">${toan(x.q.sol)}</div></div>`, x.q.q.length > 60 ? 'xl' : 'lg'); pad(i, 'trong', ''); } else an = true; }
-    else if (p.mode === 'chet') { bang(i, `<div><b class="dn">${LY(i)} nên bị loại.</b> ${esc(G.n[doi(i)])} đang đánh tiếp quái còn lại để tới cúp.${p.cuoi ? `<br>Câu vừa rồi: ${toan(p.cuoi.q.replace(/\n/g, '  '))} <b>Đáp án: ${toan(p.cuoi.a)} ${esc(p.cuoi.unit || '')}</b><div class="sol">${toan(p.cuoi.sol || '')}</div>` : ''}</div>`, 'lg'); const P = pad(i, laBot(1) ? 'mot' : 'trong', laBot(1) ? '<button>Xem kết quả luôn</button>' : ''); $$('button', P).forEach(b => b.onclick = xemXong); }
+    else if (p.mode === 'chet') { bang(i, `<div><b class="dn">${LY(i)} nên ${motMang() ? 'thua' : 'bị loại'}.</b> ${motMang() ? 'Chơi lại từ đầu nhé.' : `${esc(G.n[doi(i)])} đang đánh tiếp quái còn lại để tới cúp.`}${p.cuoi ? `<br>Câu vừa rồi: ${toan(p.cuoi.q.replace(/\n/g, '  '))} <b>Đáp án: ${toan(p.cuoi.a)} ${esc(p.cuoi.unit || '')}</b><div class="sol">${toan(p.cuoi.sol || '')}</div>` : ''}</div>`, 'lg'); pad(i, 'trong', ''); }
     else if (st) { bang(i, `<span>${{ cau: 'Choáng vì phượng hỏa', tuong: 'Vòng lửa vây quanh', bang: 'Bị nhốt trong băng', leo: 'Bị nhốt trong lồng đá', chuoi: 'Bị sét đánh văng', guc: 'Hết máu, đang gượng dậy' }[p.kieu]}, <span class="cho"></span></span>`, 'lg'); pad(i, 'trong', ''); }
     else if (q) {
       bang(i, `<span>${p.def ? `<b class="dn">${esc(G.n[doi(i)])} tung ${SKILL[p.def].ten}, giải đúng để đỡ!</b><br>` : q.dau ? dangVay() ? `<b class="dn">Đang tấn công ${esc(G.n[doi(i)])}: trúng mất ${donDau()} máu${q.tren ? '. Câu lớp ' + q.lop : ''}</b><br>` : `<b class="dn">Đấu tay đôi, mức ${mucDau() + 1}: trúng mất ${donDau()} máu${q.tren ? '. Câu lớp ' + q.lop : ''}</b><br>` : dangVay() && G.vay !== i ? `<b class="dn">${esc(G.n[G.vay])} đã tới sân đấu và đang đánh bạn. Nhanh lên!</b><br>` : ''}${q.tat ? '<small class="stt">Câu khó</small>' : ''}${q.kenh === 'duong' || q.kenh === 'thay' ? `<small class="stt">Câu ${q.kenh === 'thay' ? (G.de.tron ? (q.stt - 1) % G.de.cau.length : q.i) + 1 + '/' + G.de.cau.length : q.stt}</small>` : ''}<span class="${q.mo > 0 ? 'mo' : ''}">${toan(q.q)}</span></span>`, co(q));
@@ -452,7 +467,7 @@ function veNua(i) {
   }
   const ch = H.querySelector('.cho'); if (ch) { const x = `còn ${Math.ceil(p.stun)} giây`; if (ch.textContent !== x) ch.textContent = x; }
   const tm = H.querySelector('.tm'); tm.style.visibility = (p.def || q?.dau) && q && !p.kq ? '' : 'hidden'; if ((p.def || q?.dau) && q) { tm.firstChild.style.width = Math.max(0, q.left / q.time * 100) + '%'; tm.classList.toggle('low', q.left < 5); }
-  const mat = p.mode === 'chet' ? SAI_MAX : Math.min(SAI_MAX, p.lien), mg = conMinh(i) ? '' : '♥'.repeat(SAI_MAX - mat) + '<s>' + '♥'.repeat(mat) + '</s>'; if (M.mg !== mg) { M.mg = mg; H.querySelector('.mg').innerHTML = mg; H.querySelector('.mg').classList.toggle('nguy', p.lien === SAI_MAX - 1); }
+  const mat = p.mode === 'chet' ? SAI_MAX : Math.min(SAI_MAX, p.lien), mg = conMinh(i) && !motMang() ? '' : '♥'.repeat(SAI_MAX - mat) + '<s>' + '♥'.repeat(mat) + '</s>'; if (M.mg !== mg) { M.mg = mg; H.querySelector('.mg').innerHTML = mg; H.querySelector('.mg').classList.toggle('nguy', p.lien === SAI_MAX - 1); }
   const e = p.nl + '|' + p.sao + '|' + p.hp + '|' + p.hpm; if (M.e !== e) { M.e = e; const u = H.querySelector('.mh u'); u.style.width = p.hp / p.hpm * 100 + '%'; u.style.background = p.hp > p.hpm / 2 ? '#4fc93f' : p.hp > p.hpm / 4 ? '#ffb52b' : '#e8432a'; H.querySelector('.mh em').textContent = p.hp; H.querySelector('.ch').innerHTML = Array.from({ length: NL_MAX }, (_, n) => `<i class="${n < p.nl ? 'co' : ''}"></i>`).join(''); H.querySelector('.nl small').textContent = `Sao ${p.sao % SAO_NL}/${SAO_NL}`; }
   const nb = H.querySelector('.nh'), nt = p.mode === 'boss' && !G.dau ? (p.nham ? 'Nhắm: boss' : 'Nhắm: đối thủ') : ''; nb.style.visibility = nt ? '' : 'hidden'; if (nt && nb.firstChild.textContent !== nt) nb.firstChild.textContent = nt;
   $$('.sk [data-s]', H).forEach((b, k) => { const d = !duoc(i, k) || G.dem > 0; if (b.disabled !== d) b.disabled = d; b.querySelector('u').style.height = p.hoi / HOI * 100 + '%'; });
@@ -462,14 +477,14 @@ function go(i, x) { const q = G.p[i].q; if (!q || q.type !== 'fill') return; let
 
 
 let truoc = 0;
-function khung(now) { requestAnimationFrame(khung); now /= 1000; const dt = Math.min(0.1, now - truoc); truoc = now; if (!G || $('game').hidden) return; if (!duAnh(dt)) { if ($('dem').dataset.d !== 'tai') { $('dem').dataset.d = 'tai'; $('dem').classList.add('dai'); $('dem').innerHTML = '<span>Đang tải hình...</span>'; } return; } if (!nenXong()) { ve(0, now); return; } if (!G.ngung && !G.het) for (let k = G.kieu === 'bot' && G.p[0].mode === 'chet' ? 3 : 1; k > 0 && G && !G.het; k--) buoc(dt); if (!G) return; hien(G.ngung ? 0 : dt, now); }
+function khung(now) { requestAnimationFrame(khung); now /= 1000; const dt = Math.min(0.1, now - truoc); truoc = now; if (!G || $('game').hidden) return; if (!duAnh(dt)) { if ($('dem').dataset.d !== 'tai') { $('dem').dataset.d = 'tai'; $('dem').classList.add('dai'); $('dem').innerHTML = '<span>Đang tải hình...</span>'; } return; } if (!nenXong()) { ve(0, now); return; } if (!G.ngung && !G.het) buoc(dt); if (!G) return; hien(G.ngung ? 0 : dt, now); }
 const LY = i => ({ sai: 'Sai 3 câu liền', vay: 'Tới sân đấu quá chậm, bị đánh hết máu', guc: 'Hết máu ở sân đấu' })[G.p[i].ly] || 'Hết máu';
-function hien(dt, now) { ve(dt, now); nhac(); $$('.half').forEach((_, i) => veNua(i)); [0, 1].forEach(i => $('duong').querySelector('.m' + i).style.left = tien(G.p[i]) * 100 + '%'); const d = G.dem > 0 ? String(Math.min(3, Math.ceil(G.dem))) : G.t < 0.8 ? 'Chạy!' : G.loai >= 0 && G.t - G.tLoai < 3 && !G.het ? `${G.n[G.loai]} bị loại!` : dangVay() && G.t - G.tVay < 3.2 ? `${G.n[G.vay]} tới sân đấu trước!` : G.dau && !G.dau.xong && G.dau.t < 2.5 ? 'Đấu tay đôi!' : G.dau?.xong && G.dau.tx < 3 && !G.het ? `${G.n[doi(G.dau.thua)]} vào boss cuối!` : ''; if ($('dem').dataset.d !== d) { $('dem').dataset.d = d; $('dem').classList.toggle('dai', d.length > 6); $('dem').innerHTML = d ? `<span>${esc(d)}<small>${G.loai >= 0 ? `${LY(G.loai)}. ${esc(G.n[doi(G.loai)])} đánh tiếp một mình tới cúp` : dangVay() ? (G.vay ? 'Nhanh lên! Hết máu trước khi tới nơi là bị loại' : `Mỗi câu đúng đánh thẳng vào ${esc(G.n[1])}`) : G.dau ? (G.dau.xong ? '' : 'Ai gục trước thì mất lượt vào boss cuối') : THE[the].ten + ', ' + CANHV[canhG].ten.toLowerCase()}</small></span>` : ''; } }
+function hien(dt, now) { ve(dt, now); nhac(); $$('.half').forEach((_, i) => veNua(i)); [0, 1].forEach(i => $('duong').querySelector('.m' + i).style.left = tien(G.p[i]) * 100 + '%'); const d = G.dem > 0 ? String(Math.min(3, Math.ceil(G.dem))) : G.t < 0.8 ? 'Chạy!' : G.chet ? 'Gục ngã rồi!' : G.loai >= 0 && G.t - G.tLoai < 3 && !G.het ? `${G.n[G.loai]} bị loại!` : dangVay() && G.t - G.tVay < 3.2 ? `${G.n[G.vay]} tới sân đấu trước!` : G.dau && !G.dau.xong && G.dau.t < 2.5 ? 'Đấu tay đôi!' : G.dau?.xong && G.dau.tx < 3 && !G.het ? `${G.n[doi(G.dau.thua)]} vào boss cuối!` : ''; if ($('dem').dataset.d !== d) { $('dem').dataset.d = d; $('dem').classList.toggle('dai', d.length > 6); $('dem').innerHTML = d ? `<span>${esc(d)}<small>${G.chet ? LY(0) : G.loai >= 0 ? `${LY(G.loai)}. ${esc(G.n[doi(G.loai)])} đánh tiếp một mình tới cúp` : dangVay() ? (G.vay ? 'Nhanh lên! Hết máu trước khi tới nơi là bị loại' : `Mỗi câu đúng đánh thẳng vào ${esc(G.n[1])}`) : G.dau ? (G.dau.xong ? '' : 'Ai gục trước thì mất lượt vào boss cuối') : THE[the].ten + ', ' + CANHV[canhG].ten.toLowerCase()}</small></span>` : ''; } }
 
 function ket() {
-  const w = G.thang; G.p[w].vui = 9; tinhHang(w); { const [x, y] = nguc(w); for (let k = 0; k < 4; k++) PHEP.bui(26, x, y - 60, { k: 'sao', v0: 90, v1: 420, up: -160, g: 420, r0: 7, r1: 15, col: ['#ffd23f', '#ff7fa8', '#8fd2f5', '#c7f24b'], s0: 1, s1: 2, tre: 0.6 }); } if (!w) am.thang(); else am.no(); setTimeout(() => {
-    if (!G || !G.het) return; $('tt').innerHTML = THUONG; $('et').textContent = w ? `${G.n[1]} lấy cúp trước rồi` : 'Bạn ẵm cúp'; $('again').textContent = G.kieu === 'net' ? 'Sẵn sàng đua lại' : 'Đua lại'; $('home2').textContent = G.kieu === 'net' ? 'Về phòng chờ' : 'Đổi nhân vật'; $('cd').textContent = ''; PHEP.xoa(); $('es').textContent = `${Math.floor(G.t / 60)} phút ${String(Math.round(G.t % 60)).padStart(2, '0')} giây. ${G.p[1 - w].ly || G.loai >= 0 ? `${G.n[1 - w]}: ${LY(1 - w).toLowerCase()} nên bị loại, ${G.n[w]} đi một mình tới cúp.` : `${G.n[w]} hạ ${G.n[1 - w]} ở sân đấu rồi thắng boss cuối.`} Vùng đất: ${THE[the].ten}.`;
-    $('sum').innerHTML = [0, 1].map(i => { const p = G.p[i]; return `<div><b>${esc(G.n[i])}${G.de && laBot(i) ? '' : ', ' + (G.de ? esc(G.de.ten) : 'lớp ' + G.g[i])}</b><div class="dh">${danhHieu(i).map(x => `<span>${x}</span>`).join('')}</div><p><span>Trả lời đúng</span><span>${p.dung}/${p.dung + p.sai}</span></p><p><span>Skill đã tung</span><span>${p.ban}</span></p><p><span>Skill đỡ được</span><span>${p.dodo}</span></p>${p.rec.map(([r, x], t) => r + x && !G.de ? `<p><span>${esc(CHU_DE[G.g[i]][t])}</span><span>${r}/${r + x}</span><i><u style="width:${r / (r + x) * 100}%;background:var(--p${i})"></u></i></p>` : '').join('')}</div>`; }).join('');
+  const w = G.thang; if (!G.chet) G.p[w].vui = 9; tinhHang(w); if (!G.chet) { const [x, y] = nguc(w); for (let k = 0; k < 4; k++) PHEP.bui(26, x, y - 60, { k: 'sao', v0: 90, v1: 420, up: -160, g: 420, r0: 7, r1: 15, col: ['#ffd23f', '#ff7fa8', '#8fd2f5', '#c7f24b'], s0: 1, s1: 2, tre: 0.6 }); } if (!w) am.thang(); else am.no(); setTimeout(() => {
+    if (!G || !G.het) return; $('tt').innerHTML = THUONG; $('et').textContent = G.chet ? 'Bạn gục rồi, chơi lại từ đầu nhé' : w ? `${G.n[1]} lấy cúp trước rồi` : 'Bạn ẵm cúp'; $('again').textContent = G.kieu === 'net' ? 'Sẵn sàng đua lại' : G.chet ? 'Chơi lại từ đầu' : 'Đua lại'; $('home2').textContent = G.kieu === 'net' ? 'Về phòng chờ' : 'Đổi nhân vật'; $('cd').textContent = ''; PHEP.xoa(); $('es').textContent = `${Math.floor(G.t / 60)} phút ${String(Math.round(G.t % 60)).padStart(2, '0')} giây. ${G.chet ? `${LY(0)}. Bạn đã hạ ${Object.keys(G.p[0].ha).length}/5 quái.` : G.p[1 - w].ly || G.loai >= 0 ? `${G.n[1 - w]}: ${LY(1 - w).toLowerCase()} nên bị loại, ${G.n[w]} đi một mình tới cúp.` : `${G.n[w]} hạ ${G.n[1 - w]} ở sân đấu rồi thắng boss cuối.`} Vùng đất: ${THE[the].ten}.`;
+    $('sum').innerHTML = [0, 1].map(i => { const p = G.p[i]; return `<div><b>${esc(G.n[i])}${G.de && laBot(i) ? '' : ', ' + (G.de ? esc(G.de.ten) : 'lớp ' + G.g[i] + (G.hk ? ', ôn thi ' + TEN_HK[G.hk] : ''))}</b><div class="dh">${danhHieu(i).map(x => `<span>${x}</span>`).join('')}</div><p><span>Trả lời đúng</span><span>${p.dung}/${p.dung + p.sai}</span></p><p><span>Skill đã tung</span><span>${p.ban}</span></p><p><span>Skill đỡ được</span><span>${p.dodo}</span></p><p><span>Quà hạ quái</span><span>${demQua(p.qua) || 'chưa có'}</span></p>${p.rec.map(([r, x], t) => r + x && !G.de ? `<p><span>${esc(CHU_DE[G.g[i]][t])}</span><span>${r}/${r + x}</span><i><u style="width:${r / (r + x) * 100}%;background:var(--p${i})"></u></i></p>` : '').join('')}</div>`; }).join('');
     xemLai(); guiBai(); $('end').hidden = false;
   }, 2300);
 }
@@ -498,7 +513,7 @@ async function guiTiep() { // bài chưa tới máy thầy cô thì giữ lại,
 }
 setInterval(guiTiep, 5000);
 function guiBai(kq = kqBai()) {
-  const p = G.p[0]; if (!p.nk.length || G.daGui) return; G.daGui = 1; const x = chuanBai({ id: Math.random().toString(36).slice(2, 12), ten: O.n[0].trim(), de: G.de ? G.de.ten : 'Đề có sẵn lớp ' + G.g[0], kq, dung: p.dung, tong: p.dung + p.sai, giay: G.t, luc: Date.now(), sai: p.nk.filter(c => !c.ok) });
+  const p = G.p[0]; if (!p.nk.length || G.daGui) return; G.daGui = 1; const x = chuanBai({ id: Math.random().toString(36).slice(2, 12), ten: O.n[0].trim(), de: G.de ? G.de.ten : (G.hk ? 'Ôn thi ' + TEN_HK[G.hk] : 'Đề có sẵn') + ' lớp ' + G.g[0], kq, dung: p.dung, tong: p.dung + p.sai, giay: G.t, luc: Date.now(), sai: p.nk.filter(c => !c.ok) });
   if (!quaMang) return nhanBai([x]); CHO_GUI = CHO_GUI.concat(x).slice(-30); luuGui(); guiTiep();
 }
 const layBai = async () => { if (!laChu) return; try { const r = await fetch('bai-lam'); if (r.ok) nhanBai(await r.json()); } catch { } };
@@ -516,13 +531,15 @@ function veNha() { if (G) guiBai(); if (NET.room) NET.roi(); G = null; $('phong'
 const ngung = v => { if (!G || G.het) return; G.ngung = v && G.kieu !== 'net'; $('dung').hidden = !v; $('dt').textContent = G.kieu === 'net' ? 'Trận vẫn đang chạy' : 'Tạm dừng'; };
 
 /* ---------- Phòng 2 máy: mỗi máy tự tính phần của mình, gửi trạng thái và sự kiện cho máy kia ---------- */
+const BAN = 7; // tăng số này mỗi khi đổi luật, đề hoặc gói tin: hai máy khác bản không ghép với nhau
 const NET = { ns: null, room: null, ma: '', ghe: 0, rd: 0, go: '', goCu: null, r: '', out: [], n: 0, da: 0, st: null, xong: 0, luc: 0, mat: 0, t0: 0, thay: 0 };
 const so_ = (v, a, b, d = 0) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d, ten_ = v => String(v ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 10);
 function phat(i, e) { if (!G || G.kieu !== 'net' || i) return; NET.out.push({ ...e, i: ++NET.n, r: NET.r }); if (NET.out.length > 9) NET.out.shift(); }
 NET.ban = () => { // bạn ở máy kia
-  if (!NET.room) return null; const L = NET.room.peers().filter(p => p.kind === 'viewer' && !p.sameTab && p.presence?.v === 6); if (NET.ghe) return L.find(p => p.presence.ghe === 0) || null;
+  if (!NET.room) return null; const L = NET.room.peers().filter(p => p.kind === 'viewer' && !p.sameTab && p.presence?.v === BAN); if (NET.ghe) return L.find(p => p.presence.ghe === 0) || null;
   return L.filter(p => p.presence.ghe === 1).sort((a, b) => so_(a.presence.t0, 0, 1e15) - so_(b.presence.t0, 0, 1e15) || (a.peer < b.peer ? -1 : 1))[0] || null;
 };
+NET.lech = () => !NET.ban() && !!NET.room?.peers().some(p => p.kind === 'viewer' && !p.sameTab && p.presence?.v && p.presence.v !== BAN) ? 'Hai máy đang mở hai bản game khác nhau. Tải lại trang (F5) ở cả hai máy rồi vào lại phòng.' : '';
 NET.vao = async (ma, ghe) => {
   if (!NET.ns || NET.dangVao || NET.room) return; NET.dangVao = true; mo(); $('nn').textContent = 'Đang vào phòng...'; try { NET.room = await NET.ns.join('dautri-' + ma); NET.de = ghe ? null : deDung(); NET.deK = maDe(NET.de); if (NET.de) { const r = NET.room; try { await r.luuDe(NET.de); } catch { NET.room = null; r.leave().catch(() => { }); throw new Error('DE'); } } } catch (e) { NET.room = null; $('nn').textContent = e.message === 'PHONG_DAY' ? 'Phòng này đã đủ 2 bạn.' : e.message === 'DE' ? 'Chưa gửi được bộ đề lên phòng. Tắt rồi mở lại choi-2-may.bat và thử lại.' : 'Chưa vào được phòng. Đợi vài giây rồi thử lại.'; return; } finally { NET.dangVao = false; }
   Object.assign(NET, { ma, ghe, rd: 0, go: '', goCu: null, goTo: '', peer: '', uid: Math.random().toString(36).slice(2), r: '', out: [], st: null, t0: Date.now(), thay: performance.now(), coBan: false, xong: 0, stCuoi: null }); $('nn').textContent = ''; NET.gui(); NET.phong();
@@ -533,11 +550,12 @@ NET.taiDe = P => { // khách lấy bộ đề của chủ phòng
   NET.taiLuc = performance.now(); const r = NET.room; r.layDe?.().then(d => { d = chuanDe(d); if (d && NET.room === r && maDe(d) === k) { NET.de = d; NET.deK = k; NET.taiLuc = 0; } }).catch(() => { });
 };
 NET.lop = () => { const P = NET.ghe ? NET.ban()?.presence : null; return NET.ghe ? (P ? so_(P.g, 3, 9, 5) | 0 : 0) : O.g[0]; }; // lớp chung của phòng, do chủ phòng chọn
+NET.hk = () => { const P = NET.ghe ? NET.ban()?.presence : null; return NET.ghe ? (P ? so_(P.hk, 0, 2) | 0 : 0) : O.hk; }; // học kỳ của phòng, cũng do chủ phòng chọn
 NET.roi = () => { const r = NET.room; NET.room = null; NET.ma = ''; if (r) r.leave().catch(() => { }); };
 NET.sanSang = v => { NET.rd = v ? 1 : 0; am.dem(); NET.gui(); NET.vePhong(); };
 NET.phong = loi => { if (G) guiBai(); G = null; PHEP.xoa(); for (const k of ['home', 'share', 'game', 'end', 'dung']) $(k).hidden = true; $('phong').hidden = false; NET.loi = loi || ''; NET.sig = ''; NET.vePhong(); };
 NET.gui = () => { // gửi trạng thái, khoảng 20 lần mỗi giây
-  if (!NET.room) return; const x = { v: 6, lg: NET.lop(), dk: NET.deK || '', de: !NET.ghe && NET.de ? { k: NET.deK, n: NET.de.cau.length, ten: NET.de.ten } : null, th: O.the, ghe: NET.ghe, t0: NET.t0, uid: NET.uid, to: NET.goTo, nm: ten_(O.n[0]), ch: O.ch[0], ao: O.ao, g: O.g[0], rd: NET.rd, go: NET.go, ev: NET.out, st: null };
+  if (!NET.room) return; const x = { v: BAN, lg: NET.lop(), hk: NET.hk(), dk: NET.deK || '', de: !NET.ghe && NET.de ? { k: NET.deK, n: NET.de.cau.length, ten: NET.de.ten } : null, th: O.the, ghe: NET.ghe, t0: NET.t0, uid: NET.uid, to: NET.goTo, nm: ten_(O.n[0]), ch: O.ch[0], ao: O.ao, g: O.g[0], rd: NET.rd, go: NET.go, ev: NET.out, st: null };
   if (G && G.kieu === 'net') { const p = G.p[0]; x.st = { r: NET.r, hp: p.hp, hm: p.hpm, dc: p.dc, s: p.seg, d: Math.round(p.d), m: p.mode, h: p.mau, cb: p.combo, bs: p.best, x: p.max, k: p.trg, u: p.stun > 0 ? p.kieu : '', kh: p.khien, nh: p.nhanh > 0 ? 1 : 0, cm: p.cham > 0 ? 1 : 0, f: p.def || '', o: p.mo > 0 || p.q?.mo > 0 ? 1 : 0, c: p.chay ? 1 : 0, ha: Object.keys(p.ha).join(), a: p.an, sa: p.sao, n: p.nl, z: [p.dung, p.sai, p.ban, p.dodo], re: p.rec, w: p.nk.filter(x => !x.ok).slice(-80).map(x => [x.kenh, x.stt, x.tl.slice(0, 120)]), li: p.lien, ly: p.ly || '', tv: G.vay === 0 ? G.tVay : 0, xg: NET.xong }; NET.stCuoi = x.st; } else if (NET.xong) x.st = NET.stCuoi; // đã về phòng chờ vẫn báo kết quả, phòng khi bạn kia lỡ mất tin
   NET.room.presence(x).catch(() => { });
 };
@@ -548,11 +566,11 @@ NET.nhip = () => {
     NET.phong('Bạn kia đã kết nối lại. Cả hai bấm sẵn sàng để bắt đầu trận mới.'); NET.gui(); return;
   }
   if (b) NET.peer = b.peer;
-  if (NET.ghe && P) { const L = NET.room.peers().filter(p => p.kind === 'viewer' && !p.sameTab && p.presence?.v === 6 && p.presence.ghe === 1); if (!G && L.some(p => so_(p.presence.t0, 0, 1e15) < NET.t0 - 1500)) NET.du ??= now; else NET.du = null; if (NET.du && now - NET.du > 9000) { NET.du = null; NET.roi(); veNha(); $('nn').textContent = 'Phòng này đã đủ 2 bạn.'; return; } }
-  if (NET.ghe && !b && !NET.coBan && now - NET.thay > 8000) { NET.roi(); veNha(); $('nn').textContent = 'Không thấy phòng này. Kiểm tra lại mã.'; return; }
+  if (NET.ghe && P) { const L = NET.room.peers().filter(p => p.kind === 'viewer' && !p.sameTab && p.presence?.v === BAN && p.presence.ghe === 1); if (!G && L.some(p => so_(p.presence.t0, 0, 1e15) < NET.t0 - 1500)) NET.du ??= now; else NET.du = null; if (NET.du && now - NET.du > 9000) { NET.du = null; NET.roi(); veNha(); $('nn').textContent = 'Phòng này đã đủ 2 bạn.'; return; } }
+  if (NET.ghe && !b && !NET.coBan && now - NET.thay > 8000) { const l = NET.lech(); NET.roi(); veNha(); $('nn').textContent = l || 'Không thấy phòng này. Kiểm tra lại mã.'; return; }
   if (P && !NET.ghe && NET.de && String(P.dk || '') !== NET.deK && now - (NET.guiLuc || 0) > 3000) { NET.guiLuc = now; NET.room.luuDe(NET.de).catch(() => { }); } // máy chủ lỡ mất đề thì gửi lại
-  const cho_ = !G || G.het; if (NET.ghe && P) { if (cho_) NET.taiDe(P); const l = NET.lop(); if (cho_ && NET.rd && NET.lopCu && l !== NET.lopCu) { NET.rd = 0; NET.loi = `Chủ phòng đổi sang lớp ${l}. Bấm sẵn sàng lại nhé.`; } NET.lopCu = l; } // chủ phòng phát lệnh chạy khi cả hai sẵn sàng
-  if (P && !NET.ghe && cho_ && NET.rd && P.rd === 1 && P.lg === O.g[0] && String(P.dk || '') === (NET.deK || '')) { NET.goTo = P.uid; NET.go = Math.random().toString(36).slice(2, 9).padEnd(7, '0'); NET.chay(P, NET.go); return; }
+  const cho_ = !G || G.het; if (NET.ghe && P) { if (cho_) NET.taiDe(P); const l = NET.lop(), h = NET.hk(), m = l + '.' + h; if (cho_ && NET.rd && NET.lopCu && m !== NET.lopCu) { NET.rd = 0; NET.loi = `Chủ phòng đổi sang lớp ${l}${h ? ', ' + TEN_HK[h] : ''}. Bấm sẵn sàng lại nhé.`; } NET.lopCu = m; } // chủ phòng phát lệnh chạy khi cả hai sẵn sàng
+  if (P && !NET.ghe && cho_ && NET.rd && P.rd === 1 && P.lg === O.g[0] && P.hk === O.hk && String(P.dk || '') === (NET.deK || '')) { NET.goTo = P.uid; NET.go = Math.random().toString(36).slice(2, 9).padEnd(7, '0'); NET.chay(P, NET.go); return; }
   if (P && NET.ghe) { const g = String(P.go || ''); if (NET.goCu === null) NET.goCu = ''; if (g && g !== NET.goCu && NET.rd && P.to === NET.uid) { NET.goCu = g; NET.chay(P, g); return; } }
   if (G && G.kieu === 'net') {
     if (!P || P.st && P.st.r === NET.r) NET.lac = 0; else if (!G.het && now - (NET.lac ||= now) > 4000) { NET.lac = 0; NET.rd = 0; NET.phong('Bạn kia đã về phòng chờ vì rớt mạng. Cả hai bấm sẵn sàng để đua lại.'); return; } // máy kia còn trong phòng nhưng không còn ở trận này
@@ -562,7 +580,7 @@ NET.nhip = () => {
     if (G.het) $('again').textContent = NET.rd ? 'Chờ chút, để đã' : 'Sẵn sàng đua lại';
   } else NET.vePhong();
 };
-NET.chay = (P, r) => { Object.assign(NET, { stCuoi: null, lac: 0, r, rd: 0, out: [], da: 0, xong: 0, luc: 0, st: null }); if (Array.isArray(P.ev)) for (const e of P.ev) if (e && e.r !== r && e.i > NET.da) NET.da = so_(e.i, 0, 1e9); $('phong').hidden = $('end').hidden = true; moi({ ch: so_(P.ch, 0, NV.length - 1) | 0, lop: NET.ghe ? so_(P.g, 3, 9, 5) | 0 : O.g[0], hat: r, de: NET.de || null, n: ten_(P.nm) || 'Bạn kia', ln: NET.ghe, ao: so_(P.ao, 0, 2) | 0, ...(() => { const h = [...r].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 99991, 0), c = so_(NET.ghe ? P.th : O.the, -1, THE.length - 1, -1) | 0; return { canh: h, the: c >= 0 ? c : h % THE.length }; })() }); NET.gui(); };
+NET.chay = (P, r) => { Object.assign(NET, { stCuoi: null, lac: 0, r, rd: 0, out: [], da: 0, xong: 0, luc: 0, st: null }); if (Array.isArray(P.ev)) for (const e of P.ev) if (e && e.r !== r && e.i > NET.da) NET.da = so_(e.i, 0, 1e9); $('phong').hidden = $('end').hidden = true; moi({ ch: so_(P.ch, 0, NV.length - 1) | 0, lop: NET.ghe ? so_(P.g, 3, 9, 5) | 0 : O.g[0], hk: NET.ghe ? so_(P.hk, 0, 2) | 0 : O.hk, hat: r, de: NET.de || null, n: ten_(P.nm) || 'Bạn kia', ln: NET.ghe, ao: so_(P.ao, 0, 2) | 0, ...(() => { const h = [...r].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 99991, 0), c = so_(NET.ghe ? P.th : O.the, -1, THE.length - 1, -1) | 0; return { canh: h, the: c >= 0 ? c : h % THE.length }; })() }); NET.gui(); };
 NET.nhanSt = t => {
   const p = G.p[1]; NET.st = t; if (!KHUNG[t.s]) return; p.lien = so_(t.li, 0, SAI_MAX); p.ly = ['sai', 'vay', 'guc'].includes(t.ly) ? t.ly : p.ly;
   if (t.m === 'chet' && !G.dau) { if (G.loai < 0) biLoai(1); else if (G.loai === 0 && !NET.ghe) { G.loai = -1; const m = G.p[0]; Object.assign(m, { mode: 'run', hp: m.hpm, cho: 1, lien: 0, ly: '', cuoi: null }); biLoai(1); } } // cùng bị loại một lúc thì chủ phòng được đi tiếp
@@ -592,11 +610,11 @@ function xetThang() { // ai chạm cúp trước, tính theo đồng hồ của 
   if (G.het) return; const a = NET.xong, b = NET.st ? so_(NET.st.xg, 0, 1e5) : 0; let w = -1; if (a && b) w = a < b || a === b && !NET.ghe ? 0 : 1; else if (a && performance.now() - NET.luc > 1300) w = 0; else if (b && (G.p[0].mode === 'chet' || G.t > b + 0.15)) w = 1; if (w < 0) return; G.het = 1; G.thang = w; ket();
 }
 NET.vePhong = () => {
-  if ($('phong').hidden) return; const b = NET.ban(), P = b && b.presence, lop = NET.lop() || O.g[0], D = NET.de, dangTai = NET.ghe && P?.de && String(P.de.k) !== NET.deK, x = [NET.deK, dangTai, NET.ma, NET.rd, O.ch[0], lop, O.n[0], O.ao, P && [P.ch, P.ao, P.g, P.nm, P.rd], NET.loi].join('|'); if (x === NET.sig) return; NET.sig = x; $('ma').textContent = NET.ma;
+  if ($('phong').hidden) return; const b = NET.ban(), P = b && b.presence, lop = NET.lop() || O.g[0], hk = NET.hk(), D = NET.de, dangTai = NET.ghe && P?.de && String(P.de.k) !== NET.deK, x = [NET.deK, dangTai, NET.ma, NET.rd, O.ch[0], lop, hk, O.n[0], O.ao, P && [P.ch, P.ao, P.g, P.nm, P.rd], NET.loi, NET.lech()].join('|'); if (x === NET.sig) return; NET.sig = x; $('ma').textContent = NET.ma;
   const the = (ten, ch, g, rd, i, ao) => `<div class="the t${i}" style="--k:${NV[ch].mau}">${heroSvg(ch, rd ? 'joy' : 'idle', ao)}<b>${esc(ten)}</b><span>${NV[ch].ten}${D || dangTai ? '' : ', lớp ' + g}</span><span>Đường ${(i ? 1 - NET.ghe : NET.ghe) ? 'dưới' : 'trên'}</span><em>${rd ? 'Sẵn sàng' : 'Chưa sẵn sàng'}</em></div>`;
   $('haiban').innerHTML = the(ten_(O.n[0]) || 'Bạn', O.ch[0], lop, NET.rd, 0, O.ao) + (P ? the(ten_(P.nm) || 'Bạn kia', so_(P.ch, 0, NV.length - 1) | 0, lop, P.rd === 1, 1, so_(P.ao, 0, 2) | 0) : '<div class="the trong"><b>Đang đợi bạn kia</b><span>Ở máy kia, chọn 2 máy tính, gõ mã phòng rồi bấm Vào phòng</span></div>');
-  $('pl').textContent = dangTai ? 'Đang nhận bộ đề từ máy chủ phòng...' : D ? `Bộ đề: ${D.ten}, ${D.cau.length} câu. Hai bạn làm cùng một đề.` : NET.ghe ? `Cả hai làm chung bộ đề lớp ${lop}, do chủ phòng chọn.` : 'Chọn lớp cho cả hai, hai bạn làm chung một bộ đề:'; $('pg').hidden = !!NET.ghe || !!D; $$('#pg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === lop));
-  $('pn').textContent = NET.loi || (P ? 'Cả hai bấm sẵn sàng là chạy.' : ''); $('ss').textContent = NET.rd ? 'Chờ chút, để đã' : 'Sẵn sàng'; $$('#pnv button').forEach((n, k) => n.setAttribute('aria-pressed', k === O.ch[0]));
+  $('pl').textContent = dangTai ? 'Đang nhận bộ đề từ máy chủ phòng...' : D ? `Bộ đề: ${D.ten}, ${D.cau.length} câu. Hai bạn làm cùng một đề.` : NET.ghe ? `Cả hai làm chung đề ${hk ? 'ôn thi ' + TEN_HK[hk] + ' ' : ''}lớp ${lop}, do chủ phòng chọn.` : `Chọn lớp cho cả hai, hai bạn làm chung đề${hk ? ' ôn thi ' + TEN_HK[hk] : ''}:`; $('pg').hidden = !!NET.ghe || !!D; $$('#pg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === lop));
+  $('pn').textContent = NET.lech() || NET.loi || (P ? 'Cả hai bấm sẵn sàng là chạy.' : ''); $('ss').textContent = NET.rd ? 'Chờ chút, để đã' : 'Sẵn sàng'; $$('#pnv button').forEach((n, k) => n.setAttribute('aria-pressed', k === O.ch[0]));
 };
 setInterval(NET.nhip, 50);
 
@@ -604,7 +622,7 @@ setInterval(NET.nhip, 50);
 const HANG = [['Tập Sự', 0, '#b9b3c9'], ['Đồng', 60, '#d08a4e'], ['Bạc', 150, '#c3d2e6'], ['Vàng', 300, '#ffcf33'], ['Kim Cương', 550, '#6fe0ff'], ['Cao Thủ', 900, '#ff6a9a']], hang = c0 => HANG.filter(h => c0 >= h[1]).pop();
 let THUONG = '';
 function tinhHang(w) {
-  const cu = hang(O.cup), them = w ? (O.cup > 30 ? -6 : 4) : 30 + (G.kieu === 'net' ? 10 : G.bot * 8), aoCu = AO.filter(a => O.cup >= a.can).length; O.cup = Math.max(0, O.cup + them); luu(); const moi_ = hang(O.cup), aoM = AO.filter(a => O.cup >= a.can);
+  const cu = hang(O.cup), them = (w ? (O.cup > 30 ? -6 : G.chet ? 0 : 4) : 30 + (G.kieu === 'net' ? 10 : G.bot * 8)) + (G.p[0].qua.includes('cup') ? CUP_QUA : 0), aoCu = AO.filter(a => O.cup >= a.can).length; O.cup = Math.max(0, O.cup + them); luu(); const moi_ = hang(O.cup), aoM = AO.filter(a => O.cup >= a.can);
   THUONG = `<b>${them > 0 ? '+' : ''}${them} cúp</b> Hạng ${moi_[0]}, ${O.cup} cúp.${moi_[1] > cu[1] ? ` <b>Lên hạng ${moi_[0]}!</b>` : ''}${aoM.length > aoCu ? ` <b>Mở khóa giáp ${aoM[aoM.length - 1].ten}!</b>` : ''}`; form();
 }
 function danhHieu(i) { const p = G.p[i], o = G.p[1 - i], n = p.dung + p.sai, R = []; if (n > 4 && p.dung / n >= 0.9) R.push('Tay thần toán'); if (p.best >= 5) R.push(`Combo ${p.best}`); if (p.dodo >= 3 && p.dodo > o.dodo) R.push('Vua đỡ đòn'); if (p.ban >= 6 && p.ban > o.ban) R.push('Trùm tung chiêu'); if (p.sao >= 15) R.push('Săn sao'); if (G.dau?.xong && G.dau.thua !== i) R.push('Vua sân đấu'); if (!R.length) R.push('Chiến binh gan dạ'); return R; }
@@ -613,8 +631,18 @@ function danhHieu(i) { const p = G.p[i], o = G.p[1 - i], n = p.dung + p.sai, R =
 let DT = { txt: '', tron: 0, giay: 30 }, DE = null; try { DT = { ...DT, ...JSON.parse(localStorage.getItem('dautri-de') || '{}') }; } catch { }
 const docDT = () => { const R = docDe(DT.txt); DE = chuanDe({ ...R, tron: DT.tron, giay: DT.giay }); return R; }; docDT();
 let DL = null, dlK = '', laChu = false; // DL: đề thầy cô giao qua máy chủ, laChu: đây là máy đang mở máy chủ
-const deDung = () => O.nguon === 'thay' ? DL || DE : null, WEB = !!globalThis.DAU_TRI_WEB, quaMang = !WEB && location.protocol.startsWith('http'); // WEB: bản đặt trên trang lớp, chỉ đua với bot, không có máy chủ game
+const WEB = !!globalThis.DAU_TRI_WEB, deDung = () => O.nguon === 'thay' ? WEB ? DL : DL || DE : null, quaMang = !WEB && location.protocol.startsWith('http'); // WEB: bản đặt trên trang lớp, chỉ đua với bot, không có máy chủ game
 const giaoDe = () => { if (laChu) fetch('de-lop', { method: 'POST', body: JSON.stringify(deDung()) }).catch(() => { }); };
+/* Trên trang lớp: đề thầy cô đăng ở Góc giáo viên, học sinh chọn trong danh sách. Đường dẫn có ?de=mã thì mở sẵn đề đó */
+let DS = [], loiDe = ''; const nguonLuu = O.nguon, deMuon = WEB ? new URLSearchParams(location.search).get('de') : null;
+let choDe = WEB && !!(deMuon || nguonLuu === 'thay'); // đang đợi đề của thầy cô thì chưa cho vào đua, kẻo chơi nhầm đề có sẵn
+function chonDeWeb(id) { const x = DS.find(y => y.id === id) || DS[0]; if (!x) return; DL = x.de; O.deWeb = x.id; O.g[0] = x.lop; $('dsde').value = x.id; }
+async function taiDeWeb() {
+  const muon = deMuon, hong = x => { choDe = false; loiDe = muon ? x : ''; form(); }; try { const r = await fetch('/api/de', { signal: AbortSignal.timeout(10000) }); if (!r.ok) throw 0; const j = await r.json(); DS = (Array.isArray(j?.ds) ? j.ds : []).map(x => ({ id: String(x?.id ?? ''), lop: so_(x?.lop, 3, 9, 5) | 0, de: chuanDe(x?.de) })).filter(x => x.id && x.de); } catch { return hong('Chưa mở được đề của thầy cô. Tải lại trang để thử lại, hoặc chơi câu có sẵn.'); }
+  choDe = false; if (muon && !DS.some(x => x.id === muon)) loiDe = 'Đề này không còn nữa. Hỏi lại thầy cô, hoặc chơi câu có sẵn.'; if (!DS.length) return form();
+  $('dsde').innerHTML = DS.map(x => `<option value="${esc(x.id)}">Lớp ${x.lop}: ${esc(x.de.ten)} (${x.de.cau.length} câu)</option>`).join(''); $('dsde').onchange = () => { chonDeWeb($('dsde').value); form(); };
+  if (DS.some(x => x.id === muon)) { O.nguon = 'thay'; O.deWeb = muon; } else if (!muon && nguonLuu === 'thay' && DS.some(x => x.id === O.deWeb)) O.nguon = 'thay'; if (O.nguon === 'thay') chonDeWeb(O.deWeb); form();
+}
 let hut = 0; async function hoiDe() { // máy học sinh tự nhận đề khi đang ở màn chính
   if (!quaMang || $('home').hidden) return; let r; try { const x = await fetch('de-lop'); if (!x.ok) return; r = await x.json(); hut = 0; } catch { if (++hut === 2) $('mc').textContent = 'Mất kết nối với máy chủ game. Mở lại choi-2-may.bat trên máy thầy cô.'; return; }
   const dau = !laChu && r.chu; laChu = r.chu; if (laChu) { layBai(); $('mc').textContent = 'Máy này đang mở máy chủ: đề bạn chọn được giao cho mọi máy chung wifi.'; if (dau && O.nguon === 'thay') giaoDe(); else if (O.nguon === 'thay' && !r.de) giaoDe(); return; }
@@ -637,7 +665,7 @@ $('sdf').onchange = async () => { const f = $('sdf').files[0]; $('sdf').value = 
 function taiFile(ten, txt) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt.replace(/\r?\n/g, '\r\n')], { type: 'text/plain' })); a.download = ten.replace(/[\\/:*?"<>|]/g, '-'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 $('sdtai').onclick = () => taiFile((docDe($('sdt').value).ten || 'bo-de') + '.txt', $('sdt').value);
 $('sdluu').onclick = () => { DT = { txt: $('sdt').value, tron: $('sdtr').checked ? 1 : 0, giay: +$('sdg').value || 30 }; docDT(); if (DE) DT.giay = DE.giay; let ok = true; try { localStorage.setItem('dautri-de', JSON.stringify(DT)); } catch { ok = false; } O.nguon = 'thay'; if (DE) { const x = { ten: DE.ten, ...DT }, i = KHO_DE.findIndex(y => y.ten === x.ten); i < 0 ? KHO_DE.push(x) : KHO_DE[i] = x; ok = luuKho() && ok; } form(); giaoDe(); if (ok) $('soan').hidden = true; else $('sdb').textContent = 'Đã nạp để chơi, nhưng trình duyệt không cho lưu lại. Hãy bấm Lưu ra file để giữ bộ đề.'; };
-$$('#nguon button').forEach(b => b.onclick = () => { if (b.dataset.v === 'thay' && !DL && !DE) { moSoan(); return; } O.nguon = b.dataset.v; form(); giaoDe(); });
+$$('#nguon button').forEach(b => b.onclick = () => { const v = b.dataset.v; if (v === 'thay' && (WEB ? !DS.length : !DL && !DE)) { if (!WEB) moSoan(); return; } O.nguon = v === 'thay' ? v : 'kho'; if (v !== 'thay') O.hk = v === 'kho' ? 0 : +v[2]; else if (WEB) chonDeWeb(O.deWeb); form(); giaoDe(); });
 
 /* ---------- Màn hình chính ---------- */
 if (O.mode !== 'net') O.mode = 'bot'; O.ch = O.ch.map(c => NV[c] ? c : 0); if (!THE[O.the]) O.the = -1;
@@ -648,9 +676,10 @@ $('nv').innerHTML = NV.map((n, k) => `<button data-k="${k}" style="--k:${n.mau}"
 $$('#nv button').forEach(b => b.onclick = () => { O.ch[0] = +b.dataset.k; form(); });
 $$('#mode button').forEach(b => b.onclick = () => { O.mode = b.dataset.v; form(); }); $$('#bot button').forEach(b => b.onclick = () => { O.bot = +b.dataset.v; form(); });
 function form() {
-  if (WEB) { O.mode = 'bot'; O.nguon = 'kho'; }
-  const dd = DL || DE; if (O.nguon !== 'thay' || !dd) O.nguon = 'kho'; const thay = O.nguon === 'thay'; $$('#nguon button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === O.nguon)); $('g0').hidden = $('noidung').hidden = thay; $('den').textContent = dd ? `${DL ? 'Thầy cô giao: ' : ''}${dd.ten}, ${dd.cau.length} câu` : 'Chưa nạp bộ đề nào'; $('moso').hidden = !!DL; $('moso').textContent = DE ? 'Sửa hoặc đổi đề' : 'Soạn hoặc nạp đề';
-  $('chude0').textContent = `Lớp ${O.g[0]}: ${CHU_DE[O.g[0]].join(' · ')}`;
+  $('play').disabled = choDe; $('play').textContent = choDe ? 'Đang mở đề...' : 'Vào đua';
+  if (WEB) O.mode = 'bot'; if (![0, 1, 2].includes(O.hk)) O.hk = 0;
+  const dd = WEB ? DL : DL || DE; if (O.nguon !== 'thay' || !dd) O.nguon = 'kho'; const thay = O.nguon === 'thay'; $$('#nguon button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (thay ? 'thay' : O.hk ? 'hk' + O.hk : 'kho'))); $('g0').hidden = $('noidung').hidden = thay; $('den').textContent = WEB ? (thay ? `${dd.cau.length} câu, ${dd.tron ? 'trộn thứ tự' : 'theo thứ tự thầy cô soạn'}` : loiDe) : dd ? `${DL ? 'Thầy cô giao: ' : ''}${dd.ten}, ${dd.cau.length} câu` : 'Chưa nạp bộ đề nào'; $('moso').hidden = WEB || !!DL; $('dsde').hidden = !(WEB && thay); if (WEB) { const b = $('nguon').firstElementChild; b.disabled = !DS.length; b.textContent = DS.length ? 'Đề của thầy cô' : 'Đề của thầy cô (chưa có)'; } $('moso').textContent = DE ? 'Sửa hoặc đổi đề' : 'Soạn hoặc nạp đề';
+  $('chude0').textContent = O.hk ? `Ôn thi ${TEN_HK[O.hk]} lớp ${O.g[0]}: ${CHUONG[O.g[0]][O.hk - 1].join(' · ')}` : `Lớp ${O.g[0]}, cả năm: ${CHUONG[O.g[0]].flat().join(' · ')}`;
   for (const [id, v] of [['mode', O.mode], ['bot', O.bot], ['the', O.the], ['g0', O.g[0]]]) $$('button', $(id)).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); $('fb').hidden = O.mode !== 'bot'; $('fn').hidden = O.mode !== 'net'; $('play').hidden = O.mode === 'net';
   $$('#nv button').forEach((b, k) => { b.setAttribute('aria-pressed', O.ch[0] === k); b.querySelector('.t0').textContent = O.ch[0] === k ? 'Bạn' : ''; });
   const n = NV[O.ch[0]]; { const h = hang(O.cup), k = HANG.indexOf(h), t = HANG[k + 1]; if (O.cup < AO[O.ao].can) O.ao = 0; $('hg').innerHTML = `<b style="background:${h[2]}">Hạng ${h[0]}</b><span>${O.cup} cúp${t ? `, còn ${t[1] - O.cup} lên ${t[0]}` : ''}</span><i><u style="width:${t ? (O.cup - h[1]) / (t[1] - h[1]) * 100 : 100}%"></u></i>`; $$('#ao button').forEach((b, a) => { const kh = O.cup < AO[a].can; b.disabled = kh; b.setAttribute('aria-pressed', O.ao === a); b.innerHTML = `${heroSvg(O.ch[0], 'idle', a)}<span>${AO[a].ten}${kh ? `<small>Cần ${AO[a].can} cúp</small>` : ''}</span>`; }); }
@@ -673,8 +702,8 @@ addEventListener('keydown', e => {
   const s = 'qwe'.indexOf(k), j = '1234'.indexOf(k); if (s >= 0) dungSkill(0, s); if (k === 'r') doiNham(0); if (j >= 0) half(0).querySelectorAll('.op button,.ng button')[j]?.click();
 });
 // trang cập nhật giữa trận thì vẫn còn trận đang chơi, ở trạng thái tạm dừng
-const hot = window.claude?.hot; hot?.snapshot?.(() => G && !G.het && G.kieu !== 'net' ? { v: 6, G, canhG } : {}); const boot = d => { if (d && d.v === 6 && d.G && !G) { G = d.G; canhG = d.canhG || 0; moTheGioi(G.the || 0); napNguoi(G.ch[0], G.ao[0]); napNguoi(G.ch[1], G.ao[1]); vao(); ngung(true); } }; hot?.ready ? hot.ready(boot) : boot(hot?.data);
+const hot = window.claude?.hot; hot?.snapshot?.(() => G && !G.het && G.kieu !== 'net' ? { v: BAN, G, canhG } : {}); const boot = d => { if (d && d.v === BAN && d.G && !G) { G = d.G; canhG = d.canhG || 0; moTheGioi(G.the || 0); napNguoi(G.ch[0], G.ao[0]); napNguoi(G.ch[1], G.ao[1]); vao(); ngung(true); } }; hot?.ready ? hot.ready(boot) : boot(hot?.data);
 addEventListener('resize', do_cao); new ResizeObserver(do_cao).observe($('halves'));
-window.__dt = { hienBoss,  cauMoi, anhTran, san, get DL() { return DL; }, get DE() { return DE; }, get BO() { return BO; }, get W() { return W; }, vaoDau, ketDau, mucDau, moTheGioi, get IMG() { return IMG; }, set cam(v) { cam = v; }, get G() { return G; }, O, buoc, traLoi, dungSkill, chonDuong, hien, duoc, trung, moi, BOT, NET, moRuong, noi, matMau, set canh(v) { canhG = v; } };
-nhanBai([]); hoiDe(); requestAnimationFrame(khung);
+window.__dt = { hienBoss,  cauMoi, anhTran, san, get DL() { return DL; }, get DE() { return DE; }, get choDe() { return choDe; }, get BO() { return BO; }, get W() { return W; }, vaoDau, ketDau, mucDau, moTheGioi, get IMG() { return IMG; }, set cam(v) { cam = v; }, get G() { return G; }, O, buoc, traLoi, dungSkill, chonDuong, hien, duoc, trung, moi, BOT, NET, moRuong, noi, matMau, set canh(v) { canhG = v; } };
+nhanBai([]); hoiDe(); if (WEB) taiDeWeb(); requestAnimationFrame(khung);
 }

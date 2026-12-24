@@ -13,7 +13,7 @@ export type Route =
   | { page: 'dinhToan'; view: 'intro' | 'map' | 'final' } | { page: 'dinhToan'; view: 'stage'; n: number } | { page: 'teacherDinhToan' }
   | { page: 'giaiCuu'; view: 'intro' | 'map' | 'boss' | 'final' } | { page: 'giaiCuu'; view: 'level'; n: number } | { page: 'teacherGiaiCuu' }
   | { page: 'thamTu'; view: 'intro' | 'map' | 'final' | 'badges' } | { page: 'thamTu'; view: 'case' | 'play'; caseId: string } | { page: 'teacherThamTu' }
-  | { page: 'teacher' } | { page: 'teacherBank' } | { page: 'teacherImport' } | { page: 'teacherNew' }
+  | { page: 'teacher' } | { page: 'teacherDe' } | { page: 'teacherBank' } | { page: 'teacherImport' } | { page: 'teacherNew' }
   | { page: 'teacherPrograms' } | { page: 'teacherData' } | { page: 'teacherSystem' }
   | { page: 'teacherProgram'; grade: number; bookId: string }
   | { page: 'teacherLesson' | 'teacherTry'; lessonId: string }
@@ -71,6 +71,7 @@ export function parseRoute(hash: string, reg: Registry): Route {
     if (!b) return { page: 'teacher' };
     if (b === 'ngan-hang' && !c) return { page: 'teacherBank' };
     if (b === 'nhap' && !c) return { page: 'teacherImport' };
+    if (b === 'de-dau-tri' && !c) return { page: 'teacherDe' };
     if (b === 'tao' && !c) return { page: 'teacherNew' };
     if (b === 'du-lieu' && !c) return { page: 'teacherData' };
     if (b === 'he-thong' && !c) return { page: 'teacherSystem' };

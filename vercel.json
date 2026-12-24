@@ -7,7 +7,8 @@
   "trailingSlash": false,
   "functions": {
     "api/teacher.js": { "includeFiles": ".teacher-build/*.html" },
-    "api/bank.js": { "includeFiles": ".teacher-build/bank-domain.mjs" }
+    "api/bank.js": { "includeFiles": ".teacher-build/bank-domain.mjs" },
+    "api/de.js": { "includeFiles": ".teacher-build/de-domain.mjs" }
   },
   "rewrites": [
     { "source": "/giao-vien", "destination": "/api/teacher" },

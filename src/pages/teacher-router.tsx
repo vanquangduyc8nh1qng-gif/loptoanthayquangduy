@@ -2,6 +2,7 @@ import type { Route } from '../app/routes';
 import { TeacherHome, TeacherLesson, TeacherTry, TeacherTryOne } from './teacher';
 import { TeacherBank } from './teacher-bank';
 import { TeacherImport } from './teacher-import';
+import { TeacherDe } from './teacher-de';
 import { TeacherForm } from './teacher-form';
 import { TeacherPrograms, TeacherProgram } from './teacher-programs';
 import { TeacherData } from './teacher-data';
@@ -15,6 +16,7 @@ export function TeacherPage({ route }: { route: Route }) {
     case 'teacher': return <TeacherHome />;
     case 'teacherBank': return <TeacherBank />;
     case 'teacherImport': return <TeacherImport />;
+    case 'teacherDe': return <TeacherDe />;
     case 'teacherNew': return <TeacherForm key="new" />;
     case 'teacherEdit': return <TeacherForm key={route.questionId} editId={route.questionId} />;
     case 'teacherTryOne': return <TeacherTryOne questionId={route.questionId} />;

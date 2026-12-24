@@ -23,7 +23,7 @@ const TABS: { id: Tab; href: string; label: string }[] = [
   { id: 'games', href: '#/tro-choi', label: 'Trò chơi' }, { id: 'wins', href: '#/thanh-tich', label: 'Thành tích' },
 ];
 const TEACHER_LINKS: [string, string, string][] = [
-  ['teacher', '#/giao-vien', 'Tổng quan'], ['teacherBank', '#/giao-vien/ngan-hang', 'Câu hỏi'], ['teacherPrograms', '#/giao-vien/chuong-trinh', 'Chương trình'], ['teacherData', '#/giao-vien/du-lieu', 'Sao lưu'],
+  ['teacher', '#/giao-vien', 'Tổng quan'], ['teacherBank', '#/giao-vien/ngan-hang', 'Câu hỏi'], ['teacherDe', '#/giao-vien/de-dau-tri', 'Đề Đấu Trí'], ['teacherPrograms', '#/giao-vien/chuong-trinh', 'Chương trình'], ['teacherData', '#/giao-vien/du-lieu', 'Sao lưu'],
 ];
 
 export function TopNav({ route }: { route: Route }) {
