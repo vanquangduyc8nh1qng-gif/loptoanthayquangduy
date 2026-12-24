@@ -195,7 +195,7 @@ export const LOP9: Bai[] = [
     'Trục căn thức ở mẫu: nhân cả tử và mẫu với căn hoặc với **biểu thức liên hợp**.',
     'Căn bậc ba của a là số x sao cho x^{3} = a, số âm cũng có căn bậc ba: ³√[64] = 4, ³√[−8] = −2.'],
     vd: { de: 'Rút gọn √[45] + √[20] + 2√[5].', giai: ['√[45] = √[9 · 5] = 3√[5]; √[20] = √[4 · 5] = 2√[5].', 'Cộng các căn giống nhau: 3√[5] + 2√[5] + 2√[5].', '**Kết quả: 7√[5].**'] },
-    meo: '√[a] + √[b] không bằng √[a + b].' },
+    meo: 'Với a, b dương, √[a] + √[b] luôn lớn hơn √[a + b], không được gộp căn khi cộng.' },
   { ten: 'Phương trình bậc hai và định lí Viète', nho: [
     'ax^{2} + bx + c = 0 (a khác 0) có Δ = b^{2} − 4ac.',
     'Δ > 0: hai nghiệm phân biệt x = {−b ± √[Δ]/2a}. Δ = 0: nghiệm kép x = −{b/2a}. Δ < 0: vô nghiệm.',

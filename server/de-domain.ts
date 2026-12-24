@@ -42,8 +42,9 @@ export function luuDe(kho: KhoDe, x: unknown, luc: string, idMoi: string): KetQu
   return { status: 200, kho: ket, id: moi.id };
 }
 /** Công bố đáp án: từ lúc này em xem được đáp án và chơi được trong Đấu Trí, không nộp lấy điểm nữa. */
-export function congBo(kho: KhoDe, id: unknown): KetQua {
-  if (!kho.ds.some((d) => d.id === id)) return loi(404, 'Không còn đề này, có thể đã xóa ở máy khác.');
+export function congBo(kho: KhoDe, id: unknown, goc: unknown): KetQua {
+  const d = kho.ds.find((y) => y.id === id); if (!d) return loi(404, 'Không còn đề này, có thể đã xóa ở máy khác.');
+  if (d.luc !== goc) return loi(409, 'Đề này vừa được sửa ở nơi khác nên chưa công bố. Xem lại đề mới rồi bấm lại.'); // không công bố nhầm bản thầy chưa nhìn thấy
   return { status: 200, kho: { schema: 1, ds: kho.ds.map((d) => (d.id === id ? { ...d, mo: true } : d)) }, id: String(id) };
 }
 export function xoaDe(kho: KhoDe, id: unknown): KetQua {

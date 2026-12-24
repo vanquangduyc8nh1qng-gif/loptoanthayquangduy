@@ -137,7 +137,7 @@ export const LOP5: Bai[] = [
     'Chia cho số thập phân: chuyển dấu phẩy ở **cả hai số** sang phải để số chia thành số tự nhiên.',
     'Nhân với 0,1; 0,01 thì dời dấu phẩy sang trái 1; 2 chữ số.'],
     vd: { de: 'Tính 6,4 : 0,2.', giai: ['Chuyển dấu phẩy ở hai số sang phải 1 chữ số: 6,4 : 0,2 = 64 : 2.', '64 : 2 = 32.', '**Kết quả: 32.**'] },
-    meo: 'Chia cho số bé hơn 1 thì kết quả lớn hơn số bị chia.' },
+    meo: 'Chia một số khác 0 cho 0,1; 0,2; 0,5... (bé hơn 1) thì kết quả lớn hơn số bị chia.' },
   { ten: 'Tỉ số phần trăm', nho: [
     'a% nghĩa là {a/100}. Chẳng hạn 25% = {25/100} = 0,25.',
     'Tìm tỉ số phần trăm của a và b: tìm thương của **a : b**, nhân thương đó với 100 rồi viết thêm kí hiệu %.',

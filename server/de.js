@@ -29,7 +29,7 @@ export function taoDe(khoDe, khoNop, khoHs, maMoi = () => randomUUID().slice(0, 
       let x = await docThan(req, GIOI_HAN); if (x === null) return gui(413, { error: 'Bộ đề quá lớn.' }); if (typeof x === 'string') x = JSON.parse(x);
       const ma = maMoi(), luc = new Date().toISOString();
       const kq = await sua((kho) => {
-        const r = x?.lam === 'xoa' ? xoaDe(kho, x.id) : x?.lam === 'cong-bo' ? congBo(kho, x.id) : x?.lam === 'luu' ? luuDe(kho, x, luc, ma) : { status: 400, error: 'Không rõ yêu cầu.' };
+        const r = x?.lam === 'xoa' ? xoaDe(kho, x.id) : x?.lam === 'cong-bo' ? congBo(kho, x.id, x.goc) : x?.lam === 'luu' ? luuDe(kho, x, luc, ma) : { status: 400, error: 'Không rõ yêu cầu.' };
         return r.status === 200 ? { du: r.kho, id: r.id } : { status: r.status, loi: r.error };
       });
       if (kq.loi) return gui(kq.status, { error: kq.loi });

@@ -7,7 +7,7 @@ import { vietDiem } from '../chung/cham';
 import type { BaiNop } from '../hoc-sinh/so';
 
 interface De { id: string; lop: number; luc: string; mo: boolean; ban: string; txt: string; de: { ten: string; tron: number; giay: number; cau: CauDe[] } }
-const NHAP = 'lop-toan:nhap-de-dau-tri';
+export const NHAP = 'lop-toan:nhap-de-dau-tri';
 interface Nhap { id: string; goc: string; lop: number; giay: number; tron: boolean; mo: boolean; txt: string }
 const TRONG: Nhap = { id: '', goc: '', lop: 0, giay: 30, tron: true, mo: false, txt: '' };
 const docNhap = (): Nhap => { try { const x = JSON.parse(localStorage.getItem(NHAP) ?? 'null') as Partial<Nhap> | null; return x && typeof x.txt === 'string' ? { ...TRONG, ...x } : TRONG; } catch { return TRONG; } };
@@ -24,13 +24,13 @@ const goiNop = async (than?: object): Promise<BaiNop[]> => {
   if (!r.ok || !j?.ds) throw new Error(j?.error ?? 'Chưa tải được bảng điểm. Hãy tải lại trang.'); return j.ds;
 };
 /** Bảng điểm của một đề: ai nộp, mấy điểm, câu nào nhiều bạn sai. */
-function BangDiem({ tat, ban, tong, lai }: { tat: BaiNop[]; ban: string; tong: number; lai: (b: BaiNop) => void }) {
+function BangDiem({ tat, ban, tong, lai }: { tat: BaiNop[]; ban: string; tong: number; lai?: (b: BaiNop) => void }) {
   const bai = tat.filter((b) => b.ban === ban), cu = tat.filter((b, i) => b.ban !== ban && !bai.some((y) => y.hs === b.hs) && !tat.slice(i + 1).some((y) => y.hs === b.hs));
   const nhac = cu.length > 0 && <p className="note">{cu.length} em nộp trước khi thầy sửa đề nên không tính ở đây: {cu.map((b) => `${b.ten} (${vietDiem(b.diem)} điểm)`).join(', ')}. Các em làm lại được bản mới.</p>;
   if (!bai.length) return <>{nhac}<p>Chưa có em nào nộp bài{cu.length > 0 && ' theo đề mới'}.</p></>;
   const tb = Math.round(bai.reduce((n, b) => n + b.diem, 0) / bai.length * 10) / 10, dem = Array.from({ length: tong }, (_, i) => [i + 1, bai.filter((b) => b.sai.includes(i + 1)).length]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
   return <>{nhac}<p>{bai.length} em đã nộp, điểm trung bình {vietDiem(tb)}.{dem.length > 0 && ` Câu nhiều em sai: ${dem.map(([c, n]) => `câu ${c} (${n} em)`).join(', ')}.`}</p>
-    <div className="bang"><table><thead><tr><th>Học sinh</th><th>Lớp</th><th>Điểm</th><th>Sai câu</th><th>Nộp lúc</th><th></th></tr></thead><tbody>{[...bai].sort((a, b) => b.diem - a.diem || a.ten.localeCompare(b.ten, 'vi')).map((b) => <tr key={b.hs}><td>{b.ten}</td><td>{b.lop}</td><td className={b.diem >= 5 ? '' : 'thap'}>{vietDiem(b.diem)}</td><td>{b.sai.join(', ') || 'Không sai'}</td><td>{new Date(b.luc).toLocaleString('vi-VN')}</td><td><button type="button" className="small" onClick={() => lai(b)}>Cho làm lại</button></td></tr>)}</tbody></table></div></>;
+    <div className="bang"><table><thead><tr><th>Học sinh</th><th>Lớp</th><th>Điểm</th><th>Sai câu</th><th>Nộp lúc</th><th></th></tr></thead><tbody>{[...bai].sort((a, b) => b.diem - a.diem || a.ten.localeCompare(b.ten, 'vi')).map((b) => <tr key={b.hs}><td>{b.ten}</td><td>{b.lop}</td><td className={b.diem >= 5 ? '' : 'thap'}>{vietDiem(b.diem)}</td><td>{b.sai.join(', ') || 'Không sai'}</td><td>{new Date(b.luc).toLocaleString('vi-VN')}</td><td>{lai && <button type="button" className="small" onClick={() => lai(b)}>Cho làm lại</button>}</td></tr>)}</tbody></table></div></>;
 }
 
 /** Trang giáo viên: tải tệp Word hoặc dán đề, xem trước, đăng cho học sinh làm và xem bảng điểm. */
@@ -88,8 +88,8 @@ export function TeacherDe() {
     const n = new Set(moi.filter((b) => b.de === d.id && b.ban === d.ban).map((b) => b.hs)).size;
     if (!window.confirm(`Công bố đáp án đề "${d.de.ten}"? Đã có ${n} em nộp. Từ lúc này các em xem được đáp án, chơi được đề trong Đấu Trí, và em nào chưa nộp thì không nộp lấy điểm được nữa.`)) return;
     setBusy(true);
-    try { const r = await goi({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lam: 'cong-bo', id: d.id }) }); setDs(r.ds); setN((o) => (o.id === d.id ? { ...o, mo: true } : o)); setMsg({ ok: true, text: `Đã công bố đáp án đề "${d.de.ten}".` }); }
-    catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
+    try { const r = await goi({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lam: 'cong-bo', id: d.id, goc: d.luc }) }); setDs(r.ds); setN((o) => (o.id === d.id ? { ...o, mo: true } : o)); setMsg({ ok: true, text: `Đã công bố đáp án đề "${d.de.ten}".` }); }
+    catch (e) { setMsg({ ok: false, text: (e as Error).message }); goi().then((r) => setDs(r.ds)).catch(() => { /* danh sách cũ vẫn dùng được */ }); }
     setBusy(false);
   };
   const moDe = (d: De) => {
@@ -110,7 +110,7 @@ export function TeacherDe() {
         {ds && !ds.length && <p>Chưa có đề nào.</p>}
         {!!ds?.length && <ul className="de-ds">{ds.map((d) => (
           <li key={d.id}><span><b>{d.de.ten}</b><br /><small>Lớp {d.lop} · {d.de.cau.length} câu · {d.mo ? 'luyện tập, có đáp án' : 'kiểm tra, đang giấu đáp án'} · đăng {new Date(d.luc).toLocaleString('vi-VN')}</small></span>
-            <span className="rowbtns"><button type="button" className="small" aria-expanded={xem === d.id} onClick={() => { setXem(xem === d.id ? '' : d.id); if (xem !== d.id) goiNop().then(setNop).catch((e: Error) => setMsg({ ok: false, text: e.message })); }}>Bảng điểm ({new Set(nop.filter((b) => b.de === d.id).map((b) => b.hs)).size})</button><button type="button" className="small" onClick={() => moDe(d)}>Sửa</button>{d.mo ? <button type="button" className="small" onClick={() => void chep(d)}>Đường dẫn Đấu Trí</button> : <button type="button" className="small" disabled={busy} onClick={() => void congBo(d)}>Công bố đáp án</button>}<button type="button" className="small" disabled={busy} onClick={() => void xoa(d)}>Xóa</button></span>{xem === d.id && <div className="bang-diem"><BangDiem tat={nop.filter((b) => b.de === d.id)} ban={d.ban} tong={d.de.cau.length} lai={(b) => void choLamLai(b)} /></div>}</li>))}</ul>}
+            <span className="rowbtns"><button type="button" className="small" aria-expanded={xem === d.id} onClick={() => { setXem(xem === d.id ? '' : d.id); if (xem !== d.id) goiNop().then(setNop).catch((e: Error) => setMsg({ ok: false, text: e.message })); }}>Bảng điểm ({new Set(nop.filter((b) => b.de === d.id).map((b) => b.hs)).size})</button><button type="button" className="small" onClick={() => moDe(d)}>Sửa</button>{d.mo ? <button type="button" className="small" onClick={() => void chep(d)}>Đường dẫn Đấu Trí</button> : <button type="button" className="small" disabled={busy} onClick={() => void congBo(d)}>Công bố đáp án</button>}<button type="button" className="small" disabled={busy} onClick={() => void xoa(d)}>Xóa</button></span>{xem === d.id && <div className="bang-diem"><BangDiem tat={nop.filter((b) => b.de === d.id)} ban={d.ban} tong={d.de.cau.length} lai={d.mo ? undefined : (b) => void choLamLai(b)} /></div>}</li>))}</ul>}
       </section>
       <section className="panel">
         <h2 ref={khung}>{n.id ? 'Sửa đề đã đăng' : 'Đề mới'}</h2>
