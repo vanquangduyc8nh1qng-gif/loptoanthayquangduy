@@ -3,13 +3,21 @@
 Website học và luyện Toán qua trò chơi dành cho **lớp 3 đến lớp 9**, gồm tiểu học và THCS. Lớp 4 là phần nội dung được phát triển trước; các lớp còn lại cần được bổ sung chương trình và câu hỏi đã kiểm tra.
 
 - Website: https://loptoanthayquangduy.vercel.app
+- Kho mã nguồn: https://github.com/vanquangduyc8nh1qng-gif/loptoanthayquangduy
 - Khu giáo viên: https://loptoanthayquangduy.vercel.app/giao-vien#/giao-vien
 - Hướng dẫn bàn giao cho người phát triển tiếp: [BAN_GIAO_ADMIN.md](BAN_GIAO_ADMIN.md)
 - Hướng dẫn dữ liệu dùng chung: [DONG_BO_NGAN_HANG.md](DONG_BO_NGAN_HANG.md)
 
 ## Cài đặt và kiểm tra
 
-Cần Node.js 22 và npm. Mở thư mục dự án trong VS Code, rồi chạy:
+Cần Node.js 22 và npm. Người được cấp quyền GitHub có thể tải mã:
+
+```sh
+git clone https://github.com/vanquangduyc8nh1qng-gif/loptoanthayquangduy.git
+cd loptoanthayquangduy
+```
+
+Mở thư mục dự án trong VS Code, rồi chạy:
 
 ```sh
 npm ci

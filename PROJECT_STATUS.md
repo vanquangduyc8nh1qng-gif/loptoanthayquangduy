@@ -19,6 +19,7 @@ Thư mục mã nguồn chính duy nhất: `math-adventure/` (không tạo thư m
 - Bản sao lưu trước thay đổi trang chủ: `.private/backups/sao-luu_v0.9.1_truoc-khi-sua-trang-chu-lop-3-9_20261222-160843.zip`.
 - Quy định phạm vi sản phẩm được ghi trong `AGENTS.md`.
 - Chuẩn bị bàn giao mã nguồn qua GitHub: bổ sung `README.md`, `BAN_GIAO_ADMIN.md`, `THIRD_PARTY_NOTICES.md`; loại bí mật, bản build và bản sao lưu riêng khỏi Git. Không thay đổi phiên bản ứng dụng vì lần này chỉ bổ sung tài liệu và cấu hình quản lý mã nguồn.
+- Đã tải mã nguồn lên https://github.com/vanquangduyc8nh1qng-gif/loptoanthayquangduy, nhánh `main`. Ban đầu để riêng tư vì chưa nhận lựa chọn công khai/riêng tư; chưa mời cộng tác viên do chưa có tài khoản GitHub người nhận. Chưa kết nối Git của kho mới với Vercel; website và kho Blob đang chạy vẫn ở dự án hiện tại.
 
 ### Lịch sử phiên bản 0.9.1 (13/12/2026)
 Chỉ nâng cấp ÂM THANH, làm trực tiếp từ mã nguồn v0.9.0 (KHÔNG dùng mã v1.0.0). Giao diện, bố cục, màu sắc, hình minh họa, luật chơi, dữ liệu, IndexedDB, sao lưu/khôi phục, khu vực giáo viên: giữ nguyên.
