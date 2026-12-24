@@ -8,7 +8,7 @@ import { TrangBai } from './trang-bai';
 import { TrangKiemTra } from './trang-kiem-tra';
 import { TrangSoDiem } from './trang-so-diem';
 import { LamBai } from './lam-bai';
-import { ghiSo, laySo, luotHien, moSo, useSo } from './so';
+import { ghiSo, luotHien, moSo, useSo } from './so';
 import type { Luot } from './du-lieu';
 
 export interface Em { id: string; ten: string; lop: number }
@@ -40,7 +40,7 @@ function App({ em }: { em: Em }) {
     <header className="dau"><div>
       <a className="ten-lop" href="#/"><b>Lớp Toán</b><span>Thầy Quang Duy</span></a>
       <nav className="muc" aria-label="Các mục">{thanh}</nav>
-      {em.id ? <form className="em" method="post" action="/api/hoc-sinh?action=ra"><span title={em.ten}>{em.ten.split(' ').slice(-2).join(' ')}</span><button className="small" type="submit">Thoát</button></form> : <a className="em" href="/giao-vien#/giao-vien">Góc giáo viên</a>}
+      <form className="em" method="post" action="/api/hoc-sinh?action=ra"><span title={em.ten || 'Đang đăng nhập bằng tài khoản giáo viên'}>{em.id ? em.ten.split(' ').slice(-2).join(' ') : 'Đang xem thử'}</span><button className="small" type="submit">Thoát</button></form>
     </div></header>
     <main className={`trang-${a || 'vo'}`}>{trang}</main>
     <footer className="chan"><p>Lớp Toán Thầy Quang Duy, Toán lớp 3 đến lớp 9.</p><a href="/giao-vien#/giao-vien">Góc giáo viên</a></footer>
@@ -56,6 +56,6 @@ function App({ em }: { em: Em }) {
     try { const r = await fetch('/api/hoc-sinh?action=toi', { cache: 'no-store', credentials: 'same-origin' }), x = await r.json() as Em & { vao?: boolean }; if (r.ok && x.vao === false) return location.reload(); if (r.ok) em = { id: x.id ?? '', ten: x.ten ?? '', lop: x.lop ?? 0 }; } catch { /* thử lại */ }
   }
   if (!em) return goc.render(<main><section className="to-giay"><h1>Chưa kết nối được</h1><p>Mạng đang yếu hoặc máy chủ đang bận. Bài em đã làm trên máy này vẫn còn.</p><button type="button" className="button" onClick={() => location.reload()}>Tải lại trang</button></section></main>);
-  moSo(em.id); if (laySo().do && Date.now() - laySo().do!.bat > 86400000) ghiSo({ do: null }); // lượt bỏ dở quá một ngày thì thôi
+  moSo(em.id);
   goc.render(<StrictMode><App em={em} /></StrictMode>);
 })();

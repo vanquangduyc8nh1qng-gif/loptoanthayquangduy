@@ -82,7 +82,7 @@ export function taoHocSinh(kho, khung) {
       const phien = thay ? null : await docPhien(req.headers.cookie);
       if (req.method === 'GET' || req.method === 'HEAD') {
         if (thay) return json(200, await xem((await docKho()).du));
-        if (action === 'toi') { const p = await hocSinhCon(req, res, kho); return json(200, { id: p?.id ?? '', ten: p?.ten ?? '', lop: p?.lop ?? 0, vao: !!p || await isTeacherSession(req) }); }
+        if (action === 'toi') { const gv = await isTeacherSession(req), p = gv ? null : await hocSinhCon(req, res, kho); return json(200, { id: p?.id ?? '', ten: p?.ten ?? '', lop: p?.lop ?? 0, vao: !!p || gv }); } // máy có cả hai phiên thì là thầy cô đang xem thử
         if (action === 'lam-moi' && phien) {
           const k = await hoiKho(kho, phien); res.setHeader('Set-Cookie', k.cookie ?? cookieHs('', 0)); if (k.loi) return trang('dang-nhap', 403, k.loi);
           return k.phien.ma ? di(ve) : phien.ma ? trang('nhap-ma', 403, 'Mã vào lớp đã đổi. Hãy nhập mã mới thầy cô cấp.') : di(toi('nhap-ma'));

@@ -51,7 +51,7 @@ Nằm trong Vercel Blob (private), không nằm trong Git:
 
 - `hoc-sinh/v2/lop.json`: mã vào lớp và tài khoản học sinh (mật khẩu chỉ lưu bản băm scrypt), tối đa 600 tài khoản.
 - `dau-tri/v1/de.json`: đề thầy giao, tối đa 40 đề.
-- `bai-nop/v1/lop.json`: bài đã nộp, giữ 5 000 bài gần nhất. Mỗi em chỉ tính lần nộp đầu, giáo viên bấm "Cho làm lại" thì em nộp lại được.
+- `bai-nop/v1/lop.json`: bài đã nộp, xóa đề thì xóa theo. Mỗi em chỉ tính lần nộp đầu, giáo viên bấm "Cho làm lại" thì em nộp lại được.
 
 Đáp án của đề có trong dữ liệu gửi về trình duyệt, nên học sinh rành máy tính có thể xem trước. Hợp để giao bài về nhà, không nên dùng làm bài thi lấy điểm quan trọng.
 

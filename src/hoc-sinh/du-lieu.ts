@@ -14,7 +14,7 @@ export const thuTu = (lop: number) => CHU_DE[lop].map((_, t) => t).sort((a, b) =
 export const sachGiaoKhoa = (lop: number, tap: 1 | 2) => `https://giaokhoaonline.com/toan-lop-${lop}-tap-${tap}-ket-noi-tri-thuc/`;
 
 /** Một lượt làm bài. kieu: luyen (biết đúng sai ngay), thi (bấm giờ), sua (làm lại câu sai), thay (đề thầy cô giao, nộp lên máy chủ). */
-export interface Luot { kieu: 'luyen' | 'thi' | 'sua' | 'thay'; ten: string; lop: number; cau: Cau[]; tl: (string | null)[]; bat: number; phut?: number; khoa?: string; ve: string; de?: string; ban?: string; on?: boolean }
+export interface Luot { kieu: 'luyen' | 'thi' | 'sua' | 'thay'; ten: string; lop: number; cau: Cau[]; tl: (string | null)[]; bat: number; phut?: number; khoa?: string; ve: string; de?: string; ban?: string; lan?: number; on?: boolean }
 const gon = (c: CauMay): Cau => ({ type: c.type, q: c.q, a: c.a, opts: c.opts, unit: c.unit, sol: c.sol });
 const moi = (l: Omit<Luot, 'tl' | 'bat'>): Luot => ({ ...l, tl: l.cau.map(() => null), bat: Date.now() });
 
@@ -33,5 +33,5 @@ export const luotThi = (lop: number, hk: 1 | 2): Luot => {
 };
 export interface DeThay { id: string; lop: number; luc: string; de: { ten: string; cau: CauDe[] } }
 /** on: đã nộp rồi, làm lại chỉ để ôn nên không gửi cho thầy. */
-export const luotThay = (d: DeThay, on: boolean): Luot => moi({ kieu: 'thay', ten: d.de.ten || 'Đề của thầy cô', lop: d.lop, cau: d.de.cau, ve: '#/kiem-tra', de: d.id, ban: banDe(d.de.cau), on });
+export const luotThay = (d: DeThay, on: boolean, lan = 0): Luot => moi({ kieu: 'thay', ten: d.de.ten || 'Đề của thầy cô', lop: d.lop, cau: d.de.cau, ve: '#/kiem-tra', de: d.id, ban: banDe(d.de.cau), lan, on });
 export const luotSua = (cau: Cau[], lop: number): Luot => moi({ kieu: 'sua', ten: 'Sổ sửa lỗi', lop, cau, ve: '#/so-diem' });

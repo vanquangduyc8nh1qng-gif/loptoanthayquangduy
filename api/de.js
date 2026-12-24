@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { isTeacherSession } from '../server/auth.js';
 import { hocSinhCon } from '../server/hs-phien.js';
 import { docThan, khoDe, khoHs, khoNop, taoSua } from '../server/kho.js';
+import { boDe } from '../server/nop-bai.js';
 import { khoRong, congKhai, luuDe, xoaDe } from '../.teacher-build/de-domain.mjs';
 
 // Đề của thầy cô: học sinh làm trên trang hoặc chơi trong Đấu Trí. Giáo viên đã đăng nhập mới ghi được.
@@ -33,7 +34,7 @@ export default async function handler(req, res) {
       return r.status === 200 ? { du: r.kho, id: r.id } : { status: r.status, loi: r.error };
     });
     if (kq.loi) return send(kq.status, { error: kq.loi });
-    if (x.lam === 'xoa') await suaNop((b) => b.ds.some((y) => y.de === x.id) ? { du: { ...b, ds: b.ds.filter((y) => y.de !== x.id) } } : { thoi: true }).catch(() => { /* đề đã xóa thì điểm của đề đó không còn hiện nữa */ });
+    if (x.lam === 'xoa') await suaNop((b) => b.ds.some((y) => y.de === x.id) ? { du: boDe(b, x.id) } : { thoi: true }).catch(() => { /* đề đã xóa thì điểm của đề đó không còn hiện nữa */ });
     return send(200, { ...kq.du, id: kq.id });
   } catch (error) {
     if (error instanceof SyntaxError) return send(400, { error: 'Dữ liệu JSON không hợp lệ.' });

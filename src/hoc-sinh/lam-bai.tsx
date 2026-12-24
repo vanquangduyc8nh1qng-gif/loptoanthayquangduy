@@ -25,7 +25,7 @@ export function LamBai({ luot, em }: { luot: Luot; em: Em }) {
   const [tl, setTl] = useState(luot.tl), [xong, setXong] = useState<Xong | null>(null);
   const moi = useRef(tl), chon = (i: number, v: string | null) => { moi.current = moi.current.map((x, k) => (k === i ? v : x)); setTl(moi.current); ghiDapAn(luot, i, v); }; // ref: hai lần chọn sát nhau không đè mất nhau
   const [luc] = useState(luot); // sau khi chấm, lượt đang làm trong sổ đã được xóa nên giữ bản này để xem lại
-  const dang = useSo().do; useEffect(() => { if (!xong && dang?.bat === luc.bat) { moi.current = dang.tl; setTl(dang.tl); } }, [dang]); // tab khác cũng đang làm lượt này thì gộp đáp án
+  const dang = useSo().do.find((x) => x.bat === luc.bat); useEffect(() => { if (!xong && dang) { moi.current = dang.tl; setTl(dang.tl); } }, [dang]); // tab khác cũng đang làm lượt này thì gộp đáp án
   const ket = () => { setXong(ghiKetQua({ ...luc, tl: moi.current }, luc.kieu === 'thay' && !luc.on && !!em.id)); scrollTo(0, 0); };
   if (xong) return <KetQua luot={luc} tl={tl} k={xong} em={em} />;
   return luc.kieu === 'luyen' || luc.kieu === 'sua' ? <Luyen luot={luc} tl={tl} chon={chon} ket={ket} /> : <Thi luot={luc} tl={tl} chon={chon} ket={ket} em={em} />;
@@ -68,9 +68,9 @@ function Thi({ luot, tl, chon, ket, em }: P & { em: Em }) {
 }
 
 function KetQua({ luot, tl, k, em }: { luot: Luot; tl: (string | null)[]; k: Xong; em: Em }) {
-  const thay = luot.kieu === 'thay', [nop, setNop] = useState<{ ok: boolean; con: boolean; text: string } | null>(thay && luot.on ? { ok: true, con: false, text: 'Lần này làm để ôn, không nộp cho thầy.' } : null), [ban, setBan] = useState(false), daGui = useRef(false);
+  const thay = luot.kieu === 'thay', [nop, setNop] = useState<{ ok: boolean; con: boolean; text: string } | null>(thay && !em.id ? { ok: true, con: false, text: 'Thầy cô đang xem thử nên bài này không được nộp và không tính điểm.' } : thay && luot.on ? { ok: true, con: false, text: 'Lần này làm để ôn, không nộp cho thầy.' } : null), [ban, setBan] = useState(false), daGui = useRef(false);
   const gui = async () => { const c = laySo().cho.find((x) => x.bat === luot.bat); if (!c) return setNop({ ok: true, con: false, text: 'Bài này đã được gửi ở cửa sổ khác. Xem điểm ở mục Kiểm tra.' }); setBan(true); setNop(null); setNop(await nopBai(c, em.id)); setBan(false); };
-  useEffect(() => { if (thay && !luot.on && !daGui.current) { daGui.current = true; void gui(); } }, []);
+  useEffect(() => { if (thay && !luot.on && em.id && !daGui.current) { daGui.current = true; void gui(); } }, []);
   const lai = () => { if (luot.kieu === 'thi') batDau(luotThi(luot.lop, luot.khoa?.endsWith('hk2') ? 2 : 1)); else if (luot.khoa) { const [l, t, m] = luot.khoa.split('.').map(Number); batDau(luotLuyen(l, t, m)); } };
   return <section className="lam ket-qua">
     <div className="to-giay to-de">

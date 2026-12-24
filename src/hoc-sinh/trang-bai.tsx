@@ -3,12 +3,11 @@ import { Hinh } from '../chung/hinh';
 import { Toan } from '../chung/toan';
 import { vietDiem } from '../chung/cham';
 import { BAI, MUC, kyCua, luotLuyen, sachGiaoKhoa, thuTu, type Luot } from './du-lieu';
-import { ghiSo, laySo, moLuot, useSo } from './so';
+import { ghiSo, luotDo, moLuot, useSo } from './so';
 
-/** Mở một lượt làm bài mới; đang làm dở bài khác thì hỏi trước khi bỏ. */
+/** Mở một lượt làm bài mới; chính bài này còn làm dở thì hỏi có làm tiếp không. */
 export function batDau(l: Luot) {
-  const cu = laySo().do; if (cu && cu.tl.some((x) => x !== null) && !confirm(`Em đang làm dở "${cu.ten}". Bỏ bài đó để làm bài mới?`)) return;
-  moLuot(l); location.hash = '#/lam-bai';
+  const cu = luotDo(l); if (cu && confirm(`Em đang làm dở "${cu.ten}". Bấm OK để làm tiếp, bấm Hủy để bỏ và làm lại từ đầu.`)) moLuot(cu); else moLuot(l, cu); location.hash = '#/lam-bai';
 }
 const MO_TA = ['Đúng dạng trong bài, làm để nhớ cách tính.', 'Phải đổi đơn vị, tìm số chưa biết, giải toán có lời văn.', 'Nhiều bước, cần đọc kĩ đề.'];
 
