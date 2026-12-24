@@ -82,3 +82,11 @@ Ghi công font chữ và hướng thiết kế: [THIRD_PARTY_NOTICES.md](THIRD_P
 ## Trò Đấu Trí
 
 Trang tĩnh trong `public/dau-tri/`, mở tại `/dau-tri`. `scripts/build.mjs` chép `public/` vào `dist/`. Trò này có bộ câu hỏi riêng, không dùng ngân hàng câu hỏi của trang và không gửi dữ liệu đi đâu; điểm và cài đặt lưu trong trình duyệt (khóa bắt đầu bằng `dautri`). Thư mục này là bản đã đóng gói, không sửa tay. Trò chỉ chạy khi trang được mở qua máy chủ web; mở thẳng tệp `dist/index.html` thì liên kết và ảnh bìa của Đấu Trí không hoạt động.
+
+## Bộ câu soạn sẵn lớp 4
+
+`public/bo-cau/toan4.json` có 876 câu cho 73 bài (mỗi bài 12 câu, đủ 5 mức độ), sinh từ `scripts/tao-bo-cau-lop4.mjs`. Đáp án đã được một bộ giải khác tính lại độc lập, nhưng giáo viên vẫn là người duyệt.
+
+Cách dùng: Góc giáo viên → Nhập ngân hàng câu hỏi → **Nạp bộ câu lớp 4** (câu vào ở trạng thái Chờ duyệt, bấm lại không bị nhân đôi) → Quản lý ngân hàng → **Chỉ xem bộ câu soạn sẵn lớp 4 đang chờ duyệt** → xem rồi duyệt. Sau đó chọn nội dung cho Giải cứu vương quốc và Thám tử Toán học.
+
+Muốn sửa dạng câu: sửa script, chạy `node scripts/tao-bo-cau-lop4.mjs`, tính lại đáp án độc lập, rồi `npm test`. Câu đã nạp vào ngân hàng không tự đổi theo tệp.

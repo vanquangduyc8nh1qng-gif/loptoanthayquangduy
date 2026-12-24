@@ -1,13 +1,45 @@
 import { useState } from 'react';
 import { Screen } from '../components/ui';
 import { CurriculumPicker, type Pick } from '../components/CurriculumPicker';
-import { applyImport, parseImport, type ImportItem, type ImportReport } from '../core/bankStore';
+import { applyImport, importPack, parseImport, type ImportItem, type ImportReport } from '../core/bankStore';
 import { findProgram } from '../core/programs';
+import type { Question } from '../core/types';
 import { downloadJson } from '../components/download';
 import { useApp } from '../app/appContext';
 
 type Mode = 'check' | 'preview' | 'confirm';
 const KINDS: [keyof ImportItem['problems'], string][] = [['structure', 'Lỗi cấu trúc dữ liệu'], ['program', 'Lỗi thông tin chương trình học'], ['content', 'Lỗi nội dung câu hỏi']];
+
+/** Bộ câu soạn sẵn, nạp một lần cho cả 73 bài. Câu vào ở trạng thái Chờ duyệt như mọi câu nhập khác. */
+function ReadyPack() {
+  const { registry, bank: store } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const program = findProgram(registry, 4, 'kntt');
+  const load = async () => {
+    setBusy(true); setMsg(null);
+    try {
+      const res = await fetch('/bo-cau/toan4.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error('không tải được bộ câu.');
+      const list = await res.json() as Question[];
+      let out = { added: 0, skipped: 0, errors: [] as string[] };
+      const r = store.update((st) => { const p = importPack(st, list, program!, store.getQuestions()); out = p; return p.state; });
+      if (!r.ok) throw new Error(r.error);
+      setMsg(out.added ? { ok: true, text: `Đã nạp ${out.added} câu, tất cả ở trạng thái Chờ duyệt.${out.skipped ? ` Bỏ qua ${out.skipped} câu đã có hoặc không khớp chương trình.` : ''}` }
+        : { ok: !out.errors.length, text: out.errors.length ? `Không nạp được câu nào. ${out.errors[0]}` : 'Bộ câu này đã có trong ngân hàng, không nạp thêm.' });
+    } catch (e) { setMsg({ ok: false, text: `Chưa nạp được: ${e instanceof Error ? e.message : 'lỗi không rõ'}` }); }
+    setBusy(false);
+  };
+  if (!program) return null;
+  return (
+    <div className="panel">
+      <h2>Bộ câu soạn sẵn: Toán 4, Kết nối tri thức</h2>
+      <p>876 câu cho đủ 73 bài, mỗi bài 12 câu từ Nhận biết đến Vận dụng cao, có gợi ý và lời giải. Câu do AI soạn nên thầy/cô cần xem trước khi duyệt.</p>
+      <button type="button" className="button" disabled={busy} onClick={() => void load()}>{busy ? 'Đang nạp…' : 'Nạp bộ câu lớp 4'}</button>
+      {msg && <p className={`note ${msg.ok ? 'good' : 'bad'}`} role="status">{msg.text} {msg.ok && <a href="#/giao-vien/ngan-hang">Xem và duyệt trong ngân hàng</a>}</p>}
+    </div>
+  );
+}
 
 export function TeacherImport() {
   const { registry, questions, bank: store } = useApp();
@@ -59,6 +91,7 @@ export function TeacherImport() {
     <Screen title="Nhập ngân hàng câu hỏi" back="#/giao-vien">
       <p className="note">Bước 1: chọn đúng bài học. Bước 2: chọn tệp hoặc dán JSON. Bước 3: kiểm tra, xem trước rồi xác nhận. Mọi câu nhập vào đều ở trạng thái <b>Chờ duyệt</b>, kể cả khi tệp ghi là đã duyệt. Dữ liệu trong tệp phải khớp với bài đã chọn, phần mềm không tự chuyển sang bài khác.</p>
       {done && <p className={`note ${done.ok ? 'good' : 'bad'}`} role="status">{done.text} {done.ok && <a href="#/giao-vien/ngan-hang">Xem ngân hàng câu hỏi</a>}</p>}
+      <ReadyPack />
       <div className="panel">
         <h2>Bước 1. Chọn bài học</h2>
         <div className="formgrid">

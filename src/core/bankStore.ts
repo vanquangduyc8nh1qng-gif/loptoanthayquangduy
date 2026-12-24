@@ -126,6 +126,20 @@ export function applyImport(st: BankState, report: ImportReport): BankState {
   return add.length ? { ...st, added: [...st.added, ...add] } : st;
 }
 
+/** Nạp bộ câu gồm nhiều bài: chia theo bài rồi kiểm từng bài như khi nhập tay. */
+export function importPack(st: BankState, list: Question[], program: Curriculum, existing: Question[], at = new Date().toISOString()) {
+  const groups = new Map<string, Question[]>();
+  for (const q of list) groups.set(q.lessonId, [...(groups.get(q.lessonId) ?? []), q]);
+  let state = st, added = 0, seen = existing; const errors: string[] = [];
+  for (const [lessonId, questions] of groups) {
+    const report = parseImport(JSON.stringify(questions), { program, semester: questions[0].semester, topicId: questions[0].topicId, lessonId }, seen, at);
+    for (const i of report.items) if (i.kind === 'invalid') errors.push(`${i.id}: ${i.errors.join(' ')}`);
+    state = applyImport(state, report); added += report.counts.valid;
+    seen = [...seen, ...report.items.filter((i) => i.kind === 'valid').map((i) => i.question!)];
+  }
+  return { state, added, skipped: list.length - added, errors };
+}
+
 /* ---------- Tạo, sửa, duyệt, xóa ---------- */
 const SUBSTANCE: (keyof Question)[] = ['question', 'options', 'correctAnswer', 'explanation', 'hint', 'image', 'lessonId', 'topicId', 'semester', 'difficulty', 'knowledgePoint'];
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);

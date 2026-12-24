@@ -21,8 +21,9 @@ h1,h2{margin:0;font-weight:800;line-height:1}p{margin:0}
 .rt>span{border-top:.08em solid;padding:0 .1em;margin-left:-.04em}sup{font-size:.62em;line-height:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script>window.DAU_TRI_WEB = 1</script>
-<style>#mode,#nguon,span#den,#moso,#mc,#bai,#fn{display:none!important}.who{grid-template-columns:minmax(0,1fr)!important}#share a{display:block;padding:9px 14px;border-radius:6px;background:#2a1115;color:#f6e6c2;font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 1.5px #8f6220}</style>
+<style>#mode,#nguon,span#den,#moso,#mc,#bai,#fn{display:none!important}.who{grid-template-columns:minmax(0,1fr)!important}#share a{display:block;padding:9px 14px;border-radius:6px;background:#2a1115;color:#f6e6c2;font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 1.5px #8f6220}@media (orientation:landscape) and (max-height:520px) and (min-width:540px){#form>p:first-child{padding-right:128px}}</style>
 </head>
 <body>
 <style>
@@ -185,6 +186,17 @@ img.tg,img.mt,img.tp,img.bq{display:block;-webkit-user-drag:none;user-select:non
 #duong s.dt{background:#b8321f;color:#fff;width:26px;height:26px;margin-left:-13px;top:-4px;font:700 15px/20px sans-serif;text-align:center;text-decoration:none}
 .pad.mot{grid-template-columns:minmax(0,260px);justify-content:center}
 @media(max-width:760px){#nv{grid-template-columns:repeat(3,minmax(0,1fr))}#the button{flex-basis:44%}}
+/* điện thoại xoay ngang: cảnh ở bên trái, câu hỏi ở cột bên phải để không che nhau */
+@media (orientation:landscape) and (max-height:520px) and (min-width:540px){
+#game{--c:46%}#arena{right:var(--c)}#halves{left:calc(100% - var(--c));top:0;background:#14080b;border-left:2px solid var(--vang2)}.cut{right:var(--c);bottom:12px}.cut .tg{height:200px;margin-top:120px}
+.solo .half{position:relative;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"kh kh" "nl sk";grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:8px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) 8px;height:100%;min-height:0}
+.solo .kh{width:100%;align-self:center;max-height:100%;overflow:auto;padding:5px 7px 7px}.solo .bd{max-height:none;font-size:19px;min-height:32px}.solo .bd.lg{font-size:17px}.solo .bd.xl{font-size:16px}.solo .op{grid-template-columns:1fr 1fr}.solo .kp button{min-height:38px}.solo .ng button{flex-direction:row;text-align:left}.solo .ng .bq{height:54px;width:44px}
+.solo .nl{padding:4px 6px 4px 4px;gap:6px;justify-self:start}.solo .nl .av{width:40px;height:46px}.solo .nl small{display:none}.solo .nl b{font-size:14px;max-width:5em}.solo .mh{width:66px}.solo .ch i{width:9px;height:9px}
+.solo .sk{position:static;gap:2px}.solo .sk button{width:54px;font-size:12px}.solo .sk .ic{width:44px;height:44px;padding:6px}.solo .sk .nh{position:absolute;right:calc(100% + 10px);bottom:8px;margin:0;width:auto;font-size:14px}
+#duong{left:26px;right:112px}.gb{width:92px;top:58px;right:8px}#dem{inset:0;font-size:72px}
+}
+@media (orientation:landscape) and (max-height:350px) and (min-width:540px){.solo .ng .bq{display:none}.solo .ng button{padding:3px 6px}.solo .sk .ic{width:38px;height:38px}.solo .kh{padding:3px 6px 5px}.solo .tm{margin:1px 0 2px}
+}
 </style>
 </body>
 </html>

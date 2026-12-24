@@ -93,7 +93,10 @@ export function TeacherBank() {
           <label>Trạng thái<select value={f.status ?? ''} onChange={(e) => setFilter({ status: e.target.value || undefined })}><option value="">Tất cả</option>{(Object.keys(STATUS_LABEL) as SourceStatus[]).map((k) => <option key={k} value={k}>{STATUS_LABEL[k]}</option>)}</select></label>
           <label className="wide">Tìm theo nội dung hoặc mã câu hỏi<input type="search" value={f.text ?? ''} onChange={(e) => setFilter({ text: e.target.value || undefined })} placeholder="Ví dụ: chu vi, hoặc g4-b25-q10" /></label>
         </div>
-        <button type="button" className="small" onClick={() => { setF({}); setLimit(PAGE); }}>Xóa bộ lọc</button>
+        <div className="actions">
+          <button type="button" className="small" onClick={() => { setF({}); setLimit(PAGE); }}>Xóa bộ lọc</button>
+          {questions.some((q) => q.questionId.startsWith('kt4-')) && <button type="button" className="small" onClick={() => { setF({ text: 'kt4-', status: 'Reviewed' }); setLimit(PAGE); }}>Chỉ xem bộ câu soạn sẵn lớp 4 đang chờ duyệt</button>}
+        </div>
       </div>
 
       <div className="panel batch">

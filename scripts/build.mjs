@@ -20,11 +20,11 @@ for (const teacher of [false, true]) {
   const dir = teacher ? '.teacher-build' : 'dist';
   mkdirSync(dir, { recursive: true });
   writeFileSync(`${dir}/index.html`, `<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Lớp Toán Thầy Quang Duy${teacher ? ' · Giáo viên' : ''}</title><meta name="description" content="Lớp Toán Thầy Quang Duy dành cho học sinh lớp 3 đến lớp 9: học theo bài, luyện tập và khám phá Toán qua trò chơi."><style>${get('.css')}</style></head>
 <body><div id="root"></div><script>${js}</script></body></html>`);
   if (teacher) writeFileSync(`${dir}/login.html`, `<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Đăng nhập giáo viên · Lớp Toán Thầy Quang Duy</title><style>${get('.css')}
 .login-shell{max-width:480px;min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;margin:auto;padding:32px 20px}
 .login-shell h1{font-size:32px;margin:16px 0}.login-shell .button{width:100%;border:0;margin:12px 0 0;background:var(--blue);color:white;box-shadow:none;font-size:16px;padding:14px;font-weight:600}

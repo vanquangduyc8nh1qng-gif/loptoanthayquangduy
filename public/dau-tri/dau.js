@@ -429,7 +429,7 @@ function vao() {
   $$('.nh').forEach(b => b.onclick = () => doiNham($$('.half').indexOf(b.closest('.half')))); do_cao();
 }
 const doiNham = i => { const p = G.p[i]; if (p.mode === 'boss' && !G.dau) { p.nham = p.nham ? 0 : 1; am.dem(); } };
-const do_cao = () => { const a = half(0); if (!a) return; const h = Math.round(a.getBoundingClientRect().height); $('halves').dataset.h = h; $('game').style.setProperty('--h', h + 'px'); };
+const do_cao = () => { const a = half(0); if (!a) return; const h = $('halves').offsetLeft > 0 ? 0 : Math.round(a.getBoundingClientRect().height); $('halves').dataset.h = h; $('game').style.setProperty('--h', h + 'px'); };
 const bang = (i, h, k = '') => { const b = half(i).querySelector('.bd'); b.className = 'bd ' + k; b.innerHTML = h; b.scrollTop = 0; };
 function pad(i, k, h) { half(i).querySelector('.pad').outerHTML = `<div class="pad ${k}">${h}</div>`; return half(i).querySelector('.pad'); }
 const co = q => q.q.length > 95 ? 'xl' : q.q.length > 42 ? 'lg' : '';
