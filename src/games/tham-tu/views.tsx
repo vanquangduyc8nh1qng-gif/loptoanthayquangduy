@@ -32,7 +32,7 @@ export function TtIntro() {
     <Guard>{(t) => {
       const tt = totals(t.st, t.key, t.cases); const ok = t.saved && !t.savedProblem ? t.saved : null;
       return (
-        <Screen title={TITLE} back="#/">
+        <Screen title={TITLE} back="#/tro-choi">
           <div className="tt-intro">
             <CityArt className="tt-cityart" />
             <div className="tt-intro-body">

@@ -2,7 +2,7 @@ import { GAMES } from '../core/games';
 import { findLessonIn, findProgram, findTopicIn, gradesOf, lessonVisible, programsOfGrade, type Registry } from '../core/programs';
 
 export type Route =
-  | { page: 'home' } | { page: 'grades' }
+  | { page: 'home' } | { page: 'grades' } | { page: 'gamesHome' }
   | { page: 'books'; grade: number }
   | { page: 'semesters'; grade: number; bookId: string }
   | { page: 'topics'; grade: number; bookId: string; semester: 1 | 2 }
@@ -42,6 +42,7 @@ export function parseRoute(hash: string, reg: Registry): Route {
     const l = findLessonIn(reg, b);
     return l && lessonVisible(l) && GAMES.some((g) => g.id === c) ? { page: a === 'choi' ? 'play' : 'result', lessonId: b, gameId: c } : none;
   }
+  if (a === 'tro-choi' && !b) return { page: 'gamesHome' };
   if (a === 'thanh-tich' && !b) return { page: 'achievements' };
   if (a === 'tham-tu') {
     if (!b) return { page: 'thamTu', view: 'intro' };

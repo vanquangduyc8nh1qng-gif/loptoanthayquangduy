@@ -1,0 +1,1 @@
+'use strict'; const KT_ANH = {"bocap":[342,322],"ran":[342,345],"nhansu":[342,368],"gau":[342,307],"cutuyet":[342,392],"mamut":[342,275],"kydalua":[342,250],"doi":[342,350],"ronglua":[342,322],"cuaan":[342,325],"sua":[342,422],"bachtuoc":[342,325]};

@@ -46,7 +46,7 @@ export function startCase(app: App, c: CaseData, key: string): { ok: true; run: 
 
 export function NoScope({ reason }: { reason: 'none' | 'gone' }) {
   return (
-    <Screen title={TITLE} back="#/">
+    <Screen title={TITLE} back="#/tro-choi">
       <div className="panel tt-msg" role="status">
         <p><strong>{reason === 'none' ? 'Trò chơi này chưa có nội dung để chơi.' : 'Nội dung giáo viên đã chọn không còn trong chương trình.'}</strong></p>
         <p>{reason === 'none' ? 'Thầy/cô cần vào Khu vực giáo viên → “Game Thám tử Toán học” để chọn lớp, bộ sách và bài học. Phần mềm không tự chọn bài thay thầy/cô.' : 'Thầy/cô hãy vào Khu vực giáo viên → “Game Thám tử Toán học” để chọn lại nội dung.'}</p>

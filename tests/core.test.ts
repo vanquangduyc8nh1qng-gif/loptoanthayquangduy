@@ -63,3 +63,11 @@ test('đường dẫn đúng và sai', () => {
   for (const h of ['#/lop/15', '#/lop/5/x', '#/hoc-ky/3', '#/bai/g4-b99', '#/choi/g4-b25/abc', '#/lop/4/x'])
     assert.equal(parseRoute(h, [c]).page, 'notFound', h);
 });
+
+test('trang Trò chơi có đường dẫn riêng; mỗi trò có trang riêng đều mở đúng chỗ', async () => {
+  const { GAMES } = await import('../src/core/games');
+  assert.equal(parseRoute('#/tro-choi', []).page, 'gamesHome');
+  assert.equal(parseRoute('#/tro-choi/x', []).page, 'notFound');
+  for (const g of GAMES) if (g.href?.startsWith('#')) assert.notEqual(parseRoute(g.href, []).page, 'notFound', g.id);
+  assert.equal(GAMES.find((g) => g.id === 'dau-tri')?.href, '/dau-tri');
+});

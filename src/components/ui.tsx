@@ -16,7 +16,7 @@ export function Card({ href, icon, title, text, tag }: { href?: string; icon: st
 
 export function Screen({ title, back, children }: { title: string; back?: string; children: ReactNode }) {
   return (
-    <section>
+    <section className="screen">
       {back && <a className="back" href={back}>← Quay lại</a>}
       <h1 tabIndex={-1}>{title}</h1>
       {children}

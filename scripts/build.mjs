@@ -1,11 +1,11 @@
 import * as esbuild from 'esbuild';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 for (const teacher of [false, true]) {
   const result = await esbuild.build({
     entryPoints: ['src/app/main.tsx'], bundle: true, minify: true, write: false, outdir: 'dist',
-    format: 'iife', jsx: 'automatic', charset: 'utf8', loader: { '.woff2': 'dataurl' },
+    format: 'iife', jsx: 'automatic', charset: 'utf8', loader: { '.woff2': 'dataurl' }, external: ['/dau-tri/*'],
     define: { 'process.env.NODE_ENV': '"production"', __TEACHER_APP__: String(teacher) },
     plugins: teacher ? [] : [{ name: 'exclude-teacher-pages', setup(build) {
       build.onResolve({ filter: /^\.\/teacher-router$/ }, () => ({ path: resolve('src/pages/teacher-redirect.tsx') }));
@@ -38,4 +38,5 @@ for (const teacher of [false, true]) {
 <button class="button" type="submit">Đăng nhập</button></form></section><a class="back" href="/">← Về trang học sinh</a></main></body></html>`);
   console.log(`Đã tạo ${dir}/index.html${teacher ? ' (chỉ máy chủ được phục vụ sau khi đăng nhập)' : ''}`);
 }
+if (existsSync('public')) cpSync('public', 'dist', { recursive: true }); // trang tĩnh kèm theo, hiện có trò Đấu Trí (/dau-tri)
 await esbuild.build({ entryPoints: ['server/bank-domain.ts'], bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile: '.teacher-build/bank-domain.mjs', minify: true });

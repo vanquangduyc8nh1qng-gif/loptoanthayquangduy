@@ -18,7 +18,7 @@ export function GcIntro() {
   const t = totals(st, key); const ip = st.inProgress && st.inProgress.scopeKey === key ? st.inProgress : null;
   void muted; void setM; void app;
   return (
-    <Screen title={TITLE} back="#/">
+    <Screen title={TITLE} back="#/tro-choi">
       <div className="gc-intro">
         <KingdomArt />
         <div className="gc-intro-body">

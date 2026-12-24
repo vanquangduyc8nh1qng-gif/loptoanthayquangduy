@@ -72,3 +72,13 @@ Chỉ câu hỏi đã duyệt được API ngân hàng gửi cho học sinh. Cá
 Thư viện sách giáo khoa mới ở giai đoạn kế hoạch: [KE_HOACH_TICH_HOP_SACH_GIAO_KHOA.md](KE_HOACH_TICH_HOP_SACH_GIAO_KHOA.md). Chỉ tích hợp nội dung được phép sử dụng.
 
 Ghi công font chữ và hướng thiết kế: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Kho mã không tự cấp thêm giấy phép cho tài liệu của bên thứ ba.
+
+## Giao diện và điều hướng
+
+- Thanh trên cùng, thanh dưới (điện thoại), đường dẫn "đang ở đâu" và dải chọn lớp nằm trong `src/components/nav.tsx`. Lúc đang trả lời câu hỏi, thanh dưới được ẩn để học sinh không bấm nhầm.
+- Hình minh họa SVG nằm trong `src/components/art.tsx`. Màu sắc và kiểu chữ nằm ở phần cuối `src/app/styles.css`.
+- Trang `#/tro-choi` liệt kê mọi trò trong `src/core/games.ts`. Thẻ chỉ ghi "Chơi ngay" khi trò thật sự đủ câu hỏi đã duyệt.
+
+## Trò Đấu Trí
+
+Trang tĩnh trong `public/dau-tri/`, mở tại `/dau-tri`. `scripts/build.mjs` chép `public/` vào `dist/`. Trò này có bộ câu hỏi riêng, không dùng ngân hàng câu hỏi của trang và không gửi dữ liệu đi đâu; điểm và cài đặt lưu trong trình duyệt (khóa bắt đầu bằng `dautri`). Thư mục này là bản đã đóng gói, không sửa tay. Trò chỉ chạy khi trang được mở qua máy chủ web; mở thẳng tệp `dist/index.html` thì liên kết và ảnh bìa của Đấu Trí không hoạt động.

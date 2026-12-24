@@ -20,7 +20,7 @@ export function useGC() {
 /** Chưa có nội dung do giáo viên đặt: học sinh chỉ thấy hướng dẫn, không chơi được. */
 export function NoScope({ title, reason }: { title: string; reason: 'none' | 'gone' }) {
   return (
-    <Screen title={title} back="#/">
+    <Screen title={title} back="#/tro-choi">
       <div className="panel gc-msg" role="status">
         <p><strong>{reason === 'none' ? 'Trò chơi này chưa có nội dung để chơi.' : 'Nội dung giáo viên đã chọn không còn trong chương trình.'}</strong></p>
         <p>{reason === 'none' ? 'Thầy/cô cần vào Khu vực giáo viên → “Game Giải cứu vương quốc” để chọn lớp, bộ sách và bài học. Phần mềm không tự chọn bài thay thầy/cô.' : 'Thầy/cô hãy vào Khu vực giáo viên → “Game Giải cứu vương quốc” để chọn lại nội dung.'}</p>

@@ -14,6 +14,7 @@ import { initPersistence, PREV_KEY, type Persistence } from '../core/persist';
 import { CURRICULUM_KEY, HISTORY_KEY, SETTINGS_KEY, defaultSettings, emptyCurriculum, emptyHistory, migrateCurriculum, migrateHistory, migrateSettings, registryOf, stateFromQuestions, writeAll, type Backup, type CurriculumState, type HistoryState, type SettingsState } from '../core/appData';
 import { parseRoute } from './routes';
 import { Page } from '../pages/pages';
+import { LearnBar, SiteFooter, TabBar, TopNav, isPlaying } from '../components/nav';
 import { AppCtx, type App as AppValue } from './appContext';
 import './styles.css';
 import '../games/dinh-toan/dinh-toan.css';
@@ -118,13 +119,12 @@ function App() {
   }), [registry, questions]);
   const note = [bank.loadNote(), curriculum.note(), history.note(), settings.note(), dinhToan.note(), giaiCuu.note(), thamTu.note()].find(Boolean);
   const ps = persistence.status();
+  const route = parseRoute(hash, registry);
   const unverified = registry.some((p) => !p.hidden && !p.verified);
   return (
     <AppCtx.Provider value={value}>
-      <header><div className="header-inner"><a href="/" className="brand"><span className="brand-mark" aria-hidden="true">⌖</span> Lớp Toán Thầy Quang Duy</a>
-        {__TEACHER_APP__ && <form method="post" action="/api/teacher?action=logout"><button className="small" type="submit">Đăng xuất</button></form>}
-      </div></header>
-      <main>
+      <TopNav route={route} />
+      <main className={`page-${route.page}${isPlaying(route) ? ' playing' : ''}`}>
         {(__TEACHER_APP__ || cloudStatus.phase === 'offline') && <div className={`cloud-status ${cloudStatus.phase}`} role="status" aria-live="polite">
           <span><b>{cloudStatus.message}</b>{__TEACHER_APP__ && cloudStatus.updatedAt && <small>Cập nhật: {new Date(cloudStatus.updatedAt).toLocaleString('vi-VN')}</small>}</span>
           <button className="small" type="button" onClick={() => void cloud.retry()} disabled={cloudStatus.phase === 'saving'}>{cloudStatus.pending ? 'Thử đồng bộ' : 'Cập nhật ngay'}</button>
@@ -133,9 +133,11 @@ function App() {
         {note && <p className="note" role="alert">{note}</p>}
         {persistence.info.note && persistence.info.state !== 'migrated' && <p className="note bad" role="alert">{persistence.info.note}</p>}
         {ps.error && <p className="note bad" role="alert">Dữ liệu chưa được lưu an toàn: {ps.error} Đừng đóng trang; hãy vào “Sao lưu và khôi phục” để tải bản sao lưu.</p>}
-        <Page route={parseRoute(hash, registry)} />
+        <LearnBar route={route} />
+        <Page route={route} />
       </main>
-      {unverified && <footer>Có mục lục chưa được giáo viên đối chiếu với sách giáo khoa.</footer>}
+      {!isPlaying(route) && <SiteFooter unverified={unverified} />}
+      <TabBar route={route} />
     </AppCtx.Provider>
   );
 }

@@ -16,7 +16,7 @@ export function Intro() {
   if (!info?.ok) return <NoScope title="Chinh phục đỉnh Toán học" reason="gone" />;
   const t = totals(st, key);
   return (
-    <Screen title="CHINH PHỤC ĐỈNH TOÁN HỌC" back="#/">
+    <Screen title="CHINH PHỤC ĐỈNH TOÁN HỌC" back="#/tro-choi">
       <div className="dt-intro">
         <HeroArt />
         <div className="dt-intro-body">
