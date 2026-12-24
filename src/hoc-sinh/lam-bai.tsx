@@ -38,7 +38,7 @@ function Luyen({ luot, tl, chon, ket }: P) {
   const dau = tl.findIndex((x) => x === null), [i, setI] = useState(dau < 0 ? tl.length - 1 : dau), [nhap, setNhap] = useState<string | null>(null);
   const c = luot.cau[i], da = tl[i] !== null, cuoi = i === luot.cau.length - 1, tiep = useRef<HTMLButtonElement>(null);
   const du = !!nhap?.trim() && (c.type === 'pick' || laSo(nhap)), traLoi = () => { if (du) chon(i, nhap); }, qua = () => { if (cuoi) return ket(); setNhap(null); setI(i + 1); scrollTo(0, 0); };
-  useEffect(() => { if (da) tiep.current?.focus({ preventScroll: true }); }, [da, i]);
+  useEffect(() => { if (da) { tiep.current?.focus({ preventScroll: true }); tiep.current?.scrollIntoView({ block: 'nearest' }); } }, [da, i]);
   return <section className="lam luyen-tap">
     <div className="lam-dau"><h1 tabIndex={-1}>{luot.ten}</h1><a href={luot.ve}>Nghỉ, làm sau</a></div>
     <ol className="o-cau" aria-label={`Câu ${i + 1} trên ${luot.cau.length}`}>{luot.cau.map((x, k) => <li key={k} className={tl[k] === null ? k === i ? 'dang' : '' : dungCau(x, tl[k]) ? 'dung' : 'sai'}>{k + 1}</li>)}</ol>

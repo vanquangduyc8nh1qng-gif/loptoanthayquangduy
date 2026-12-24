@@ -97,4 +97,8 @@ fieldset:disabled .lua label { cursor:default; } .lua .la-dung,.lua .la-dung:has
 }
 @media (max-width:480px) { .lua { grid-template-columns:1fr; } .to-de .lua { grid-template-columns:1fr 1fr; } .bang td:last-child .small { padding:4px 8px; } }
 @media (prefers-reduced-motion:no-preference) { .button,.nut-vien,.small,.the-lop a { transition:background .15s,min-height .15s; } }
+@media (pointer:coarse) { * { -webkit-tap-highlight-color:transparent; } .jsonbox { font-size:16px; } .phieu li button { min-width:34px; min-height:34px; } }
+.nut-lam .button { scroll-margin:90px 0; }
+/* điện thoại xoay ngang: màn hình thấp nên thanh trên trôi theo trang, thanh dưới gọn lại */
+@media (max-height:480px) and (max-width:900px) { .dau { position:static; } .phieu { top:0; } body { padding-bottom:calc(46px + env(safe-area-inset-bottom)); } .thanh-duoi a { grid-auto-flow:column; place-content:center; align-items:center; gap:6px; min-height:40px; padding-top:4px; padding-bottom:4px; } }
 @media print { .dau,.thanh-duoi,.phieu,.chan,.nut-lam,.to-de > .button { display:none; } body { background:#fff; } }
