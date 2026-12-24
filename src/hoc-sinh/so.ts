@@ -1,0 +1,73 @@
+import { useSyncExternalStore } from 'react';
+import { cham, khoaCau, type Cau } from '../chung/cham';
+import type { Luot } from './du-lieu';
+
+/** Sổ của từng em, lưu trên máy đang dùng: điểm tốt nhất, các lượt đã làm, câu sai, lượt đang làm dở, bài chưa nộp được. */
+export interface LanLam { luc: string; ten: string; lop: number; kieu: Luot['kieu']; dung: number; tong: number; diem: number; bat?: number }
+/** Bài làm đề của thầy đã xong nhưng máy chủ chưa nhận. */
+export interface ChoNop { bat: number; ten: string; de: string; ban: string; tl: (string | null)[] }
+export interface So { lop: number; cao: Record<string, number>; ls: LanLam[]; sai: { lop: number; c: Cau }[]; do: Luot | null; gan: string; cho: ChoNop[] }
+const RONG: So = { lop: 0, cao: {}, ls: [], sai: [], do: null, gan: '', cho: [] };
+let khoa = 'lop-toan:so:khach', so: So = RONG, daMo = 0, day = false; // day: bộ nhớ máy đã đầy, sổ mới nhất chỉ còn trong trang này
+ const nghe = new Set<() => void>();
+
+const vat = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const chu = (x: unknown): x is string => typeof x === 'string', soTl = (x: unknown) => Array.isArray(x) && x.every((v) => v === null || chu(v)), laLop = (x: unknown) => Number.isInteger(x) && (x as number) >= 3 && (x as number) <= 9;
+const laCau = (c: unknown): c is Cau => vat(c) && chu(c.q) && chu(c.a) && (c.sol === undefined || chu(c.sol)) && (c.unit === undefined || chu(c.unit)) && (c.type === 'fill' || (c.type === 'pick' && Array.isArray(c.opts) && c.opts.every(chu)));
+const laLuot = (d: unknown): d is Luot => vat(d) && Array.isArray(d.cau) && d.cau.length > 0 && d.cau.every(laCau) && soTl(d.tl) && (d.tl as unknown[]).length === d.cau.length && typeof d.bat === 'number' && laLop(d.lop) && chu(d.ten) && chu(d.ve) && ['luyen', 'thi', 'sua', 'thay'].includes(d.kieu as string) && (d.khoa === undefined || chu(d.khoa));
+/** Sổ có thể hỏng hoặc do bản cũ ghi: phần nào đọc được thì giữ, phần hỏng thì bỏ. */
+export function chuanSo(x: unknown): So {
+  if (!vat(x)) return RONG; const ds = (k: string) => (Array.isArray(x[k]) ? x[k] as unknown[] : []);
+  return {
+    lop: laLop(x.lop) ? x.lop as number : 0, gan: typeof x.gan === 'string' ? x.gan : '',
+    cao: vat(x.cao) ? Object.fromEntries(Object.entries(x.cao).filter(([, v]) => Number.isFinite(v))) as Record<string, number> : {},
+    ls: ds('ls').filter((y): y is LanLam => vat(y) && typeof y.luc === 'string' && chu(y.ten) && [y.diem, y.dung, y.tong].every(Number.isFinite)),
+    sai: ds('sai').filter((y): y is So['sai'][number] => vat(y) && laLop(y.lop) && laCau(y.c)),
+    do: laLuot(x.do) ? x.do : null,
+    cho: ds('cho').filter((y): y is ChoNop => vat(y) && chu(y.de) && chu(y.ban) && chu(y.ten) && Number.isSafeInteger(y.bat) && soTl(y.tl)),
+  };
+}
+const docMay = () => { try { const t = localStorage.getItem(khoa); return t ? chuanSo(JSON.parse(t)) : null; } catch { return null; } };
+export function moSo(id: string) { khoa = `lop-toan:so:${id || 'khach'}`; so = docMay() ?? RONG; day = false; }
+export const laySo = () => so;
+/** Đọc lại sổ trên máy rồi mới sửa, để hai tab cùng mở không đè mất phần của nhau. */
+export function ghiSo(x: Partial<So> | ((s: So) => Partial<So>)) {
+  const s = day ? so : docMay() ?? so; so = { ...s, ...(typeof x === 'function' ? x(s) : x) };
+  const luu = () => { try { localStorage.setItem(khoa, JSON.stringify(so)); return true; } catch { return false; } };
+  day = !luu(); if (day) { so = { ...so, ls: so.ls.slice(0, 40), sai: so.sai.slice(0, 20) }; day = !luu(); } // hết chỗ thì bỏ bớt lịch sử cũ, không bỏ bài chờ nộp
+  nghe.forEach((f) => f());
+}
+if (typeof addEventListener === 'function') addEventListener('storage', (e) => { if (e.key === khoa && !day) { so = docMay() ?? RONG; nghe.forEach((f) => f()); } });
+export const useSo = () => useSyncExternalStore((f) => { nghe.add(f); return () => nghe.delete(f); }, laySo);
+
+export function moLuot(l: Luot) { daMo = l.bat; ghiSo({ do: l }); }
+/** Lượt mà tab này phải hiện: tab khác mở lượt mới thì tab này vẫn ở lại bài đang làm. */
+export const luotHien = (dang: Luot | null) => (dang && so.do?.bat !== daMo ? dang : so.do ?? dang);
+/** Chỉ ghi câu vừa trả lời: hai tab cùng làm một lượt thì đáp án của cả hai đều còn. */
+export const ghiDapAn = (l: Luot, i: number, v: string | null) => ghiSo((s) => (s.do?.bat === l.bat ? { do: { ...s.do, tl: s.do.tl.map((x, k) => (k === i ? v : x)) } } : {}));
+
+/** Chấm xong thì ghi điểm, thêm câu sai vào sổ sửa lỗi, bỏ câu đã sửa đúng. nop: giữ bài lại cho tới khi máy chủ nhận. */
+export function ghiKetQua(l: Luot, nop = false) {
+  const k = cham(l.cau, l.tl), sai = new Set(k.sai), q = new Set(l.cau.map(khoaCau));
+  const them = l.cau.filter((_, i) => sai.has(i + 1)).map((c) => ({ lop: l.lop, c }));
+  ghiSo((s) => {
+    const con = s.do?.bat === l.bat ? null : s.do; if (s.ls.some((x) => x.bat === l.bat)) return { do: con }; // tab khác đã chấm lượt này rồi
+    return {
+      do: con, sai: [...them, ...s.sai.filter((x) => !q.has(khoaCau(x.c)))].slice(0, 100),
+      ls: [{ luc: new Date().toISOString(), ten: l.ten, lop: l.lop, kieu: l.kieu, dung: k.dung, tong: k.tong, diem: k.diem, bat: l.bat }, ...s.ls].slice(0, 200),
+      cao: l.khoa ? { ...s.cao, [l.khoa]: Math.max(s.cao[l.khoa] ?? 0, k.diem) } : s.cao,
+      cho: nop && l.de && l.ban ? [...s.cho, { bat: l.bat, ten: l.ten, de: l.de, ban: l.ban, tl: l.tl }] : s.cho,
+    };
+  });
+  return k;
+}
+/** Gửi một bài đang chờ. Máy chủ nhận hoặc trả lời dứt khoát thì bỏ khỏi danh sách chờ; mất mạng, hết phiên thì vẫn giữ. */
+export async function nopBai(c: ChoNop, hs: string): Promise<{ ok: boolean; con: boolean; text: string }> {
+  const giu = day ? ' Đừng đóng trang này.' : ' Bài làm vẫn giữ trên máy này.', bo = () => ghiSo((s) => ({ cho: s.cho.filter((x) => x.bat !== c.bat) }));
+  try {
+    const r = await fetch('/api/nop', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hs, bat: c.bat, de: c.de, ban: c.ban, tl: c.tl }) }), x = await r.json().catch(() => ({})) as { moi?: boolean; bai?: { diem: number }; error?: string };
+    if (r.ok && x.bai) { bo(); return { ok: true, con: false, text: x.moi ? 'Đã nộp bài cho thầy.' : `Thầy đã nhận bài em nộp lần đầu (${String(x.bai.diem).replace('.', ',')} điểm). Lần này chỉ để ôn.` }; }
+    const dut = r.status === 400 || r.status === 404 || r.status === 410; if (dut) bo();
+    return { ok: false, con: !dut, text: `${x.error ?? 'Chưa nộp được bài.'}${dut ? '' : giu}` };
+  } catch { return { ok: false, con: true, text: `Mất mạng nên chưa nộp được bài.${giu} Có mạng thì bấm nộp lại.` }; }
+}

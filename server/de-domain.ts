@@ -1,4 +1,4 @@
-import { chuanDe, docDe, type BoDe } from '../src/core/dauTriDe.js';
+import { chuanDe, docDe, type BoDe } from '../src/chung/docDe.js';
 
 /** Kho đề Đấu Trí của giáo viên: một tệp JSON nhỏ, học sinh chỉ đọc, giáo viên đã đăng nhập mới ghi được. */
 export interface DeDaDang { id: string; lop: number; luc: string; txt: string; de: BoDe }
@@ -36,3 +36,4 @@ export function xoaDe(kho: KhoDe, id: unknown): KetQua {
   if (!kho.ds.some((d) => d.id === id)) return loi(404, 'Không còn đề này, có thể đã xóa ở máy khác.');
   return { status: 200, kho: { schema: 1, ds: kho.ds.filter((d) => d.id !== id) }, id: String(id) };
 }
+export { banDe, cham } from '../src/chung/cham';

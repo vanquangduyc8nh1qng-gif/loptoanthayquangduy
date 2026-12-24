@@ -35,8 +35,8 @@ function may() {
 const ck = (r) => r.headers['set-cookie'].split(';')[0];
 
 test('cổng: chưa đăng nhập thì không tải được gì, kể cả gõ thẳng đường dẫn', async () => {
-  for (const p of ['/', '/index.html', '/dau-tri', '/dau-tri?de=abc', '/dau-tri/index.html', '/bo-cau/toan4.json', '/%64au-tri', '/dau-tri/anh/../index.html', '/dau-tri/anh/..%2findex.html', '/dang-nhap/', '/giao-vienx', '/dang-ky/', '/nhap-max', '/api/hoc-sinh/x']) assert.equal(await cong(p, '', HTML), p.startsWith('/api/') ? 401 : 'dang-nhap', p);
-  for (const p of ['/dau-tri/dau.js', '/dau-tri/cauhoi.js', '/dau-tri/kho-hk.js', '/bo-cau/toan4.json', '/mau/de-mau.docx', '/api/bank', '/api/bank?view=teacher', '/api/de']) assert.equal(await cong(p), 401, p);
+  for (const p of ['/', '/index.html', '/dau-tri', '/dau-tri?de=abc', '/dau-tri/index.html', '/dau-tri/kho-them.js', '/%64au-tri', '/dau-tri/anh/../index.html', '/dau-tri/anh/..%2findex.html', '/dang-nhap/', '/giao-vienx', '/dang-ky/', '/nhap-max', '/api/hoc-sinh/x']) assert.equal(await cong(p, '', HTML), p.startsWith('/api/') ? 401 : 'dang-nhap', p);
+  for (const p of ['/dau-tri/dau.js', '/dau-tri/cauhoi.js', '/dau-tri/kho-hk.js', '/dau-tri/kho-them.js', '/mau/de-mau.docx', '/api/nop', '/api/nop?view=teacher', '/api/de']) assert.equal(await cong(p), 401, p);
   assert.equal(await cong('/', '', HTML, 'POST'), 401);
   for (const p of ['/dang-nhap', '/dang-ky', '/quen-mat-khau', '/nhap-ma', '/giao-vien', '/api/teacher', '/api/hoc-sinh', '/favicon.svg', '/dau-tri/anh/nen_rung.webp']) assert.equal(await cong(p), 'ngoai-cong', p);
 });
@@ -44,9 +44,9 @@ test('cổng: chưa đăng nhập thì không tải được gì, kể cả gõ 
 const PH = { id: 'a', v: 1, ten: 'Nguyễn Văn An', lop: 5, ma: 'm1' }, C = (t) => `__Host-hoc_sinh=${t}`;
 test('cổng: phải có cả tài khoản lẫn mã; phiên giả hoặc sai loại thì không vào được', async () => {
   const that = C(await taoPhien(PH)), chua = C(await taoPhien({ ...PH, ma: '' }));
-  assert.equal(await cong('/', that, HTML), 'qua'); assert.equal(await cong('/api/bank', that), 'qua'); assert.equal(await cong('/', THAY, HTML), 'qua');
-  for (const p of ['/', '/dau-tri', '/index.html']) assert.equal(await cong(p, chua, HTML), 'nhap-ma', 'có tài khoản mà chưa nhập mã'); for (const p of ['/api/bank', '/api/de', '/bo-cau/toan4.json', '/dau-tri/dau.js']) assert.equal(await cong(p, chua), 401, p);
-  assert.equal(await cong('/dau-tri', C(await taoPhien(PH, bayGio() - 2000)), HTML), 'lam-moi', 'quá 30 phút thì hỏi lại kho'); assert.equal(await cong('/api/bank', C(await taoPhien(PH, bayGio() - 2000))), 'qua'); assert.equal(await cong('/dau-tri/dau.js', C(await taoPhien(PH, bayGio() - 3700))), 401);
+  assert.equal(await cong('/', that, HTML), 'qua'); assert.equal(await cong('/api/nop', that), 'qua'); assert.equal(await cong('/', THAY, HTML), 'qua');
+  for (const p of ['/', '/dau-tri', '/index.html']) assert.equal(await cong(p, chua, HTML), 'nhap-ma', 'có tài khoản mà chưa nhập mã'); for (const p of ['/api/nop', '/api/de', '/dau-tri/kho-them.js', '/dau-tri/dau.js']) assert.equal(await cong(p, chua), 401, p);
+  assert.equal(await cong('/dau-tri', C(await taoPhien(PH, bayGio() - 2000)), HTML), 'lam-moi', 'quá 30 phút thì hỏi lại kho'); assert.equal(await cong('/api/nop', C(await taoPhien(PH, bayGio() - 2000))), 'qua'); assert.equal(await cong('/dau-tri/dau.js', C(await taoPhien(PH, bayGio() - 3700))), 401);
   const x = { sub: 'a', v: 1, ma: 'm1', kt: bayGio(), xm: bayGio() }, gia = [await jwt(x, 'quangduy-hoc-sinh', 'hoc-sinh-v2', 'k'.repeat(64)), await jwt(x, 'quangduy-hoc-sinh', 'hoc-sinh'), await jwt(x, 'quangduy-teacher', 'teacher'), that.slice(16, -3) + 'abc', `${Buffer.from('{"alg":"none"}').toString('base64url')}.${Buffer.from(JSON.stringify({ ...x, iss: 'quangduy-hoc-sinh', aud: 'hoc-sinh-v2' })).toString('base64url')}.`, 'rác'];
   for (const t of gia) assert.equal(await cong('/', C(t), HTML), 'dang-nhap');
   assert.equal(await isTeacherSession({ headers: { cookie: `__Host-teacher_session=${that.slice(16)}` } }), false, 'phiên học sinh không dùng làm phiên giáo viên được');
@@ -59,7 +59,7 @@ test('đăng ký → nhập mã → vào học; máy khác đăng nhập không 
   for (const [x, s] of [['toanlop5', 401], ['', 400]]) { r = await m.ma(c, x); assert.equal(r.statusCode, s); assert.ok(!r.headers['set-cookie'] && !r.body.includes('toanlop5a')); }
   assert.equal((await m.ma('', 'toanlop5a')).statusCode, 403, 'chưa đăng nhập thì mã đúng cũng không vào'); r = await m.gui('nhap-ma', { ma: ' TOÁN lop5A', tiep: '/dau-tri?de=x1' }, { cookie: c }); assert.deepEqual([r.statusCode, r.headers.location], [303, '/dau-tri?de=x1']); assert.equal(await cong('/', ck(r), HTML), 'qua');
   r = await m.vao(' VanAn '); assert.equal(r.headers.location, '/'); assert.equal(await cong('/', ck(r), HTML), 'qua'); const d = ck(r); for (const [a, b] of [['vanan', 'bimat-123'], ['vanan', 'sai'], ['khongco', 'Bimat-123']]) { r = await m.vao(a, b); assert.equal(r.statusCode, 401); assert.ok(!r.headers['set-cookie']); }
-  const toi = async (k) => JSON.parse((await m.goi('GET', '/api/hoc-sinh?action=toi', { cookie: k })).body); assert.deepEqual([await toi(d), await toi(c), await toi(''), await toi(THAY)], [{ ten: 'Nguyễn Văn An', lop: 5, vao: true }, { ten: '', lop: 0, vao: false }, { ten: '', lop: 0, vao: false }, { ten: '', lop: 0, vao: true }]);
+  const toi = async (k) => JSON.parse((await m.goi('GET', '/api/hoc-sinh?action=toi', { cookie: k })).body); assert.deepEqual([await toi(d), await toi(c), await toi(''), await toi(THAY)], [{ id: m.du.ds[0].id, ten: 'Nguyễn Văn An', lop: 5, vao: true }, { id: '', ten: '', lop: 0, vao: false }, { id: '', ten: '', lop: 0, vao: false }, { id: '', ten: '', lop: 0, vao: true }]);
   for (const [p, k, l] of [['/dang-nhap', d, '/'], ['/dang-ky', c, '/nhap-ma'], ['/nhap-ma', d, '/'], ['/nhap-ma', '', '/dang-nhap']]) assert.equal((await m.goi('GET', p, { cookie: k })).headers.location, l, p);
   const ra = await m.goi('POST', '/api/hoc-sinh?action=ra', { cookie: d }); assert.equal(ra.headers.location, '/dang-nhap'); assert.ok(ra.headers['set-cookie'].filter((x) => /=; .*Max-Age=0/.test(x)).length === 2); const ho = ra.headers['set-cookie'].find((x) => x.startsWith('__Host-hoc_sinh_ra=')).split(';')[0]; assert.equal(await cong('/', `${d}; ${ho}`, HTML), 'dang-nhap', 'phiên cũ được tab khác gia hạn trễ cũng không sống lại'); await new Promise((r) => setTimeout(r, 3)); assert.equal(await cong('/', `${ck(await m.vao('vanan'))}; ${ho}`, HTML), 'qua');
 });

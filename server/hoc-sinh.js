@@ -2,13 +2,14 @@ import { createHash, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual
 import { promisify } from 'node:util';
 import { isTeacherSession } from './auth.js';
 import { COOKIE_RA, chuanMa, cookieHs, docPhien, hocSinhCon, hoiKho, phienCua, taoPhien, trangTiep } from './hs-phien.js';
+import { docThan, taoSua } from './kho.js';
 
 const bam = promisify(scrypt), gon = (s) => createHash('sha256').update(s).digest(), CHU = 'abcdefghkmnpqrstuvwxyz23456789'; // bỏ các chữ dễ nhìn nhầm: i, j, l, o, 0, 1
 const matKhauMoi = () => Array.from({ length: 8 }, () => CHU[randomInt(CHU.length)]).join('');
 const chuanMk = (s) => s.normalize('NFC').trim(), bamMoi = async (mk) => { const muoi = randomBytes(16).toString('hex'); return { muoi, bam: (await bam(mk, muoi, 64)).toString('hex') }; };
 const thoat = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const chuanTen = (s) => s.normalize('NFC').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e<>]/g, ' ').replace(/\s+/g, ' ').trim();
-const ngu = (ms) => new Promise((r) => setTimeout(r, ms)), NGAY_MS = 86400000;
+const NGAY_MS = 86400000;
 export const HS_TOI_DA = 600;
 const rong = () => ({ schema: 2, ma: null, ds: [] });
 /** Mã vào lớp có trùng mật khẩu giáo viên không: nếu trùng thì học sinh nào cũng vào được Góc giáo viên. */
@@ -41,20 +42,8 @@ export function taoHocSinh(kho, khung) {
   const dem = (k) => { const x = sai.get(k); return x && x.den > Date.now() ? x.n : 0; };
   const them = (k) => { const x = sai.get(k), now = Date.now(); sai.set(k, x && x.den > now ? { n: x.n + 1, den: x.den } : { n: 1, den: now + 15 * 60000 }); };
   const docKho = async () => { const { du, etag } = await kho.doc(); return { du: du ?? rong(), etag }; };
-  let hang = Promise.resolve();
-  /** Đọc, sửa, ghi. Cả lớp đăng ký cùng lúc thì xếp hàng; máy chủ khác vừa ghi thì làm lại trên bản mới. lam trả về { loi, ma } để dừng, hoặc { du }. */
-  const sua = (lam) => {
-    const viec = hang.then(async () => {
-      for (let lan = 0; lan < 10; lan++) { if (lan) await ngu(50 + randomInt(100 * lan)); const { du, etag } = await docKho(), kq = lam(du); if (kq.loi || kq.thoi || await kho.ghi(kq.du, etag)) return { ...kq, du: kq.du ?? du }; }
-      return { status: 409, loi: 'Đang có nhiều người lưu cùng lúc. Hãy thử lại.' };
-    });
-    hang = viec.catch(() => { }); return viec;
-  };
+  const sua = taoSua(kho, rong);
   const doiHs = (id, doi) => (du) => { const h = du.ds.find((y) => y.id === id); if (!h) return { status: 404, loi: 'Không còn tài khoản này, có thể đã xóa ở máy khác.' }; const m = doi(h, du); return m?.loi ? m : { du: { ...du, ds: du.ds.flatMap((y) => y.id !== id ? [y] : m ? [m] : []) }, h: m }; };
-  async function than(req, max) {
-    if (req.body) return req.body;
-    const c = []; let n = 0; for await (const p of req) { n += Buffer.byteLength(p); if (n > max) return null; c.push(Buffer.from(p)); } return Buffer.concat(c).toString('utf8');
-  }
   const xem = async (du) => ({ ma: du.ma?.chu ?? '', luc: du.ma?.luc ?? '', trung: !!du.ma && (du.ma.trung === dauMk() || await trungMatKhau(du.ma.chu)), ds: du.ds.map(({ id, v, tk, ten, lop, khoa, tao, quen, vao }) => ({ id, v, tk, ten, lop, khoa, tao, quen, vao: !!du.ma && vao === du.ma.v })) }); // không gửi mật khẩu, kể cả bản băm
 
   /** Giáo viên: đặt mã, cấp mật khẩu mới, khóa, xóa. */
@@ -93,7 +82,7 @@ export function taoHocSinh(kho, khung) {
       const phien = thay ? null : await docPhien(req.headers.cookie);
       if (req.method === 'GET' || req.method === 'HEAD') {
         if (thay) return json(200, await xem((await docKho()).du));
-        if (action === 'toi') { const p = await hocSinhCon(req, res, kho); return json(200, { ten: p?.ten ?? '', lop: p?.lop ?? 0, vao: !!p || await isTeacherSession(req) }); }
+        if (action === 'toi') { const p = await hocSinhCon(req, res, kho); return json(200, { id: p?.id ?? '', ten: p?.ten ?? '', lop: p?.lop ?? 0, vao: !!p || await isTeacherSession(req) }); }
         if (action === 'lam-moi' && phien) {
           const k = await hoiKho(kho, phien); res.setHeader('Set-Cookie', k.cookie ?? cookieHs('', 0)); if (k.loi) return trang('dang-nhap', 403, k.loi);
           return k.phien.ma ? di(ve) : phien.ma ? trang('nhap-ma', 403, 'Mã vào lớp đã đổi. Hãy nhập mã mới thầy cô cấp.') : di(toi('nhap-ma'));
@@ -104,7 +93,7 @@ export function taoHocSinh(kho, khung) {
       if (req.method !== 'POST') { res.setHeader('Allow', 'GET, HEAD, POST'); return json(405, { error: 'Phương thức không hợp lệ.' }); }
       if (req.headers.origin !== `https://${host}` || req.headers['sec-fetch-site'] === 'cross-site') return thay ? json(403, { error: 'Yêu cầu không hợp lệ.' }) : trang(ten, 403, 'Trang đã cũ. Hãy nhập lại.');
       if (!thay && action === 'ra') { res.setHeader('Set-Cookie', [cookieHs('', 0), `${COOKIE_RA}=${Date.now()}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000`, '__Host-teacher_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0']); return di('/dang-nhap'); } // xóa cả phiên giáo viên nếu thầy cô từng đăng nhập nhờ trên máy này
-      let x = await than(req, 4096); if (x === null) return thay ? json(413, { error: 'Dữ liệu quá dài.' }) : trang(ten, 413, 'Dữ liệu gửi lên quá dài.');
+      let x = await docThan(req, 4096); if (x === null) return thay ? json(413, { error: 'Dữ liệu quá dài.' }) : trang(ten, 413, 'Dữ liệu gửi lên quá dài.');
       if (thay) {
         if (!req.headers['content-type']?.startsWith('application/json')) return json(415, { error: 'Cần dữ liệu JSON.' });
         const kq = await thayLam(typeof x === 'string' ? JSON.parse(x) : x); return kq.loi ? json(kq.status, { error: kq.loi }) : json(200, kq);

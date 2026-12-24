@@ -1,0 +1,35 @@
+import { useEffect, useState } from 'react';
+import { LOPS } from '../chung/ui';
+import { banDe, vietDiem } from '../chung/cham';
+import { CAU_THI, PHUT_THI, luotThay, luotThi, type DeThay } from './du-lieu';
+import { batDau } from './trang-bai';
+import { ghiSo, nopBai, useSo, type ChoNop } from './so';
+import type { Em } from './main';
+
+export interface BaiNop { de: string; hs: string; ten: string; lop: number; dung: number; tong: number; diem: number; sai: number[]; luc: string; ban: string }
+const lay = async <T,>(u: string): Promise<T[]> => { const r = await fetch(u, { cache: 'no-store', credentials: 'same-origin' }); if (r.status === 401) location.reload(); const x = await r.json() as { ds?: T[]; error?: string }; if (!r.ok || !x.ds) throw new Error(x.error ?? 'Chưa tải được đề. Hãy thử lại.'); return x.ds; };
+
+export function TrangKiemTra({ lop, em }: { lop: number; em: Em }) {
+  const so = useSo(), [de, setDe] = useState<DeThay[] | null>(null), [nop, setNop] = useState<BaiNop[]>([]), [loi, setLoi] = useState('');
+  const tai = () => { setLoi(''); Promise.all([lay<DeThay>('/api/de'), lay<BaiNop>('/api/nop')]).then(([a, b]) => { setDe(a); setNop(b); }).catch((e: Error) => setLoi(e.message)); };
+  const [bao, setBao] = useState<{ ok: boolean; text: string } | null>(null), [ban, setBan] = useState(false);
+  const nopLai = async (c: ChoNop) => { setBan(true); setBao(await nopBai(c, em.id)); setBan(false); tai(); };
+  useEffect(tai, []);
+  const cua = (de ?? []).filter((d) => d.lop === lop || d.lop === em.lop), khac = (de ?? []).length - cua.length;
+  return <section className="kiem-tra">
+    <h1 tabIndex={-1}>Kiểm tra</h1>
+    <label className="chon-lop">Đề của lớp <select value={lop} onChange={(e) => ghiSo({ lop: Number(e.target.value) })}>{LOPS.map((g) => <option key={g} value={g}>Lớp {g}</option>)}</select></label>
+    {so.do && <p className="note">Em đang làm dở <b>{so.do.ten}</b>. <a href="#/lam-bai">Làm tiếp</a></p>}
+    {bao && <p className={`note ${bao.ok ? 'good' : 'bad'}`} role="status">{bao.text}</p>}
+    {so.cho.map((c) => <p key={c.bat} className="note bad">Bài <b>{c.ten}</b> chưa nộp được. <button type="button" className="small" disabled={ban} onClick={() => void nopLai(c)}>Nộp lại</button></p>)}
+    <section className="to-giay"><h2>Đề thầy giao</h2>
+      {loi ? <p className="note bad" role="alert">{loi} <button type="button" className="small" onClick={tai}>Thử lại</button></p> : !de ? <p>Đang tải…</p>
+        : !cua.length ? <p>Thầy chưa giao đề nào cho lớp {lop}.{khac > 0 && ` Có ${khac} đề của lớp khác, đổi lớp ở trên để xem.`}</p>
+        : <ul className="ds-de">{cua.map((d) => { const cu = nop.some((x) => x.de === d.id), ban = banDe(d.de.cau), b = nop.find((x) => x.de === d.id && x.ban === ban); return <li key={d.id}><div><h3>{d.de.ten || 'Đề của thầy cô'}</h3><p>Lớp {d.lop}, {d.de.cau.length} câu, giao ngày {new Date(d.luc).toLocaleDateString('vi-VN')}{b && `, nộp lúc ${new Date(b.luc).toLocaleString('vi-VN')}`}{cu && !b && '. Thầy đã sửa đề sau khi em nộp, em làm lại nhé'}</p></div>
+          {b && <b className="diem-nho">{vietDiem(b.diem)}</b>}<button type="button" className={b ? 'small' : 'button'} onClick={() => batDau(luotThay(d, !!b))}>{b ? 'Làm lại để ôn' : 'Làm bài'}</button><a href={`/dau-tri?de=${d.id}`}>Chơi trong Đấu Trí</a></li>; })}</ul>}
+    </section>
+    <section className="to-giay"><h2>Ôn thi học kỳ</h2><p>{CAU_THI} câu trắc nghiệm, {PHUT_THI} phút, lấy từ mọi bài trong học kỳ. Mỗi lần mở là một đề khác.</p>
+      <ul className="ds-de">{([1, 2] as const).map((hk) => { const d = so.cao[`${lop}.hk${hk}`]; return <li key={hk}><div><h3>Học kỳ {hk}, Toán {lop}</h3><p>{d === undefined ? 'Em chưa làm đề nào.' : 'Điểm cao nhất của em:'}</p></div>{d !== undefined && <b className="diem-nho">{vietDiem(d)}</b>}<button type="button" className="button" onClick={() => batDau(luotThi(lop, hk))}>Làm đề</button></li>; })}</ul>
+    </section>
+  </section>;
+}

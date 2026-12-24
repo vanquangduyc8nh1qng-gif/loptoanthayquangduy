@@ -21,7 +21,7 @@ test('teacher access requires a valid server session; forms validate origin and 
   try {
     const publicHtml = readFileSync('dist/index.html', 'utf8');
     assert.ok(publicHtml.includes('Lớp Toán Thầy Quang Duy'));
-    assert.ok(!publicHtml.includes('Chỉ câu “Đã duyệt” mới xuất hiện'));
+    assert.ok(!publicHtml.includes('Cấp mật khẩu mới'));
     assert.ok(!publicHtml.includes('TEACHER_PASSWORD_HASH'));
     const unauth = await call();
     assert.ok(unauth.body.includes('autocomplete="current-password"'));
@@ -46,7 +46,7 @@ test('teacher access requires a valid server session; forms validate origin and 
     assert.match(success.headers['set-cookie'], /HttpOnly; Secure; SameSite=Strict; Path=\//);
     const authorized = await call('GET', '/giao-vien/', undefined, { cookie });
     assert.ok(authorized.body.includes('<div id="root">'));
-    assert.ok(authorized.body.includes('Chỉ câu “Đã duyệt” mới xuất hiện'));
+    assert.ok(authorized.body.includes('Cấp mật khẩu mới'));
     assert.ok(authorized.body.includes('<script nonce="'));
     assert.equal((await call('GET', '/api/teacher?action=session', undefined, { cookie })).statusCode, 200);
     const expired = await new SignJWT({ role: 'teacher' }).setProtectedHeader({ alg: 'HS256' }).setSubject('teacher-test').setAudience('teacher').setIssuer('quangduy-teacher').setIssuedAt(Math.floor(Date.now() / 1000) - 40000).setExpirationTime(Math.floor(Date.now() / 1000) - 1).sign(new TextEncoder().encode(secret));
