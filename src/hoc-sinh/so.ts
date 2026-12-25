@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { cham, khoaCau, vietDiem, type Cau } from '../chung/cham';
 import type { Luot } from './du-lieu';
+import { thuongBai } from './vuon-em';
 
 /** Sổ của từng em, lưu trên máy đang dùng: điểm tốt nhất, các lượt đã làm, câu sai, lượt đang làm dở, bài chưa nộp được, bài vừa nộp. */
 export interface LanLam { luc: string; ten: string; lop: number; kieu: Luot['kieu']; dung: number; tong: number; diem: number; bat?: number }
@@ -75,10 +76,10 @@ export function ghiKetQua(l: Luot) {
       cao: l.khoa ? { ...s.cao, [l.khoa]: Math.max(s.cao[l.khoa] ?? 0, k.diem) } : s.cao,
     };
   });
-  return k;
+  return { ...k, ...thuongBai({ bat: l.bat, lop: l.lop, dung: k.dung, diem: k.diem }) };
 }
 /** Gửi một bài đang chờ. Máy chủ nhận hoặc trả lời dứt khoát thì bỏ khỏi danh sách chờ; mất mạng, hết phiên thì vẫn giữ. */
-export interface KqNop { ok: boolean; con: boolean; text: string; bai?: BaiNop; moi?: boolean }
+export interface KqNop { ok: boolean; con: boolean; text: string; bai?: BaiNop; moi?: boolean; hat?: number }
 export async function nopBai(c: ChoNop, hs: string): Promise<KqNop> {
   const giu = day ? ' Đừng đóng trang này.' : ' Bài làm vẫn giữ trên máy này.', bo = () => ghiSo((s) => ({ cho: s.cho.filter((x) => x.bat !== c.bat) }));
   try {
@@ -88,7 +89,7 @@ export async function nopBai(c: ChoNop, hs: string): Promise<KqNop> {
         cho: s.cho.filter((y) => y.bat !== c.bat), nop: [{ ...b, lan: c.lan }, ...s.nop.filter((y) => y.de !== b.de)].slice(0, 40),
         ls: s.ls.some((y) => y.bat === b.bat) ? s.ls : [{ luc: b.luc, ten: c.ten, lop: c.lop, kieu: 'thay' as const, dung: b.dung, tong: b.tong, diem: b.diem, bat: b.bat }, ...s.ls].slice(0, 200),
       }));
-      return { ok: true, con: false, bai: b, moi: !!x.moi, text: x.moi ? 'Đã nộp bài cho thầy.' : `Em đã nộp đề này trước đó, thầy tính bài nộp lần đầu (${vietDiem(b.diem)} điểm).` };
+      return { ok: true, con: false, bai: b, moi: !!x.moi, hat: x.moi ? thuongBai({ bat: b.bat, lop: c.lop, dung: b.dung, diem: b.diem, thay: true }).hat : 0, text: x.moi ? 'Đã nộp bài cho thầy.' : `Em đã nộp đề này trước đó, thầy tính bài nộp lần đầu (${vietDiem(b.diem)} điểm).` };
     }
     const dut = r.status === 400 || r.status === 404 || r.status === 410; if (dut) bo();
     return { ok: false, con: !dut, text: `${x.error ?? 'Chưa nộp được bài.'}${dut ? '' : giu}` };

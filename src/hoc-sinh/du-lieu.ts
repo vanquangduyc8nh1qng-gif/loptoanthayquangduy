@@ -7,9 +7,9 @@ import { LOP6, LOP7, LOP8, LOP9 } from '../noi-dung/thcs';
 
 export const BAI: Record<number, Bai[]> = { 3: LOP3, 4: LOP4, 5: LOP5, 6: LOP6, 7: LOP7, 8: LOP8, 9: LOP9 };
 export const MUC = ['Cơ bản', 'Vận dụng', 'Nâng cao'];
-/** Bài thuộc học kỳ nào: học kỳ có nhiều dạng câu hơn. */
+/** Bài thuộc học kì nào: học kì có nhiều dạng câu hơn. */
 export const kyCua = (lop: number, t: number): 1 | 2 => { const s = HK[lop][t]; return [...s].filter((c) => c === '1').length * 2 >= s.length ? 1 : 2; };
-/** Các bài của một lớp theo thứ tự học: hết học kỳ 1 rồi tới học kỳ 2. */
+/** Các bài của một lớp theo thứ tự học: hết học kì 1 rồi tới học kì 2. */
 export const thuTu = (lop: number) => CHU_DE[lop].map((_, t) => t).sort((a, b) => kyCua(lop, a) - kyCua(lop, b) || a - b);
 export const sachGiaoKhoa = (lop: number, tap: 1 | 2) => `https://giaokhoaonline.com/toan-lop-${lop}-tap-${tap}-ket-noi-tri-thuc/`;
 
@@ -29,7 +29,7 @@ export const luotLuyen = (lop: number, t: number, k: number): Luot => {
 export const PHUT_THI = 30, CAU_THI = 20;
 export const luotThi = (lop: number, hk: 1 | 2): Luot => {
   const ra = taoDe(undefined, hk);
-  return moi({ kieu: 'thi', ten: `Đề ôn học kỳ ${hk}, Toán ${lop}`, lop, cau: Array.from({ length: CAU_THI }, (_, i) => gon(ra(lop, i < 8 ? 0 : i < 16 ? 1 : 2, true))), phut: PHUT_THI, khoa: `${lop}.hk${hk}`, ve: '#/kiem-tra' });
+  return moi({ kieu: 'thi', ten: `Đề ôn học kì ${hk}, Toán ${lop}`, lop, cau: Array.from({ length: CAU_THI }, (_, i) => gon(ra(lop, i < 8 ? 0 : i < 16 ? 1 : 2, true))), phut: PHUT_THI, khoa: `${lop}.hk${hk}`, ve: '#/kiem-tra' });
 };
 /** mo: thầy đã công bố đáp án. Chưa công bố thì a và sol của mọi câu đều trống. */
 export interface DeThay { id: string; lop: number; luc: string; mo: boolean; ban: string; de: { ten: string; cau: CauDe[] } }

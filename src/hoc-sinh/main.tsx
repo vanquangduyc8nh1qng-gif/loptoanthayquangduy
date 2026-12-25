@@ -9,6 +9,8 @@ import { TrangVo } from './trang-vo';
 import { TrangBai } from './trang-bai';
 import { TrangKiemTra } from './trang-kiem-tra';
 import { TrangSoDiem } from './trang-so-diem';
+import { TrangVuon } from './trang-vuon';
+import { moVuon } from './vuon-em';
 import { LamBai } from './lam-bai';
 import { ghiSo, luotHien, moSo, useSo } from './so';
 import type { Luot } from './du-lieu';
@@ -16,7 +18,7 @@ import type { Luot } from './du-lieu';
 export interface Em { id: string; ten: string; lop: number }
 const TAB: [string, string, string][] = [
   ['#/', 'Bài học', 'M4 5h7v14H4zM13 5h7v14h-7z'], ['#/kiem-tra', 'Kiểm tra', 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3'],
-  ['/dau-tri', 'Đấu Trí', 'M5 19L17 7M14 4l6 6M19 19L7 7M10 4L4 10'], ['#/so-diem', 'Sổ điểm', 'M4 20V10M10 20V4M16 20v-8M21 20H3'],
+  ['/dau-tri', 'Đấu Trí', 'M5 19L17 7M14 4l6 6M19 19L7 7M10 4L4 10'], ['#/vuon', 'Vườn đậu', 'M12 21V9M12 13C6 13 4 9 4 5C9 5 12 8 12 13M12 10C12 6 15 3 20 3C20 8 17 11 12 11'], ['#/so-diem', 'Sổ điểm', 'M4 20V10M10 20V4M16 20v-8M21 20H3'],
 ];
 
 function App({ em }: { em: Em }) {
@@ -36,8 +38,9 @@ function App({ em }: { em: Em }) {
     : a === 'bai' && lopTot && CHU_DE[n][t] ? <TrangBai key={hash} lop={n} t={t} />
     : a === 'kiem-tra' ? <TrangKiemTra lop={lop} em={em} />
     : a === 'so-diem' ? <TrangSoDiem lop={lop} />
+    : a === 'vuon' ? <TrangVuon lop={lop} />
     : <TrangVo lop={a === 'lop' && lopTot ? n : lop} em={em} />;
-  const kieu = giu.current?.kieu, tab = a === 'kiem-tra' || (a === 'lam-bai' && !kieu) || kieu === 'thi' || kieu === 'thay' ? 1 : a === 'so-diem' || kieu === 'sua' ? 3 : 0, thanh = TAB.map(([h, chu, d], i) => <a key={h} href={h} aria-current={i === tab ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>{chu}</a>);
+  const kieu = giu.current?.kieu, tab = a === 'kiem-tra' || (a === 'lam-bai' && !kieu) || kieu === 'thi' || kieu === 'thay' ? 1 : a === 'vuon' ? 3 : a === 'so-diem' || kieu === 'sua' ? 4 : 0, thanh = TAB.map(([h, chu, d], i) => <a key={h} href={h} aria-current={i === tab ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>{chu}</a>);
   return <>
     <header className="dau"><div>
       <a className="ten-lop" href="#/" aria-label="Lớp Toán Thầy Quang Duy"><Logo /></a>
@@ -58,6 +61,6 @@ function App({ em }: { em: Em }) {
     try { const r = await fetch('/api/hoc-sinh?action=toi', { cache: 'no-store', credentials: 'same-origin' }), x = await r.json() as Em & { vao?: boolean }; if (r.ok && x.vao === false) return location.reload(); if (r.ok) em = { id: x.id ?? '', ten: x.ten ?? '', lop: x.lop ?? 0 }; } catch { /* thử lại */ }
   }
   if (!em) return goc.render(<main><section className="to-giay trong"><Dau the="dongvien" /><h1>Chưa kết nối được</h1><p>Mạng đang yếu hoặc máy chủ đang bận. Bài em đã làm trên máy này vẫn còn.</p><button type="button" className="button" onClick={() => location.reload()}>Tải lại trang</button></section></main>);
-  moSo(em.id);
+  moSo(em.id); moVuon(em);
   goc.render(<StrictMode><App em={em} /></StrictMode>);
 })();

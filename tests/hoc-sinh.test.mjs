@@ -54,7 +54,7 @@ test('cổng: phải có cả tài khoản lẫn mã; phiên giả hoặc sai lo
   for (const [a, b] of [['/dau-tri?de=ab12', '/dau-tri?de=ab12'], ['//xau.test', '/'], ['/\\xau.test', '/'], ['https://xau.test', '/'], ['/api/teacher?action=logout', '/'], ['/nhap-ma', '/'], [null, '/'], ['/"><script>', '/']]) assert.equal(trangTiep(a), b);
 });
 
-test('đăng ký → nhập mã → vào học; máy khác đăng nhập không phải nhập mã lại', async () => {
+test('đăng kí → nhập mã → vào học; máy khác đăng nhập không phải nhập mã lại', async () => {
   const m = may(); await m.dat('Toán Lớp 5A'); let r = await m.dk('Vân An', {}, {}); assert.equal(r.statusCode, 303); assert.equal(r.headers.location, '/nhap-ma'); assert.match(r.headers['set-cookie'], /HttpOnly; Secure; SameSite=Lax; Path=\//);
   const c = ck(r); assert.equal(await cong('/', c, HTML), 'nhap-ma'); assert.equal(m.du.ds[0].tk, 'vanan'); assert.ok(!JSON.stringify(m.du).includes('Bimat')); r = await m.goi('GET', '/nhap-ma?tiep=%2Fdau-tri', { cookie: c }); assert.equal(r.statusCode, 200); assert.match(r.body, /value="\/dau-tri"/); assert.ok(!r.body.includes('{{'));
   for (const [x, s] of [['toanlop5', 401], ['', 400]]) { r = await m.ma(c, x); assert.equal(r.statusCode, s); assert.ok(!r.headers['set-cookie'] && !r.body.includes('toanlop5a')); }
@@ -65,11 +65,11 @@ test('đăng ký → nhập mã → vào học; máy khác đăng nhập không 
   const ra = await m.goi('POST', '/api/hoc-sinh?action=ra', { cookie: d }); assert.equal(ra.headers.location, '/dang-nhap'); assert.ok(ra.headers['set-cookie'].filter((x) => /=; .*Max-Age=0/.test(x)).length === 2); const ho = ra.headers['set-cookie'].find((x) => x.startsWith('__Host-hoc_sinh_ra=')).split(';')[0]; assert.equal(await cong('/', `${d}; ${ho}`, HTML), 'dang-nhap', 'phiên cũ được tab khác gia hạn trễ cũng không sống lại'); await new Promise((r) => setTimeout(r, 3)); assert.equal(await cong('/', `${ck(await m.vao('vanan'))}; ${ho}`, HTML), 'qua');
 });
 
-test('đăng ký: kiểm dữ liệu, trùng tên, chống chèn mã, yêu cầu từ web khác', async () => {
+test('đăng kí: kiểm dữ liệu, trùng tên, chống chèn mã, yêu cầu từ web khác', async () => {
   const m = may(); for (const [tk, x] of [['abc'], ['a'.repeat(25)], ['an<b>x'], ['vanan', { ten: ' ' }], ['vanan', { ten: '123' }], ['vanan', { lop: '2' }], ['vanan', { lop: '' }], ['vanan', { mk: '12345', mk2: '12345' }], ['vanan', { mk2: 'khac-123' }], ['vanan1', { mk: 'VanAn1', mk2: 'VanAn1' }]]) assert.equal((await m.dk(tk, x)).statusCode, 400, tk + JSON.stringify(x));
   assert.equal(m.du, null); assert.equal((await m.dk('vanan', {}, { origin: 'https://xau.test' })).statusCode, 403); assert.equal((await m.dk('vanan')).statusCode, 303); assert.equal((await m.dk('Văn An')).statusCode, 409); assert.equal((await m.dk('thay-thu')).statusCode, 409, 'không cho trùng tên tài khoản giáo viên');
   const r = await m.dk('x', { ten: '"><script>x', mk: 'lo-mat-khau', tiep: '/"><b>' }); assert.ok(!r.body.includes('<script>') && !r.body.includes('<b>"') && !r.body.includes('lo-mat-khau')); assert.match(r.body, /value="x"/, 'giữ lại phần đã gõ');
-  assert.equal((await m.ma(ck(await m.dk('binhan')), 'gido')).statusCode, 403, 'thầy cô chưa đặt mã'); const n = may(); await Promise.all(Array.from({ length: 40 }, (_, i) => n.dk('hocsinh' + i))).then((a) => assert.ok(a.every((x) => x.statusCode === 303))); assert.equal(n.du.ds.length, 40, 'cả lớp đăng ký cùng lúc');
+  assert.equal((await m.ma(ck(await m.dk('binhan')), 'gido')).statusCode, 403, 'thầy cô chưa đặt mã'); const n = may(); await Promise.all(Array.from({ length: 40 }, (_, i) => n.dk('hocsinh' + i))).then((a) => assert.ok(a.every((x) => x.statusCode === 303))); assert.equal(n.du.ds.length, 40, 'cả lớp đăng kí cùng lúc');
   const day = may(), h = (i, vao, tao) => ({ id: 'i' + i, tk: 'hs' + i, ten: 'A', lop: 5, muoi: 'x', bam: '', khoa: false, v: 1, vao, quen: '', tao }); const cu = new Date(Date.now() - 2 * 86400000).toISOString(); day.du = { schema: 2, ma: null, ds: Array.from({ length: HS_TOI_DA }, (_, i) => h(i, 'm', cu)) }; assert.equal((await day.dk('emmoi')).statusCode, 503); day.du = { ...day.du, ds: day.du.ds.map((x, i) => i < 3 ? { ...x, vao: '' } : x) }; assert.equal((await day.dk('emmoi')).statusCode, 303); assert.equal(day.du.ds.length, HS_TOI_DA - 2, 'đầy thì chỉ bỏ tài khoản cũ chưa từng nhập mã');
 });
 
@@ -91,7 +91,7 @@ test('giáo viên: đặt và đổi mã, khóa, xóa; người khác không g�
 
 test('dò mã thì bị chặn; đổi mã thì đếm lại; kho hỏng', async () => {
   const m = may(); await m.dat('toan5a'); const c = ck(await m.dk('vanan')), b = ck(await m.dk('binhan')); for (let i = 0; i < 15; i++) assert.equal((await m.ma(c, 'sai' + i)).statusCode, 401); assert.equal((await m.ma(c, 'toan5a')).statusCode, 429); const v = await m.ma(b, 'toan5a'); assert.equal(v.statusCode, 303); await m.dat('toan5b'); assert.equal((await m.ma(c, 'toan5b')).statusCode, 303);
-  m.hong = true; assert.equal((await m.vao('vanan')).statusCode, 503); assert.equal((await m.dk('emmoi')).statusCode, 503); assert.equal((await m.goi('GET', '/api/hoc-sinh?action=lam-moi', { cookie: ck(v) })).statusCode, 303, 'kho hỏng tạm thời thì vẫn học tiếp'); assert.equal((await m.goi('GET', '/api/hoc-sinh?action=lam-moi', { cookie: C(await taoPhien(PH, bayGio() - 90000)) })).statusCode, 503); m.hong = false; assert.equal((await m.dk('emmoi')).statusCode, 303, 'kho chạy lại thì đăng ký được');
+  m.hong = true; assert.equal((await m.vao('vanan')).statusCode, 503); assert.equal((await m.dk('emmoi')).statusCode, 503); assert.equal((await m.goi('GET', '/api/hoc-sinh?action=lam-moi', { cookie: ck(v) })).statusCode, 303, 'kho hỏng tạm thời thì vẫn học tiếp'); assert.equal((await m.goi('GET', '/api/hoc-sinh?action=lam-moi', { cookie: C(await taoPhien(PH, bayGio() - 90000)) })).statusCode, 503); m.hong = false; assert.equal((await m.dk('emmoi')).statusCode, 303, 'kho chạy lại thì đăng kí được');
 });
 
 test('học sinh giữ tab mở: API hỏi lại kho sau 30 phút; kho hỏng không gia hạn mãi', async () => {

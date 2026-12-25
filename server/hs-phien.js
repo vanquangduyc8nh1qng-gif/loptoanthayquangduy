@@ -10,7 +10,7 @@ export const bayGio = () => Math.floor(Date.now() / 1000);
 export const chuanMa = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, '');
 
 /**
- * Trả về phiên nếu còn hạn và đúng chữ ký, không thì null.
+ * Trả về phiên nếu còn hạn và đúng chữ kí, không thì null.
  * dn: lúc đăng nhập (mili giây), giữ nguyên khi gia hạn; ma: lần đặt mã mà em đã nhập đúng ('' là chưa nhập); kt: lần cuối đã thử hỏi kho; xm: lần cuối kho xác nhận thật.
  */
 export async function docPhien(cookie) {

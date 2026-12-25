@@ -1,7 +1,7 @@
 import type { Bai } from './kieu';
 
 // Kiến thức cần nhớ và ví dụ mẫu lớp 3 đến 5. Tự biên soạn theo mạch kiến thức của sách Kết nối tri thức.
-// Mỗi lớp 9 bài, đúng thứ tự CHU_DE của máy ra đề (public/dau-tri/cauhoi.js). Ký hiệu: {a/b} phân số, ^{n} số mũ, √[n] căn, **chữ** tô đậm.
+// Mỗi lớp 9 bài, đúng thứ tự CHU_DE của máy ra đề (public/dau-tri/cauhoi.js). Kí hiệu: {a/b} phân số, ^{n} số mũ, √[n] căn, **chữ** tô đậm.
 
 export const LOP3: Bai[] = [
   { ten: 'Bảng nhân, bảng chia', nho: [

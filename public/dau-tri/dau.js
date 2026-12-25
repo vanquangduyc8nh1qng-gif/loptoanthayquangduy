@@ -58,7 +58,7 @@ function bao(i, txt, mau = '#fff') { chu.push({ i, txt, mau, t: 0, to: 1 }); }
 /* ---------- Đề ---------- */
 // Đua với bot: mỗi bên một bộ trộn, giữ qua các trận để đua lại vẫn gặp dạng mới.
 // 2 máy: câu thứ n của mỗi phần (đường đua, sân đấu, câu đỡ từng mức) giống hệt nhau ở cả hai máy, ai làm nhanh thì sang câu trước.
-const TEN_HK = ['', 'học kỳ 1', 'học kỳ 2'], RIENG = {}, boTron = i => RIENG[i + '.' + G.hk] ??= taoDe(undefined, G.hk); // mỗi học kỳ một bộ trộn
+const TEN_HK = ['', 'học kì 1', 'học kì 2'], RIENG = {}, boTron = i => RIENG[i + '.' + G.hk] ??= taoDe(undefined, G.hk); // mỗi học kì một bộ trộn
 const MACH = [0, 0, 1, 0, 1, 1, 0, 1, 2, 1, 0, 1, 2, 1, 2], CAU_NGA = { a1: 2, b1: 3, a2: 3, b2: 4 }; let BO = {}; // MACH: độ khó lần lượt của bộ đề đường đua, hết thì quay lại từ câu thứ 7
 const mucSan = m => { const [tang, k] = MUC[Math.min(m, MUC.length - 1)], lop = G.hk ? G.g[0] : Math.min(9, G.g[0] + tang); return [lop, tang && lop === G.g[0] ? 2 : k]; };
 const TAP_KHO = new WeakMap(), tapKho = d => { if (!TAP_KHO.has(d)) TAP_KHO.set(d, cauKho(d.cau)); return TAP_KHO.get(d); }; // để riêng, không ghi vào đề vì mã đề tính từ nội dung đề
@@ -98,11 +98,25 @@ function matMau(i, dmg, tre = 0.45) { // nhân vật mất máu. Hết máu: 2 m
 }
 const CUP_QUA = 10, QUA = { nl: ['+2 năng lượng', '#ffd23f', 'Đủ sức tung skill sớm hơn'], hp: ['Hồi 150 máu', '#8df07a', 'Khỏe lại để đánh con sau'], khien: ['Khiên miễn phí', '#bfe6fb', 'Đỡ hộ bạn một đòn'], toc: ['Giày gió 5 giây', '#ffb52b', 'Chạy nhanh gấp đôi'], cup: ['Kho báu: +' + CUP_QUA + ' cúp', '#ffe27a', 'Phần thưởng hạ boss cuối'] };
 const demQua = L => Object.keys(QUA).map(q => [QUA[q][0], L.filter(x => x === q).length]).filter(x => x[1]).map(([t, n]) => n > 1 ? `${t} ×${n}` : t).join(', ');
-function theQua(s, q) { // thẻ quà to giữa màn, hiện lúc rương bật nắp
-  const g = G, b = BOSS[DUONG[G.p[0].lane][s].b].ten; setTimeout(() => { if (G !== g) return; const d = document.createElement('div'); d.className = 'qua'; d.style.setProperty('--k', QUA[q][1]); d.innerHTML = `<i>${QUA_HINH[q]}</i><span><small>Quà hạ ${esc(b)}</small><b>${esc(QUA[q][0])}</b><em>${QUA[q][2]}</em></span>`; $('arena').append(d); am.sao(); setTimeout(() => d.remove(), 2700); }, calm ? 0 : 900);
+/* Hạt đậu: điểm thưởng chung với trang lớp, luật tính nằm ở trang-lop/src/chung/vuon.js. Chỉ có ở bản trên trang lớp (WEB). */
+let EM = null; // em đang đăng nhập; chưa hỏi được thì hạt chờ trong hangDoi
+const hangDoi = [], HAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3C18 3 21 7 21 12C21 18 17 21 12 21C6 21 3 18 3 15C3 12 6 12 6 9C6 5 9 3 13 3Z" fill="#a6dc5a" stroke="#1d4f2a" stroke-width="1.6"/><path d="M10 8Q11 6 14 6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+/** viec: 'haQuai' hoặc 'thangTran'. Trả về số hạt vừa được, null nếu không phải bản trên trang lớp. */
+function congHat(viec, x = {}, g = G, tuNap = !!g.de && O.deWeb === 'may') {
+  if (!WEB || !globalThis.VUON) return null; if (!EM) { hangDoi.push([viec, x, g, tuNap]); return { hat: 0 }; }
+  const r = VUON.thuong(EM.id, v => VUON[viec](v, { ...x, thap: tuNap || g.g[0] < EM.lop })); g.hat_ = (g.hat_ || 0) + r.hat; g.hetHat = r.het; veHat(); return r;
+}
+function veHat() { const e = $('hatdau'); if (!e || !EM) return; e.innerHTML = HAT + `<span>${VUON.viHat(VUON.docVuon(EM.id))} hạt đậu</span>`; e.hidden = false; }
+// quayLai: vừa rời tab rồi quay lại thì có thể đã đổi em, nên bỏ hạt chờ của trận trước
+function nhanEm(x, quayLai) { // biết em nào đang chơi: đổi tài khoản giữa chừng thì hạt từ đây về sau tính cho em mới
+  EM = { id: String(x.id || ''), lop: x.lop | 0 }; for (const y of hangDoi.splice(0)) if (!quayLai || y[2] === G) congHat(...y); veHat(); VUON.dongBo(EM.id).then(veHat);
+}
+const chuHat = r => !r ? '' : r.hat ? `<strong>${HAT}+${r.hat} hạt đậu${r.moi ? ', <span style="white-space:nowrap">quái mới!</span>' : ''}</strong>` : r.het ? `<strong>${HAT}Đủ hạt hôm nay rồi</strong>` : '';
+function theQua(s, q, r) { // thẻ quà to giữa màn, hiện lúc rương bật nắp
+  const g = G, b = BOSS[DUONG[G.p[0].lane][s].b].ten; setTimeout(() => { if (G !== g) return; const d = document.createElement('div'); d.className = 'qua'; d.style.setProperty('--k', QUA[q][1]); d.innerHTML = `<i>${QUA_HINH[q]}</i><span><small>Quà hạ ${esc(b)}</small><b>${esc(QUA[q][0])}</b><em>${QUA[q][2]}</em>${chuHat(r)}</span>`; $('arena').append(d); am.sao(); setTimeout(() => d.remove(), 2700); }, calm ? 0 : 900);
 }
 const QUA_HINH = Object.fromEntries(Object.entries({ nl: '<path d="M36 6 14 36h15l-5 22 24-32H33z"/>', hp: '<path d="M32 56C8 38 6 24 12 16c6-8 16-6 20 3 4-9 14-11 20-3 6 8 4 22-20 40z"/>', khien: '<path d="M32 6 54 14v16c0 14-9 23-22 28C19 53 10 44 10 30V14z"/><path d="M32 15v33c8-4 13-10 13-19V20z" fill="#14080b" opacity=".28"/>', toc: '<path d="M10 20h20l4 14 20 6v10H12z"/><path d="M2 26h10M0 34h11M4 42h8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>', cup: '<path d="M18 8h28v14c0 10-6 17-14 17s-14-7-14-17z"/><path d="M18 12H8c0 10 4 15 11 16M46 12h10c0 10-4 15-11 16" fill="none" stroke="currentColor" stroke-width="4"/><path d="M28 38h8v9h8v8H20v-8h8z"/>' }).map(([k, v]) => [k, `<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">${v}</svg>`]));
-function hinhRuong(i, s, q) { const [x, y] = bossO(G.p[i].lane, s); RU.push({ x, y: y + 6, t: -1.35, q, i }); G.p[i].qua.push(q); if (!kia(i)) theQua(s, q); chu.push({ i, txt: QUA[q][0], mau: QUA[q][1], t: -2.1, to: 1.3 }); }
+function hinhRuong(i, s, q) { const [x, y] = bossO(G.p[i].lane, s); RU.push({ x, y: y + 6, t: -1.35, q, i }); G.p[i].qua.push(q); if (!kia(i)) theQua(s, q, congHat('haQuai', { quai: DUONG[G.p[i].lane][s].b, thu: Object.keys(G.p[i].ha).length, bot: G.bot })); chu.push({ i, txt: QUA[q][0], mau: QUA[q][1], t: -2.1, to: 1.3 }); }
 function moRuong(i, s) { // rương rơi ra sau mỗi boss, quà ngẫu nhiên; boss cuối luôn cho kho báu
   const p = G.p[i], q = s === 's3' ? 'cup' : pick([...(p.hp <= p.hpm - 150 ? ['hp', 'hp'] : []), ...(p.nl <= NL_MAX - 2 ? ['nl', 'nl'] : []), ...(p.khien ? [] : ['khien']), 'toc']); // chỉ cho món nhận được trọn vẹn
   if (q === 'nl') p.nl = Math.min(NL_MAX, p.nl + 2); if (q === 'hp') p.hp = Math.min(p.hpm, p.hp + 150); if (q === 'khien') p.khien = 1; if (q === 'toc') p.nhanh = Math.max(p.nhanh, 5); hinhRuong(i, s, q); phat(i, { k: 'r', e: s, q });
@@ -228,7 +242,7 @@ function catCanh(i, s) { // dải chữ khi tung chiêu lớn
   const d = document.createElement('div'); d.className = 'cut c' + i; d.style.setProperty('--k', NV[G.ch[i]].mau); d.innerHTML = `<div>${heroSvg(G.ch[i], 'joy', G.ao[i])}<b>${SKILL[s].ten}</b></div>`; $('arena').append(d); setTimeout(() => d.remove(), 1150);
 }
 function toi(b) { // skill bay tới nơi
-  const i = doi(b.tu), p = G.p[i]; if (G.kieu === 'net' && i === 1) return; // máy bên kia tự xử lý
+  const i = doi(b.tu), p = G.p[i]; if (G.kieu === 'net' && i === 1) return; // máy bên kia tự xử lí
   if (p.mode === 'chet') return;
   if (p.def || p.stun > 0 || p.cho > 0) { b.t = 0.97; bay.push(b); return; } if (p.khien) { p.khien = 0; PHEP.doDon(...nguc(i), '170,225,255'); bao(i, 'Khiên đỡ!', '#bfe6fb'); am.do(); phat(i, { k: 'o' }); return; }
   p.kq = null; if (p.q) { p.cat = p.q; p.q = null; } else if (p.q0) { p.cat = p.q0; p.q0 = null; }
@@ -320,7 +334,7 @@ function sinhKhiQuai(k, w, h, now, dg) {
   const t = calm ? 0 : now, bang = ['gau', 'cutuyet', 'mamut'].includes(k), nuoc = ['cuaan', 'sua', 'bachtuoc'].includes(k), cat = ['bocap', 'ran', 'nhansu'].includes(k);
   if (!bang && !nuoc && !cat) return;
   c.save();
-  // Hạt băng, bong bóng và cát chuyển động theo loài; không thêm hạt vào mảng vật lý.
+  // Hạt băng, bong bóng và cát chuyển động theo loài; không thêm hạt vào mảng vật lí.
   for (let i = 0; i < (dg ? 7 : 4); i++) {
     const u = (t * (nuoc ? .25 : .16) + i * .157) % 1, a = i * 2.4 + t * .35;
     const x = Math.cos(a) * w * (.36 + u * .12), y = nuoc ? -h * u : -h * .42 + Math.sin(a) * h * .36;
@@ -482,8 +496,8 @@ const LY = i => ({ sai: 'Sai 3 câu liền', vay: 'Tới sân đấu quá chậm
 function hien(dt, now) { ve(dt, now); nhac(); $$('.half').forEach((_, i) => veNua(i)); [0, 1].forEach(i => $('duong').querySelector('.m' + i).style.left = tien(G.p[i]) * 100 + '%'); const d = G.dem > 0 ? String(Math.min(3, Math.ceil(G.dem))) : G.t < 0.8 ? 'Chạy!' : G.chet ? 'Gục ngã rồi!' : G.loai >= 0 && G.t - G.tLoai < 3 && !G.het ? `${G.n[G.loai]} bị loại!` : dangVay() && G.t - G.tVay < 3.2 ? `${G.n[G.vay]} tới sân đấu trước!` : G.dau && !G.dau.xong && G.dau.t < 2.5 ? 'Đấu tay đôi!' : G.dau?.xong && G.dau.tx < 3 && !G.het ? `${G.n[doi(G.dau.thua)]} vào boss cuối!` : ''; if ($('dem').dataset.d !== d) { $('dem').dataset.d = d; $('dem').classList.toggle('dai', d.length > 6); $('dem').innerHTML = d ? `<span>${esc(d)}<small>${G.chet ? LY(0) : G.loai >= 0 ? `${LY(G.loai)}. ${esc(G.n[doi(G.loai)])} đánh tiếp một mình tới cúp` : dangVay() ? (G.vay ? 'Nhanh lên! Hết máu trước khi tới nơi là bị loại' : `Mỗi câu đúng đánh thẳng vào ${esc(G.n[1])}`) : G.dau ? (G.dau.xong ? '' : 'Ai gục trước thì mất lượt vào boss cuối') : THE[the].ten + ', ' + CANHV[canhG].ten.toLowerCase()}</small></span>` : ''; } }
 
 function ket() {
-  const w = G.thang; if (!G.chet) G.p[w].vui = 9; tinhHang(w); if (!G.chet) { const [x, y] = nguc(w); for (let k = 0; k < 4; k++) PHEP.bui(26, x, y - 60, { k: 'sao', v0: 90, v1: 420, up: -160, g: 420, r0: 7, r1: 15, col: ['#ffd23f', '#ff7fa8', '#8fd2f5', '#c7f24b'], s0: 1, s1: 2, tre: 0.6 }); } if (!w) am.thang(); else am.no(); setTimeout(() => {
-    if (!G || !G.het) return; $('tt').innerHTML = THUONG; $('et').textContent = G.chet ? 'Bạn gục rồi, chơi lại từ đầu nhé' : w ? `${G.n[1]} lấy cúp trước rồi` : 'Bạn ẵm cúp'; $('again').textContent = G.kieu === 'net' ? 'Sẵn sàng đua lại' : G.chet ? 'Chơi lại từ đầu' : 'Đua lại'; $('home2').textContent = G.kieu === 'net' ? 'Về phòng chờ' : 'Đổi nhân vật'; $('cd').textContent = ''; PHEP.xoa(); $('es').textContent = `${Math.floor(G.t / 60)} phút ${String(Math.round(G.t % 60)).padStart(2, '0')} giây. ${G.chet ? `${LY(0)}. Bạn đã hạ ${Object.keys(G.p[0].ha).length}/5 quái.` : G.p[1 - w].ly || G.loai >= 0 ? `${G.n[1 - w]}: ${LY(1 - w).toLowerCase()} nên bị loại, ${G.n[w]} đi một mình tới cúp.` : `${G.n[w]} hạ ${G.n[1 - w]} ở sân đấu rồi thắng boss cuối.`} Vùng đất: ${THE[the].ten}.`;
+  const w = G.thang; if (!G.chet) G.p[w].vui = 9; tinhHang(w); if (!w && !G.chet) congHat('thangTran'); const thuongHat = WEB && EM ? `<span class="hd">${HAT}<b>+${G.hat_ || 0} hạt đậu</b> ${G.hetHat ? 'Hôm nay săn quái đủ hạt rồi, làm bài trên trang lớp để kiếm thêm.' : 'Đem về vườn đổi đồ cho bạn Đậu.'} <a href="/#/vuon">Ra vườn đậu</a></span>` : ''; if (WEB && EM) VUON.dongBo(EM.id); if (!G.chet) { const [x, y] = nguc(w); for (let k = 0; k < 4; k++) PHEP.bui(26, x, y - 60, { k: 'sao', v0: 90, v1: 420, up: -160, g: 420, r0: 7, r1: 15, col: ['#ffd23f', '#ff7fa8', '#8fd2f5', '#c7f24b'], s0: 1, s1: 2, tre: 0.6 }); } if (!w) am.thang(); else am.no(); setTimeout(() => {
+    if (!G || !G.het) return; $('tt').innerHTML = THUONG + thuongHat; $('et').textContent = G.chet ? 'Bạn gục rồi, chơi lại từ đầu nhé' : w ? `${G.n[1]} lấy cúp trước rồi` : 'Bạn ẵm cúp'; $('again').textContent = G.kieu === 'net' ? 'Sẵn sàng đua lại' : G.chet ? 'Chơi lại từ đầu' : 'Đua lại'; $('home2').textContent = G.kieu === 'net' ? 'Về phòng chờ' : 'Đổi nhân vật'; $('cd').textContent = ''; PHEP.xoa(); $('es').textContent = `${Math.floor(G.t / 60)} phút ${String(Math.round(G.t % 60)).padStart(2, '0')} giây. ${G.chet ? `${LY(0)}. Bạn đã hạ ${Object.keys(G.p[0].ha).length}/5 quái.` : G.p[1 - w].ly || G.loai >= 0 ? `${G.n[1 - w]}: ${LY(1 - w).toLowerCase()} nên bị loại, ${G.n[w] === 'Bạn' ? 'bạn' : G.n[w]} đi một mình tới cúp.` : `${G.n[w]} hạ ${G.n[1 - w]} ở sân đấu rồi thắng boss cuối.`} Vùng đất: ${THE[the].ten}.`;
     $('sum').innerHTML = [0, 1].map(i => { const p = G.p[i]; return `<div><b>${esc(G.n[i])}${G.de && laBot(i) ? '' : ', ' + (G.de ? esc(G.de.ten) : 'lớp ' + G.g[i] + (G.hk ? ', ôn thi ' + TEN_HK[G.hk] : ''))}</b><div class="dh">${danhHieu(i).map(x => `<span>${x}</span>`).join('')}</div><p><span>Trả lời đúng</span><span>${p.dung}/${p.dung + p.sai}</span></p><p><span>Skill đã tung</span><span>${p.ban}</span></p><p><span>Skill đỡ được</span><span>${p.dodo}</span></p><p><span>Quà hạ quái</span><span>${demQua(p.qua) || 'chưa có'}</span></p>${p.rec.map(([r, x], t) => r + x && !G.de ? `<p><span>${esc(CHU_DE[G.g[i]][t])}</span><span>${r}/${r + x}</span><i><u style="width:${r / (r + x) * 100}%;background:var(--p${i})"></u></i></p>` : '').join('')}</div>`; }).join('');
     xemLai(); guiBai(); $('end').hidden = false;
   }, 2300);
@@ -550,7 +564,7 @@ NET.taiDe = P => { // khách lấy bộ đề của chủ phòng
   NET.taiLuc = performance.now(); const r = NET.room; r.layDe?.().then(d => { d = chuanDe(d); if (d && NET.room === r && maDe(d) === k) { NET.de = d; NET.deK = k; NET.taiLuc = 0; } }).catch(() => { });
 };
 NET.lop = () => { const P = NET.ghe ? NET.ban()?.presence : null; return NET.ghe ? (P ? so_(P.g, 3, 9, 5) | 0 : 0) : O.g[0]; }; // lớp chung của phòng, do chủ phòng chọn
-NET.hk = () => { const P = NET.ghe ? NET.ban()?.presence : null; return NET.ghe ? (P ? so_(P.hk, 0, 2) | 0 : 0) : O.hk; }; // học kỳ của phòng, cũng do chủ phòng chọn
+NET.hk = () => { const P = NET.ghe ? NET.ban()?.presence : null; return NET.ghe ? (P ? so_(P.hk, 0, 2) | 0 : 0) : O.hk; }; // học kì của phòng, cũng do chủ phòng chọn
 NET.roi = () => { const r = NET.room; NET.room = null; NET.ma = ''; if (r) r.leave().catch(() => { }); };
 NET.sanSang = v => { NET.rd = v ? 1 : 0; am.dem(); NET.gui(); NET.vePhong(); };
 NET.phong = loi => { if (G) guiBai(); G = null; PHEP.xoa(); for (const k of ['home', 'share', 'game', 'end', 'dung']) $(k).hidden = true; $('phong').hidden = false; NET.loi = loi || ''; NET.sig = ''; NET.vePhong(); };
@@ -696,8 +710,8 @@ async function dangDe() {
 }
 $('sdang').onclick = dangDe;
 // Trên trang lớp: đăng xuất hoặc bị khóa ở tab khác thì tab này cũng phải đăng nhập lại
-const conVao = async () => { if (WEB) try { const r = await fetch('/api/hoc-sinh?action=toi', { cache: 'no-store' }); if (r.ok && (await r.json()).vao === false) location.reload(); } catch { } };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) conVao(); });
+const conVao = async quayLai => { if (WEB) try { const r = await fetch('/api/hoc-sinh?action=toi', { cache: 'no-store' }); if (!r.ok) return; const x = await r.json(); if (x.vao === false) location.reload(); else if (globalThis.VUON) nhanEm(x, quayLai === true); } catch { } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) conVao(true); }); addEventListener('online', () => conVao());
 $('dn').onsubmit = async e => {
   e.preventDefault(); const F = $('dn'), n = F.querySelector('button'); if (n.disabled) return; n.disabled = true; bao_('Đang đăng nhập...'); let ok = false;
   try { const r = await fetch('/api/teacher', { method: 'POST', body: new URLSearchParams(new FormData(F)), redirect: 'manual' }); ok = r.type === 'opaqueredirect' && (await fetch('/api/teacher?action=session', { cache: 'no-store' })).ok; if (!ok) bao_(r.status === 429 ? 'Thử sai quá nhiều lần. Đợi 15 phút rồi đăng nhập lại.' : r.status === 401 ? 'Tài khoản hoặc mật khẩu chưa đúng.' : 'Chưa đăng nhập được. Hãy thử lại.', 1); } catch { bao_('Mất kết nối mạng. Hãy thử lại.', 1); }
@@ -745,6 +759,6 @@ addEventListener('keydown', e => {
 // trang cập nhật giữa trận thì vẫn còn trận đang chơi, ở trạng thái tạm dừng
 const hot = window.claude?.hot; hot?.snapshot?.(() => G && !G.het && G.kieu !== 'net' ? { v: BAN, G, canhG } : {}); const boot = d => { if (d && d.v === BAN && d.G && !G) { G = d.G; canhG = d.canhG || 0; moTheGioi(G.the || 0); napNguoi(G.ch[0], G.ao[0]); napNguoi(G.ch[1], G.ao[1]); vao(); ngung(true); } }; hot?.ready ? hot.ready(boot) : boot(hot?.data);
 addEventListener('resize', do_cao); new ResizeObserver(do_cao).observe($('halves'));
-window.__dt = { hienBoss,  cauMoi, anhTran, san, get DL() { return DL; }, get DE() { return DE; }, get choDe() { return choDe; }, get BO() { return BO; }, get W() { return W; }, vaoDau, ketDau, mucDau, moTheGioi, get IMG() { return IMG; }, set cam(v) { cam = v; }, get G() { return G; }, O, buoc, traLoi, dungSkill, chonDuong, hien, duoc, trung, moi, BOT, NET, moRuong, noi, matMau, set canh(v) { canhG = v; } };
-nhanBai([]); hoiDe(); if (WEB) taiDeWeb(); requestAnimationFrame(khung);
+window.__dt = { get EM() { return EM; }, hienBoss,  cauMoi, anhTran, san, get DL() { return DL; }, get DE() { return DE; }, get choDe() { return choDe; }, get BO() { return BO; }, get W() { return W; }, vaoDau, ketDau, mucDau, moTheGioi, get IMG() { return IMG; }, set cam(v) { cam = v; }, get G() { return G; }, O, buoc, traLoi, dungSkill, chonDuong, hien, duoc, trung, moi, BOT, NET, moRuong, noi, matMau, set canh(v) { canhG = v; } };
+nhanBai([]); hoiDe(); if (WEB) { taiDeWeb(); conVao(); } requestAnimationFrame(khung);
 }

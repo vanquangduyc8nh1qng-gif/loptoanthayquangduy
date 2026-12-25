@@ -25,7 +25,7 @@ function TongQuan() {
     <div className="o-viec">
       <a className="lop-3" href="#/giao-vien/hoc-sinh"><Dau the="chao" /><b>{lop ? lop.ds.length : '–'}</b><h2>Học sinh</h2><p>{lop ? `${lop.ds.filter((h) => h.vao).length} em đã nhập mã vào lớp. ` : ''}Đổi mã, cấp mật khẩu mới, khóa tài khoản.</p></a>
       <a className="lop-4" href="#/giao-vien/de"><Dau the="viet" /><b>{de ?? '–'}</b><h2>Đề đã giao</h2><p>{nop === null ? '' : `${nop} bài đã nộp. `}Tải đề từ Word, xem bảng điểm từng đề.</p></a>
-      <a className="lop-8" href="/"><Dau the="doc" /><h2>Xem trang học sinh</h2><p>Bài học, luyện tập, đề ôn học kỳ và Đấu Trí, đúng như các em thấy.</p></a>
+      <a className="lop-8" href="/"><Dau the="doc" /><h2>Xem trang học sinh</h2><p>Bài học, luyện tập, đề ôn học kì và Đấu Trí, đúng như các em thấy.</p></a>
     </div>
   </Screen>;
 }

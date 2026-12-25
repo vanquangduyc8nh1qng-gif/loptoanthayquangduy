@@ -1,5 +1,5 @@
-// ĐẤU TRÍ - dạng câu bổ sung cho ôn thi học kỳ: mỗi lớp thêm 2 nhóm (lớp 8 thêm 3), mỗi nhóm 3 mức x 2 dạng.
-// Nhóm nào thuộc học kỳ nào: xem bảng HK trong cauhoi.js. Nguồn mục lục: NGUON-CAU-HOI.md.
+// ĐẤU TRÍ - dạng câu bổ sung cho ôn thi học kì: mỗi lớp thêm 2 nhóm (lớp 8 thêm 3), mỗi nhóm 3 mức x 2 dạng.
+// Nhóm nào thuộc học kì nào: xem bảng HK trong cauhoi.js. Nguồn mục lục: NGUON-CAU-HOI.md.
 'use strict';
 const KHO_HK = ({ rnd, ri, pick, mix, gcd, vn, br, fr, raw, co, pm, lin, num, cho, frq, TEN, PYT }) => ({
   3: {

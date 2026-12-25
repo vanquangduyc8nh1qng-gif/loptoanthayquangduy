@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Toan } from '../chung/toan';
 import { Dau } from '../chung/dau';
-import { cham, dungCau, laSo, vietDiem, type Cau } from '../chung/cham';
+import { dungCau, laSo, vietDiem, type Cau } from '../chung/cham';
 import { luotLuyen, luotThi, type Luot } from './du-lieu';
 import { batDau } from './trang-bai';
 import { catBai, ghiDapAn, ghiKetQua, laySo, nopBai, useSo, type KqNop } from './so';
+import { HatDau } from './trang-vuon';
 import type { Em } from './main';
 
 const CHU = 'ABCD', phutGiay = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const LOI_PHE = (d: number) => d === 10 ? 'Xuất sắc!' : d >= 8 ? 'Làm tốt lắm!' : d >= 6.5 ? 'Khá, sửa lại câu sai nhé.' : d >= 5 ? 'Đạt. Cần luyện thêm.' : 'Đọc lại bài rồi làm lại nhé.';
-type Xong = ReturnType<typeof cham>;
+type Xong = ReturnType<typeof ghiKetQua>;
+const DuocHat = ({ hat, het }: { hat?: number; het?: boolean }) => hat || het ? <p className="duoc-hat"><HatDau /><span>{hat ? <b>+{hat} hạt đậu. </b> : ''}{het ? 'Hôm nay em đã kiếm đủ hạt, mai lại tiếp nhé. ' : ''}<a href="#/vuon">Ra vườn đậu</a></span></p> : null;
 
 /** Một câu hỏi. cham: hiện đúng sai và lời giải bằng bút đỏ. may: máy chủ chấm đúng hay sai, dùng cho đề chưa công bố đáp án. */
 function CauHoi({ c, i, v, chon, cham: ch, may }: { c: Cau; i: number; v: string | null; chon?: (v: string | null) => void; cham?: boolean; may?: boolean }) {
@@ -85,6 +87,7 @@ function DaNop({ luot, tl, em }: { luot: Luot; tl: (string | null)[]; em: Em }) 
     <div className="to-giay to-de">
       <DauBai luot={luot} em={em} k={b} />
       {!nop ? <p className="note" role="status">Đang nộp bài…</p> : <p className={`note ${nop.ok ? 'good' : 'bad'}`} role="status">{nop.text}{sai && ' Đáp án và lời giải sẽ có khi thầy công bố.'}{nop.con && <> <button type="button" className="small" onClick={() => void gui()}>Nộp lại</button></>}</p>}
+      <DuocHat hat={nop?.hat} />
       <div className="nut-lam"><a className="button" href={luot.ve}>Về trang kiểm tra</a></div>
       <h2>Bài làm của em</h2>
       {luot.cau.map((c, i) => <CauHoi key={i} c={c} i={i} v={tl[i]} cham={!!sai} may={!sai?.has(i + 1)} />)}
@@ -97,6 +100,7 @@ function KetQua({ luot, tl, k, em }: { luot: Luot; tl: (string | null)[]; k: Xon
   return <section className={`lam ket-qua lop-${luot.lop}`}>
     <div className="to-giay to-de">
       <DauBai luot={luot} em={em} k={k} />
+      <DuocHat hat={k.hat} het={k.het} />
       {luot.kieu === 'thay' && <p className="note good">Đề này thầy đã công bố đáp án nên làm để ôn, không nộp cho thầy.</p>}
       <div className="nut-lam">{luot.khoa && <button type="button" className="button" onClick={lai}>{luot.kieu === 'luyen' ? 'Làm 10 câu khác' : 'Làm đề khác'}</button>}<a className={luot.khoa ? 'nut-vien' : 'button'} href={luot.ve}>{luot.kieu === 'luyen' ? 'Về bài học' : luot.kieu === 'sua' ? 'Về sổ điểm' : 'Về trang kiểm tra'}</a></div>
       <h2>Bài làm của em</h2>

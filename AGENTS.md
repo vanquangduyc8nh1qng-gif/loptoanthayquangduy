@@ -11,3 +11,8 @@
 - Mọi hình hạt đậu và cảnh bảng nằm ở `src/chung/hat-dau.js`; trang React và trang đăng nhập tĩnh cùng lấy từ đó. Không chép hình sang chỗ khác, không nhận chữ của người dùng vào các hàm này.
 - Mỗi lớp một loại đậu, màu đặt ở `.lop-3` đến `.lop-9` trong `giao-dien.css`: `--bia` cho chữ, `--hat` cho thân hạt, `--nhat` cho nền. Đổi màu thì giữ chữ tương phản từ 4,5 trở lên.
 - Đỏ chỉ dùng cho chấm bài và báo lỗi. Phép tính trên bảng phải đúng và hợp chương trình của lớp.
+
+## Hạt đậu và Vườn đậu
+- Luật tính hạt, giá đồ, danh sách quái chỉ nằm ở `src/chung/vuon.js`; trò chơi, trang lớp và máy chủ cùng dùng. Thêm quái trong Đấu Trí thì thêm ở đây và thêm ảnh `b_<mã>.webp`.
+- Kho miễn phí ít lượt ghi: không gửi lên máy chủ sau mỗi trận.
+- Viết "học kì, đăng kí, vật lí" như sách giáo khoa. Dấu câu phải đi liền phân số (`Toan` trong `toan.tsx`).

@@ -17,7 +17,7 @@ Câu 3: Số nào chia hết cho 9?
 A. 123   B. 235   C. 729   D. 401
 Đáp án: C
 `;
-// chữ gõ thường -> ký hiệu của game: 3/4 thành phân số, x^2 thành số mũ, √16 hoặc √(x+1) thành căn
+// chữ gõ thường -> kí hiệu của game: 3/4 thành phân số, x^2 thành số mũ, √16 hoặc √(x+1) thành căn
 const kyHieu = s => s.trim().replace(/√\(([^()]*)\)/g, '√[$1]').replace(/√(\d+(?:,\d+)?)/g, '√[$1]').replace(/\^\(([^()]*)\)/g, '^{$1}').replace(/\^([-−]?(?:\d+|[a-zA-Z]))/g, '^{$1}').replace(/(?<![\p{L}\d{\/,.^])(\d+)\/(\d+)(?![\p{L}\d}\/]|[.,]\d)/gu, '{$1/$2}');
 function doSo(s) { // "12,5 cm" -> ['12,5', 'cm']; không phải số thì null, viết mập mờ thì trả chuỗi báo lỗi
   const m = String(s).trim().match(/^([-−+]?)\s*(\d[\d .]*(?:,\d+)?)\s*(.*)$/); if (!m) return null; let n = m[2].trim(); const u = m[3].trim().replace(/(?<!\p{L})((?:[kdcm]|da|h)?m)\^[({]?([23])[)}]?(?!\d)/gu, (_, d, k) => d + '²³'[k - 2]); // cm^2 -> cm²
@@ -62,7 +62,7 @@ function docDe(txt) { // -> { ten, cau: [...], loi: ['Câu 3: ...'], nhac: [...]
       const g = giaTri(S[D[0]]), b = g === null ? -1 : S.findIndex((x, k) => k !== D[0] && giaTri(x) === g); if (b >= 0) R.nhac.push(`Câu ${c.so}: lựa chọn ${'ABCD'[b]} có giá trị bằng đáp án đúng ${'ABCD'[D[0]]}, nhưng học sinh chọn ${'ABCD'[b]} sẽ bị tính sai. Nếu không cố ý thì sửa lại.`);
       R.cau.push({ type: 'pick', q, a: S[D[0]], opts: S, unit: '', sol, kho: c.kho || 0 });
     } else {
-      if (!c.da) { loi('chưa có đáp án.'); continue; } const n = doSo(c.da); if (typeof n === 'string') { loi(n); continue; } if (!n) { loi(`đáp án "${c.da}" không phải một con số. Câu tự điền chỉ nhận số, hãy thêm các lựa chọn A, B, C, D.`); continue; } if (n[0].length > 8) { loi('đáp số dài quá 8 ký tự, hãy đổi sang câu chọn đáp án.'); continue; }
+      if (!c.da) { loi('chưa có đáp án.'); continue; } const n = doSo(c.da); if (typeof n === 'string') { loi(n); continue; } if (!n) { loi(`đáp án "${c.da}" không phải một con số. Câu tự điền chỉ nhận số, hãy thêm các lựa chọn A, B, C, D.`); continue; } if (n[0].length > 8) { loi('đáp số dài quá 8 kí tự, hãy đổi sang câu chọn đáp án.'); continue; }
       R.cau.push({ type: 'fill', q, a: n[0], opts: [], unit: n[1].slice(0, 20), sol, kho: c.kho || 0 });
     }
   }

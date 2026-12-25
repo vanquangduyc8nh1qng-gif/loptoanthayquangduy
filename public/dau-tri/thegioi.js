@@ -20,7 +20,7 @@ for (const c of [4, 5]) { TR['p' + c] = `/dau-tri/anh/p${c}.webp`; for (const a 
 for (const [k, ten, he, mau, co, chieu, gam, hat, trum] of [
   ['bocap', 'Bọ Cạp Gốm', 'Đất', '#d99a35', 200, 'b_nam', 210, '255,200,110'], ['ran', 'Hổ Mang Cát', 'Đất', '#c9a03c', 176, 'b_ech', 340, '240,215,140'], ['nhansu', 'Chúa Nhân Sư', 'Đất', '#e0b040', 262, 'b_rong', 75, '255,215,110', 1],
   ['gau', 'Gấu Gai Băng', 'Băng', '#6fb8e8', 206, 'b_nam', 110, '190,230,255'], ['cutuyet', 'Cú Tuyết', 'Băng', '#9ccdf0', 170, 'b_ech', 480, '225,245,255'], ['mamut', 'Chúa Ma Mút', 'Băng', '#4f9fe0', 270, 'b_rong2', 62, '170,225,255', 1],
-  ['kydalua', 'Kỳ Đà Dung Nham', 'Lửa', '#e8582a', 212, 'b_da', 130, 'L'], ['doi', 'Dơi Than Hồng', 'Lửa', '#ee7a30', 196, 'b_da', 520, 'L'], ['ronglua', 'Chúa Rồng Núi', 'Lửa', '#e03818', 276, 'b_rong', 58, 'L', 1],
+  ['kydalua', 'Kì Đà Dung Nham', 'Lửa', '#e8582a', 212, 'b_da', 130, 'L'], ['doi', 'Dơi Than Hồng', 'Lửa', '#ee7a30', 196, 'b_da', 520, 'L'], ['ronglua', 'Chúa Rồng Núi', 'Lửa', '#e03818', 276, 'b_rong', 58, 'L', 1],
   ['cuaan', 'Cua Vỏ San Hô', 'Nước', '#f0806a', 206, 'b_nam', 190, '255,170,150'], ['sua', 'Nữ Hoàng Sứa', 'Nước', '#a07af0', 172, 'b_cu', 600, '200,160,255'], ['bachtuoc', 'Chúa Bạch Tuộc', 'Nước', '#3a8ae0', 268, 'b_rong2', 70, '120,200,255', 1]
 ]) { BOSS[k] = { ten, he, mau, co, chieu, gam, hat, trum, v: `<img class="bq" src="/dau-tri/anh/b_${k}.webp" alt="" draggable="false">` }; TR['q' + k] = `/dau-tri/anh/q_${k}.webp`; KT[k] = KT_ANH[k] || [342, 330]; }
 Object.assign(BOSS.rong, { trum: 1 }); Object.assign(BOSS.rong2, { trum: 1 });

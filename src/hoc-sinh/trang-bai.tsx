@@ -17,7 +17,7 @@ export function TrangBai({ lop, t }: { lop: number; t: number }) {
   const b = BAI[lop][t], so = useSo(), ds = thuTu(lop), i = ds.indexOf(t), hk = kyCua(lop, t), truoc = ds[i - 1], sau = ds[i + 1];
   useEffect(() => { ghiSo({ gan: `${lop}.${t}` }); }, [lop, t]);
   return <article className={`bai lop-${lop}`}>
-    <DauTrang ten={b.ten} the="doc" lop={lop} truoc={<p className="duong-dan"><a href={`#/lop/${lop}`}>Toán {lop}</a> · Học kỳ {hk} · Bài {i + 1}</p>} />
+    <DauTrang ten={b.ten} the="doc" lop={lop} truoc={<p className="duong-dan"><a href={`#/lop/${lop}`}>Toán {lop}</a> · Học kì {hk} <span className="lien">· Bài {i + 1}</span></p>} />
     <section className="to-giay">
       <div className="nho"><h2>Kiến thức cần nhớ</h2><ul>{b.nho.map((x) => <li key={x}><Toan s={x} /></li>)}</ul></div>
       {b.hinh && <Hinh id={b.hinh} />}

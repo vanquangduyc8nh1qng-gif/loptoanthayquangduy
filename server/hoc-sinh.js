@@ -24,15 +24,15 @@ const o = (ten, nhan, gia = '', them = '') => `<label class="field" for="${ten}"
 const TK = 'autocomplete="username" maxlength="40" autocapitalize="none" autocorrect="off" spellcheck="false"', MK = (moi) => `type="password" maxlength="60" autocomplete="${moi ? 'new' : 'current'}-password"`;
 const TRANG = {
   'dang-nhap': { de: 'Đăng nhập', phu: 'Đăng nhập tài khoản học sinh của em', nut: 'Đăng nhập',
-    o: (g) => o('tk', 'Tài khoản', g.tk, TK) + o('mk', 'Mật khẩu', '', MK()), cuoi: (l) => `<p class="meta"><a href="${l('quen-mat-khau')}">Quên mật khẩu?</a></p><p class="meta">Chưa có tài khoản?</p><a class="nut-phu" href="${l('dang-ky')}">Đăng ký tài khoản</a>` },
-  'dang-ky': { de: 'Đăng ký tài khoản', phu: 'Dành cho học sinh lớp 3 đến lớp 9', nut: 'Đăng ký',
+    o: (g) => o('tk', 'Tài khoản', g.tk, TK) + o('mk', 'Mật khẩu', '', MK()), cuoi: (l) => `<p class="meta"><a href="${l('quen-mat-khau')}">Quên mật khẩu?</a></p><p class="meta">Chưa có tài khoản?</p><a class="nut-phu" href="${l('dang-ky')}">Đăng kí tài khoản</a>` },
+  'dang-ky': { de: 'Đăng kí tài khoản', phu: 'Dành cho học sinh lớp 3 đến lớp 9', nut: 'Đăng kí',
     o: (g) => o('ten', 'Họ và tên', g.ten, 'autocomplete="name" maxlength="40"') + `<label class="field" for="lop">Lớp<select id="lop" name="lop" required><option value="">Chọn lớp</option>${[3, 4, 5, 6, 7, 8, 9].map((n) => `<option${String(n) === g.lop ? ' selected' : ''} value="${n}">Lớp ${n}</option>`).join('')}</select></label>`
-      + o('tk', 'Tên tài khoản (viết liền, không dấu, ví dụ: vanan2015)', g.tk, TK) + o('mk', 'Mật khẩu (ít nhất 6 ký tự)', '', MK(1)) + o('mk2', 'Nhập lại mật khẩu', '', MK(1)),
+      + o('tk', 'Tên tài khoản (viết liền, không dấu, ví dụ: vanan2015)', g.tk, TK) + o('mk', 'Mật khẩu (ít nhất 6 kí tự)', '', MK(1)) + o('mk2', 'Nhập lại mật khẩu', '', MK(1)),
     cuoi: (l) => `<p class="meta">Đã có tài khoản? <a href="${l('dang-nhap')}"><b>Đăng nhập</b></a></p>` },
   'quen-mat-khau': { de: 'Quên mật khẩu', phu: 'Nhập tên tài khoản, thầy cô sẽ cấp mật khẩu mới cho em', nut: 'Báo thầy cô',
     o: (g) => o('tk', 'Tài khoản', g.tk, TK), cuoi: (l) => `<p class="meta">Quên cả tên tài khoản thì nhắn thầy cô xem giúp.</p><p class="meta"><a href="${l('dang-nhap')}"><b>Về trang đăng nhập</b></a></p>` },
   'nhap-ma': { de: 'Nhập mã để vào học', phu: 'Mã do thầy cô cấp cho học sinh trong lớp', nut: 'Vào học',
-    o: () => o('ma', 'Mã vào lớp', '', 'autocomplete="off" maxlength="60" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus'),
+    o: () => o('ma', 'Mã vào lớp', '', 'class="che" autocomplete="off" maxlength="60" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus') + '<label class="hien-ma"><input type="checkbox"> Hiện mã đang gõ</label>',
     cuoi: () => '<p class="meta">Chưa có mã thì hỏi thầy cô.</p><form method="post" action="/api/hoc-sinh?action=ra"><button class="small" type="submit">Dùng tài khoản khác</button></form>' },
 };
 
@@ -50,7 +50,7 @@ export function taoHocSinh(kho, khung) {
   async function thayLam(x) {
     let cap = null, kq;
     if (x?.lam === 'ma') {
-      const chu = chuanMa(x.ma); if (!/^[a-z0-9._-]{4,40}$/.test(chu)) return { status: 400, loi: 'Mã cần từ 4 đến 40 ký tự, chỉ gồm chữ và số.' };
+      const chu = chuanMa(x.ma); if (!/^[a-z0-9._-]{4,40}$/.test(chu)) return { status: 400, loi: 'Mã cần từ 4 đến 40 kí tự, chỉ gồm chữ và số.' };
       const moi = { chu, v: randomBytes(9).toString('base64url'), luc: new Date().toISOString(), ...(await trungMatKhau(String(x.ma).trim()) ? { trung: dauMk() } : {}) }; // so cả chuỗi gõ vào vì mật khẩu có thể có chữ hoa
       kq = await sua((du) => (du.ma?.luc ?? '') !== (x.goc ?? '') ? { status: 409, loi: 'Máy khác vừa đổi mã. Tải lại trang để xem mã đang dùng.' } : du.ma?.chu === chu ? { status: 400, loi: 'Mã này giống mã đang dùng (không phân biệt hoa thường, dấu, khoảng trắng). Hãy đặt mã khác.' } : { du: { ...du, ma: moi } });
     } else if (x?.lam === 'mat-khau') {
@@ -108,9 +108,9 @@ export function taoHocSinh(kho, khung) {
 
       if (ten === 'dang-ky') {
         if (!gia.ten || !/\p{L}/u.test(gia.ten)) return bao(400, 'Hãy nhập họ và tên.'); const lop = Number(gia.lop); if (!Number.isInteger(lop) || lop < 3 || lop > 9) return bao(400, 'Hãy chọn lớp từ 3 đến 9.');
-        if (!/^[a-z0-9._-]{4,24}$/.test(tk)) return bao(400, 'Tên tài khoản cần 4 đến 24 ký tự, chỉ gồm chữ không dấu và số.');
-        if (mk.length < 6 || mk.length > 60) return bao(400, 'Mật khẩu cần ít nhất 6 ký tự.'); if (mk.toLowerCase() === tk) return bao(400, 'Mật khẩu không được giống tên tài khoản.'); if (mk !== chuanMk(chu('mk2'))) return bao(400, 'Hai lần nhập mật khẩu chưa giống nhau.');
-        if (dem(`dk|${ip}`) >= 80) return bao(429, 'Mạng này vừa đăng ký quá nhiều tài khoản. Đợi 15 phút rồi thử lại.');
+        if (!/^[a-z0-9._-]{4,24}$/.test(tk)) return bao(400, 'Tên tài khoản cần 4 đến 24 kí tự, chỉ gồm chữ không dấu và số.');
+        if (mk.length < 6 || mk.length > 60) return bao(400, 'Mật khẩu cần ít nhất 6 kí tự.'); if (mk.toLowerCase() === tk) return bao(400, 'Mật khẩu không được giống tên tài khoản.'); if (mk !== chuanMk(chu('mk2'))) return bao(400, 'Hai lần nhập mật khẩu chưa giống nhau.');
+        if (dem(`dk|${ip}`) >= 80) return bao(429, 'Mạng này vừa đăng kí quá nhiều tài khoản. Đợi 15 phút rồi thử lại.');
         const h = { id: randomUUID(), tk, ten: gia.ten, lop, ...await bamMoi(mk), khoa: false, v: 1, tao: new Date().toISOString(), vao: '', quen: '' };
         const kq = await sua((du) => {
           if (tk === chuanMa(process.env.TEACHER_USERNAME) || du.ds.some((y) => y.tk === tk)) return { status: 409, loi: 'Tên tài khoản này đã có người dùng. Hãy chọn tên khác, ví dụ thêm năm sinh.' };

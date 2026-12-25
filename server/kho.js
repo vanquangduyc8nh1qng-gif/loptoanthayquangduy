@@ -26,6 +26,8 @@ export function taoKho(path) {
 }
 /** Đọc bản gần đây nếu kho có, dùng cho những chỗ chậm vài chục giây cũng không sao. */
 export const docNhanh = (kho) => (kho.docGan ?? kho.doc).call(kho);
+/** Bản chắc chắn mới, dùng khi số cũ vài chục giây là sai. */
+export const docMoi = (kho) => (kho.docMoi ?? kho.doc).call(kho);
 /**
  * Đọc, sửa, ghi. lam(du) trả về { loi, status } hoặc { thoi } để dừng, hoặc { du }; không được sửa thẳng vào du.
  * Cả lớp gửi cùng lúc thì các lần sửa tới trong lúc đang ghi được gộp vào một lượt ghi sau đó; máy chủ khác vừa ghi thì làm lại trên bản mới.
@@ -50,4 +52,4 @@ export async function docThan(req, max) {
   if (req.body) return Buffer.byteLength(typeof req.body === 'string' ? req.body : JSON.stringify(req.body)) <= max ? req.body : null;
   const c = []; let n = 0; for await (const p of req) { n += Buffer.byteLength(p); if (n > max) return null; c.push(Buffer.from(p)); } return Buffer.concat(c).toString('utf8');
 }
-export const khoHs = taoKho('hoc-sinh/v2/lop.json'), khoDe = taoKho('dau-tri/v1/de.json'), khoNop = taoKho('bai-nop/v1/lop.json');
+export const khoHs = taoKho('hoc-sinh/v2/lop.json'), khoDe = taoKho('dau-tri/v1/de.json'), khoNop = taoKho('bai-nop/v1/lop.json'), khoVuon = taoKho('vuon-dau/v1/lop.json');

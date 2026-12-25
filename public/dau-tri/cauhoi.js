@@ -1,5 +1,5 @@
 // ĐẤU TRÍ - kho câu hỏi Toán lớp 3 đến 9. Máy tự đổi số nên mỗi lần ra một câu mới.
-// Ký hiệu trong đề: {a/b} là phân số, ^{n} là số mũ, √[n] là căn bậc hai.
+// Kí hiệu trong đề: {a/b} là phân số, ^{n} là số mũ, √[n] là căn bậc hai.
 'use strict';
 let nguon = Math.random; const rnd = () => nguon(); // nguồn ngẫu nhiên, đổi được để 2 máy ra cùng đề
 const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
@@ -285,16 +285,16 @@ Object.assign(KHO[9], {
 });
 const DO_NGHE = { rnd, ri, pick, mix, gcd, vn, br, fr, raw, co, pm, lin, num, cho, frq, TEN, PYT };
 const THEM = (typeof KHO_THEM !== 'undefined' ? KHO_THEM : require('./kho-them.js'))(DO_NGHE), THEM_HK = (typeof KHO_HK !== 'undefined' ? KHO_HK : require('./kho-hk.js'))(DO_NGHE);
-const CHU_DE = Object.fromEntries(Object.entries(KHO).map(([k, v]) => [k, [...Object.keys(v), ...Object.keys(THEM_HK[k])]])); // 7 nhóm gốc rồi tới các nhóm thêm để ôn học kỳ (lớp 8 có 3, lớp khác có 2)
-// Dạng nào học ở học kỳ nào, theo mục lục SGK Kết nối tri thức (tập 1 = học kỳ 1, tập 2 = học kỳ 2). Mỗi chuỗi là một nhóm trong CHU_DE,
-// sáu chữ số ứng với dễ-1, dễ-2, vừa-1, vừa-2, khó-1, khó-2; một chữ số là cả nhóm cùng học kỳ
+const CHU_DE = Object.fromEntries(Object.entries(KHO).map(([k, v]) => [k, [...Object.keys(v), ...Object.keys(THEM_HK[k])]])); // 7 nhóm gốc rồi tới các nhóm thêm để ôn học kì (lớp 8 có 3, lớp khác có 2)
+// Dạng nào học ở học kì nào, theo mục lục SGK Kết nối tri thức (tập 1 = học kì 1, tập 2 = học kì 2). Mỗi chuỗi là một nhóm trong CHU_DE,
+// sáu chữ số ứng với dễ-1, dễ-2, vừa-1, vừa-2, khó-1, khó-2; một chữ số là cả nhóm cùng học kì
 const HK = {
   3: ['1', '111122', '2', '1', '122122', '2', '2', '1', '2'], 4: ['212222', '2', '1', '221122', '111112', '2', '2', '1', '1'],
   5: ['1', '2', '111112', '2', '2', '2', '2', '1', '1'], 6: ['1', '1', '2', '1', '222122', '2', '2', '1', '1'],
   7: ['1', '2', '111112', '2', '1', '2', '122222', '1', '2'], 8: ['1', '2', '2', '2', '2', '212222', '2', '1', '1', '1'], 9: ['1', '2', '1', '1', '1', '2', '2', '2', '2']
 };
 const hocKy = (lop, t, k, j) => +(HK[lop][t][k * 2 + j] || HK[lop][t][0]);
-// Chương, chủ đề của sách theo học kỳ, để hiện cho học sinh biết ôn phần nào
+// Chương, chủ đề của sách theo học kì, để hiện cho học sinh biết ôn phần nào
 const CHUONG = {
   3: [['Bảng nhân, bảng chia', 'Hình phẳng, hình khối', 'Nhân chia trong phạm vi 100 và 1 000', 'Đơn vị đo độ dài, khối lượng, dung tích', 'Biểu thức số'], ['Các số đến 100 000', 'Chu vi, diện tích', 'Cộng trừ nhân chia số lớn', 'Đồng hồ, tiền Việt Nam', 'Thống kê, xác suất']],
   4: [['Số có nhiều chữ số', 'Góc, hình bình hành', 'Đơn vị đo khối lượng, diện tích, thời gian', 'Cộng, trừ số lớn', 'Biểu thức chứa chữ', 'Tìm hai số khi biết tổng và hiệu'], ['Nhân, chia', 'Trung bình cộng', 'Thống kê', 'Phân số và phép tính phân số']],
@@ -314,7 +314,7 @@ function raCau(lop, t, k, chiChon, j) { const L = MAU(lop, t, k); j ??= ri(0, L.
 // Có hạt giống (seed) thì cùng seed luôn ra cùng dãy câu.
 const hat = s => { let h = 2166136261; for (const x of String(s)) h = Math.imul(h ^ x.charCodeAt(0), 16777619); return h >>> 0; };
 const quay = h => () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-// hk: 1 hoặc 2 thì chỉ ra dạng của học kỳ đó, 0 là cả năm
+// hk: 1 hoặc 2 thì chỉ ra dạng của học kì đó, 0 là cả năm
 function taoDe(seed, hk = 0) {
   const ng = seed === undefined ? Math.random : quay(hat(seed)), tui = {}, gan = []; let cu = -1;
   return (lop, k, chiChon) => {

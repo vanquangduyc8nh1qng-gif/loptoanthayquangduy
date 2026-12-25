@@ -10,7 +10,7 @@ import { BAI, CAU_THI, kyCua, luotLuyen, luotSua, luotThay, luotThi, thuTu } fro
 import { chuanSo, ghiDapAn, catBai, ghiKetQua, ghiSo, laySo, luotDo, luotHien, moLuot, moSo, nopBai } from '../src/hoc-sinh/so';
 
 const LOP = [3, 4, 5, 6, 7, 8, 9], g = (a: number, b: number): number => (b ? g(b, a % b) : Math.abs(a));
-/** Phân số tối giản viết theo ký hiệu của trang. */
+/** Phân số tối giản viết theo kí hiệu của trang. */
 const ps = (t: number, m: number) => { const u = g(t, m); t /= u; m /= u; return `${t < 0 ? '−' : ''}{${Math.abs(t)}/${m}}`; };
 const dem = (n: number, f: (i: number) => boolean) => Array.from({ length: n }, (_, i) => i + 1).filter(f).length;
 /** Số nhỏ nhất hoặc duy nhất thỏa điều kiện, thử lần lượt: tính lại ví dụ mẫu mà không theo cách giải viết trong bài. */
@@ -36,7 +36,7 @@ test('64 bài, mỗi lớp 9 bài, lớp 8 có 10 bài, đúng thứ tự máy r
       assert.ok(cuoi === `${d}.` || cuoi === `${d}°.` || cuoi.startsWith(`${d} `), `Lớp ${l}, ${b.ten}: bài viết "${cuoi}", tính lại được "${d}"`);
       assert.ok(b.nho.length >= 3 && b.vd.de && b.vd.giai.length >= 2, b.ten);
     });
-    assert.deepEqual([...thuTu(l)].sort((a, b) => a - b), Array.from({ length: so }, (_, i) => i)); assert.ok([1, 2].every((k) => BAI[l].some((_, t) => kyCua(l, t) === k)), `lớp ${l} có bài cho cả hai học kỳ`);
+    assert.deepEqual([...thuTu(l)].sort((a, b) => a - b), Array.from({ length: so }, (_, i) => i)); assert.ok([1, 2].every((k) => BAI[l].some((_, t) => kyCua(l, t) === k)), `lớp ${l} có bài cho cả hai học kì`);
   }
 });
 
@@ -53,19 +53,19 @@ test('mọi phép tính chỉ có số trong bài học đều đúng', () => {
   assert.ok(n > 90, `chỉ kiểm được ${n} phép tính`);
 });
 
-test('ký hiệu toán hiện ra đủ, không sót dấu ngoặc nhọn hay dấu sao; hình có đủ', () => {
+test('kí hiệu toán hiện ra đủ, không sót dấu ngoặc nhọn hay dấu sao; hình có đủ', () => {
   const xem = (s: string, o: string) => { const r = ve(h(Toan, { s })).replace(/<[^>]+>/g, ''); assert.ok(!/[{}[\]]|\*\*|\^/.test(r.replace(/\[ \]|\{ \}|\[[^\]]*\([^\]]*\]/g, '')), `${o}: ${r}`); };
   for (const l of LOP) for (const b of BAI[l]) { for (const s of [...b.nho, b.vd.de, ...b.vd.giai, b.meo ?? '']) xem(s, `lớp ${l}, ${b.ten}`); if (b.hinh) assert.match(ve(h(Hinh, { id: b.hinh })), /<svg/, b.hinh); }
 });
 
-test('bài luyện và đề học kỳ: đủ câu, có đáp án đúng, không lẫn học kỳ', () => {
+test('bài luyện và đề học kì: đủ câu, có đáp án đúng, không lẫn học kì', () => {
   for (const l of LOP) {
     for (let t = 0; t < BAI[l].length; t++) for (let k = 0; k < 3; k++) {
       const x = luotLuyen(l, t, k); assert.equal(x.cau.length, 10); assert.equal(x.tl.length, 10);
       for (const c of x.cau) { assert.ok(c.type === 'fill' ? c.a !== '' && dungCau(c, c.a) : c.opts!.includes(c.a) && new Set(c.opts).size === c.opts!.length, c.q); assert.ok(!dungCau(c, null) && !dungCau(c, '')); }
       assert.ok(new Set(x.cau.map(khoaCau)).size >= 5, `lớp ${l} bài ${t} mức ${k} lặp quá nhiều`);
     }
-    for (const hk of [1, 2] as const) { const x = luotThi(l, hk); assert.equal(x.cau.length, CAU_THI); assert.ok(x.cau.every((c) => c.type === 'pick' && c.opts!.length === 4)); assert.ok(new Set(x.cau.map(khoaCau)).size >= 18, `đề lớp ${l} kỳ ${hk}`); }
+    for (const hk of [1, 2] as const) { const x = luotThi(l, hk); assert.equal(x.cau.length, CAU_THI); assert.ok(x.cau.every((c) => c.type === 'pick' && c.opts!.length === 4)); assert.ok(new Set(x.cau.map(khoaCau)).size >= 18, `đề lớp ${l} kì ${hk}`); }
   }
 });
 
