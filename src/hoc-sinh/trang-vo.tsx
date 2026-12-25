@@ -2,25 +2,28 @@ import { CHUONG, CHU_DE } from '../chung/mayRaDe.js';
 import { LOPS } from '../chung/ui';
 import { vietDiem } from '../chung/cham';
 import { BAI, MUC, kyCua, sachGiaoKhoa, thuTu } from './du-lieu';
+import { Dau, Ve } from '../chung/dau';
+import { DAU_LOP, canhLop } from '../chung/hat-dau.js';
 import { useSo, type So } from './so';
 import type { Em } from './main';
 
-/** Ba ô mức độ của một bài: đạt từ 8 điểm thì có dấu tích đỏ. */
+/** Quả đậu ba hạt là ba mức của một bài: đạt từ 8 điểm thì hạt chín vàng, có dấu tích. */
 export function BaMuc({ so, lop, t }: { so: So; lop: number; t: number }) {
   return <span className="ba-muc">{MUC.map((m, k) => { const d = so.cao[`${lop}.${t}.${k}`]; return <i key={m} className={d === undefined ? '' : d >= 8 ? 'dat' : 'da'} title={d === undefined ? `${m}: chưa làm` : `${m}: ${vietDiem(d)} điểm`} />; })}</span>;
 }
 
-/** Trang chủ: bìa vở có nhãn tên và mục lục của lớp đang chọn. */
+/** Trang chủ: Thầy Đậu và hạt đậu của lớp đang chọn, bài học tiếp theo, rồi mục lục. */
 export function TrangVo({ lop, em }: { lop: number; em: Em }) {
   const so = useSo(), ds = thuTu(lop), xong = ds.filter((t) => [0, 1, 2].some((k) => (so.cao[`${lop}.${t}.${k}`] ?? 0) >= 8)).length;
   const [gl, gt] = so.gan.split('.').map(Number), tiep = gl === lop && CHU_DE[lop][gt] ? gt : ds.find((t) => so.cao[`${lop}.${t}.0`] === undefined) ?? ds[0];
   return <>
     <section className={`bia lop-${lop}`}>
       <div className="bia-trong">
-        <div className="nhan-vo">
+        <div className="loi-chao">
           <h1 tabIndex={-1}>Vở Toán {lop}</h1>
-          <dl><dt>Họ và tên</dt><dd>{em.ten || 'Khách'}</dd><dt>Lớp</dt><dd>{em.id ? em.lop : lop}</dd><dt>Thầy dạy</dt><dd>Quang Duy</dd></dl>
+          <p>Chào <b>{em.ten ? em.ten.split(' ').slice(-2).join(' ') : 'em'}</b>! {em.id && em.lop !== lop ? `Em đang xem bài của lớp ${lop}.` : `Bạn học cùng em là ${DAU_LOP[lop]}.`}</p>
         </div>
+        <Ve c="canh-lop" s={canhLop(lop)} />
         <div className="hom-nay">
           <p>{so.gan && gl === lop ? 'Em đang học dở' : 'Bắt đầu từ bài'}</p>
           <h2>{BAI[lop][tiep].ten}</h2>
@@ -28,13 +31,13 @@ export function TrangVo({ lop, em }: { lop: number; em: Em }) {
           {so.sai.length > 0 && <a className="nut-trang" href="#/so-diem">Sửa {so.sai.length} câu sai</a>}
         </div>
       </div>
-      <nav className="the-lop" aria-label="Chọn lớp"><span>Lớp</span>{LOPS.map((g) => <a key={g} className={`lop-${g}`} href={`#/lop/${g}`} aria-current={g === lop ? 'page' : undefined} aria-label={`Lớp ${g}`}>{g}</a>)}</nav>
+      <nav className="the-lop" aria-label="Chọn lớp">{LOPS.map((g) => <a key={g} className={`lop-${g}`} href={`#/lop/${g}`} aria-current={g === lop ? 'page' : undefined} aria-label={`Lớp ${g}, ${DAU_LOP[g]}`}><Dau lop={g} /><span>Lớp {g}</span></a>)}</nav>
     </section>
-    <section className="muc-luc">
-      <div className="muc-luc-dau"><h2>Mục lục</h2><p>{xong ? `Em đã đạt ${xong} trên ${ds.length} bài.` : 'Mỗi bài có kiến thức cần nhớ, ví dụ mẫu và ba mức luyện tập.'} Ba ô bên phải là ba mức đó, từ 8 điểm thì được dấu tích đỏ.</p></div>
+    <section className={`muc-luc lop-${lop}`}>
+      <div className="muc-luc-dau"><h2>Mục lục</h2><p>{xong ? `Em đã đạt ${xong} trên ${ds.length} bài.` : 'Mỗi bài có kiến thức cần nhớ, ví dụ mẫu và ba mức luyện tập.'} Mỗi quả đậu có ba hạt là ba mức đó, từ 8 điểm thì hạt chín vàng.</p></div>
       <div className="hai-ky">{([1, 2] as const).map((hk) => <div key={hk}>
         <h3>Học kỳ {hk}</h3>
-        <ol>{ds.filter((t) => kyCua(lop, t) === hk).map((t) => <li key={t} value={ds.indexOf(t) + 1}><a href={`#/bai/${lop}/${t}`}><span>{BAI[lop][t].ten}</span><BaMuc so={so} lop={lop} t={t} /></a></li>)}</ol>
+        <ol>{ds.filter((t) => kyCua(lop, t) === hk).map((t) => <li key={t} value={ds.indexOf(t) + 1} data-so={ds.indexOf(t) + 1}><a href={`#/bai/${lop}/${t}`}><span>{BAI[lop][t].ten}</span><BaMuc so={so} lop={lop} t={t} /></a></li>)}</ol>
         <details><summary>Ứng với phần nào trong sách?</summary><p>{CHUONG[lop][hk - 1].join('; ')}.</p><a href={sachGiaoKhoa(lop, hk)} target="_blank" rel="noopener noreferrer">Mở sách Toán {lop} tập {hk} (Kết nối tri thức) ↗</a></details>
       </div>)}</div>
     </section>

@@ -2,8 +2,8 @@ import { isTeacherSession } from './server/auth.js';
 import { KIEM_LAI, bayGio, docPhien } from './server/hs-phien.js';
 
 // Cổng vào: chưa đăng nhập tài khoản và nhập mã vào lớp thì không tải được trang, trò chơi hay câu hỏi nào.
-// Chỉ bỏ qua các trang đăng nhập, đăng ký, quên mật khẩu, nhập mã, khu giáo viên (tự kiểm tra riêng), biểu tượng và ảnh của trò Đấu Trí.
-export const config = { matcher: ['/((?!api/teacher$|api/hoc-sinh$|giao-vien$|giao-vien/|dang-nhap$|dang-ky$|quen-mat-khau$|nhap-ma$|favicon\\.svg$|dau-tri/anh/[a-zA-Z0-9_-]+\\.webp$).*)'] };
+// Chỉ bỏ qua các trang đăng nhập, đăng ký, quên mật khẩu, nhập mã, khu giáo viên (tự kiểm tra riêng), biểu tượng, ảnh chia sẻ liên kết và ảnh của trò Đấu Trí.
+export const config = { matcher: ['/((?!api/teacher$|api/hoc-sinh$|giao-vien$|giao-vien/|dang-nhap$|dang-ky$|quen-mat-khau$|nhap-ma$|favicon\\.svg$|bieu-tuong\\.png$|chia-se\\.png$|dau-tri/anh/[a-zA-Z0-9_-]+\\.webp$).*)'] };
 
 const choQua = () => new Response(null, { headers: { 'x-middleware-next': '1' } });
 const chuyen = (url, trang, tiep) => { const u = new URL(trang, url); u.searchParams.set('tiep', tiep); return new Response(null, { status: 302, headers: { Location: u.pathname + u.search, 'Cache-Control': 'private, no-store' } }); };

@@ -5,3 +5,9 @@
 - Lời bài học ở `src/noi-dung/`: tự biên soạn, không chép sách. Đổi bài, đổi ví dụ thì tính lại đáp số độc lập trong `tests/noi-dung.test.ts`.
 - Không tự tạo số liệu (số học sinh, điểm, lời khen) để làm đẹp giao diện.
 - Giữ cổng đăng nhập, mã vào lớp và Góc giáo viên khi sửa giao diện. Không ghi mã vào lớp hay mật khẩu vào Git.
+
+## Thương hiệu Đậu
+- Logo (`src/chung/logo.svg`) là chính dòng chữ "Lớp Toán Thầy Quang Duy" tạo hình bằng đậu; không ghi thêm chữ "Đậu" cạnh logo. Câu của lớp là "Trồng đậu được đậu".
+- Mọi hình hạt đậu và cảnh bảng nằm ở `src/chung/hat-dau.js`; trang React và trang đăng nhập tĩnh cùng lấy từ đó. Không chép hình sang chỗ khác, không nhận chữ của người dùng vào các hàm này.
+- Mỗi lớp một loại đậu, màu đặt ở `.lop-3` đến `.lop-9` trong `giao-dien.css`: `--bia` cho chữ, `--hat` cho thân hạt, `--nhat` cho nền. Đổi màu thì giữ chữ tương phản từ 4,5 trở lên.
+- Đỏ chỉ dùng cho chấm bài và báo lỗi. Phép tính trên bảng phải đúng và hợp chương trình của lớp.

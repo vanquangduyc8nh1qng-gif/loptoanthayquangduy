@@ -1,7 +1,8 @@
 import type { FormEvent } from 'react';
 import type { ReactNode } from 'react';
+import { DauTrang } from './dau';
 export function Screen({ title, back, children }: { title: string; back?: string; children: ReactNode }) {
-  return <section className="screen">{back && <a className="back" href={back}>← Quay lại</a>}<h1 tabIndex={-1}>{title}</h1>{children}</section>;
+  return <section className="screen"><DauTrang ten={title} the="thay" truoc={back && <a className="back" href={back}>← Quay lại</a>} />{children}</section>;
 }
 /** Tải một tệp chữ về máy, có BOM để Notepad và Word mở đúng tiếng Việt. */
 export function downloadText(name: string, text: string) {

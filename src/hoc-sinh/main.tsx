@@ -2,6 +2,8 @@ import { StrictMode, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../chung/giao-dien.css';
 import { LOPS, raVe } from '../chung/ui';
+import { Logo, Dau } from '../chung/dau';
+import { CAU_LOP } from '../chung/hat-dau.js';
 import { CHU_DE } from '../chung/mayRaDe.js';
 import { TrangVo } from './trang-vo';
 import { TrangBai } from './trang-bai';
@@ -33,17 +35,17 @@ function App({ em }: { em: Em }) {
   const trang = a === 'lam-bai' ? giu.current ? <LamBai key={giu.current.bat} luot={giu.current} em={em} /> : <TrangKiemTra lop={lop} em={em} />
     : a === 'bai' && lopTot && CHU_DE[n][t] ? <TrangBai key={hash} lop={n} t={t} />
     : a === 'kiem-tra' ? <TrangKiemTra lop={lop} em={em} />
-    : a === 'so-diem' ? <TrangSoDiem />
+    : a === 'so-diem' ? <TrangSoDiem lop={lop} />
     : <TrangVo lop={a === 'lop' && lopTot ? n : lop} em={em} />;
   const kieu = giu.current?.kieu, tab = a === 'kiem-tra' || (a === 'lam-bai' && !kieu) || kieu === 'thi' || kieu === 'thay' ? 1 : a === 'so-diem' || kieu === 'sua' ? 3 : 0, thanh = TAB.map(([h, chu, d], i) => <a key={h} href={h} aria-current={i === tab ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>{chu}</a>);
   return <>
     <header className="dau"><div>
-      <a className="ten-lop" href="#/"><b>Lớp Toán</b><span>Thầy Quang Duy</span></a>
+      <a className="ten-lop" href="#/" aria-label="Lớp Toán Thầy Quang Duy"><Logo /></a>
       <nav className="muc" aria-label="Các mục">{thanh}</nav>
-      <form className="em" method="post" action="/api/hoc-sinh?action=ra" onSubmit={em.id ? undefined : raVe}><span title={em.ten || 'Đang đăng nhập bằng tài khoản giáo viên'}>{em.id ? em.ten.split(' ').slice(-2).join(' ') : 'Đang xem thử'}</span><button className="small" type="submit">Thoát</button></form>
+      <form className="em" method="post" action="/api/hoc-sinh?action=ra" onSubmit={em.id ? undefined : raVe}><span className={em.id ? undefined : 'thu'} title={em.ten || 'Đang đăng nhập bằng tài khoản giáo viên'}>{em.id ? em.ten.split(' ').slice(-2).join(' ') : 'Xem thử'}</span><button className="small" type="submit">Thoát</button></form>
     </div></header>
     <main className={`trang-${a || 'vo'}`}>{trang}</main>
-    <footer className="chan"><p>Lớp Toán Thầy Quang Duy, Toán lớp 3 đến lớp 9.</p><a href="/giao-vien#/giao-vien">Góc giáo viên</a></footer>
+    <footer className="chan"><div><Dau the="doc" c="lop-3" /><p><b>{CAU_LOP}</b><br />Lớp Toán Thầy Quang Duy, Toán lớp 3 đến lớp 9.</p><a href="/giao-vien#/giao-vien">Góc giáo viên</a></div></footer>
     <nav className="thanh-duoi" aria-label="Các mục">{thanh}</nav>
   </>;
 }
@@ -55,7 +57,7 @@ function App({ em }: { em: Em }) {
     if (lan) await new Promise((r) => setTimeout(r, 1000 * lan));
     try { const r = await fetch('/api/hoc-sinh?action=toi', { cache: 'no-store', credentials: 'same-origin' }), x = await r.json() as Em & { vao?: boolean }; if (r.ok && x.vao === false) return location.reload(); if (r.ok) em = { id: x.id ?? '', ten: x.ten ?? '', lop: x.lop ?? 0 }; } catch { /* thử lại */ }
   }
-  if (!em) return goc.render(<main><section className="to-giay"><h1>Chưa kết nối được</h1><p>Mạng đang yếu hoặc máy chủ đang bận. Bài em đã làm trên máy này vẫn còn.</p><button type="button" className="button" onClick={() => location.reload()}>Tải lại trang</button></section></main>);
+  if (!em) return goc.render(<main><section className="to-giay trong"><Dau the="dongvien" /><h1>Chưa kết nối được</h1><p>Mạng đang yếu hoặc máy chủ đang bận. Bài em đã làm trên máy này vẫn còn.</p><button type="button" className="button" onClick={() => location.reload()}>Tải lại trang</button></section></main>);
   moSo(em.id);
   goc.render(<StrictMode><App em={em} /></StrictMode>);
 })();

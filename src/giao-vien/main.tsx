@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../chung/giao-dien.css';
+import { Dau, Logo } from '../chung/dau';
 import { Screen, raVe } from '../chung/ui';
 import { TeacherDe } from './de';
 import { TeacherHocSinh } from './hoc-sinh';
@@ -22,9 +23,9 @@ function TongQuan() {
     {lop?.trung && <p className="note bad"><b>Mã vào lớp đang trùng với mật khẩu giáo viên.</b> Em nào biết mã cũng vào được trang này. Nên đổi mã ở mục Học sinh, hoặc đổi mật khẩu giáo viên.</p>}
     {quen > 0 && <p className="note">{quen} em quên mật khẩu, đang chờ thầy cấp mật khẩu mới. <a href="#/giao-vien/hoc-sinh">Xem</a></p>}
     <div className="o-viec">
-      <a href="#/giao-vien/hoc-sinh"><b>{lop ? lop.ds.length : '–'}</b><h2>Học sinh</h2><p>{lop ? `${lop.ds.filter((h) => h.vao).length} em đã nhập mã vào lớp. ` : ''}Đổi mã, cấp mật khẩu mới, khóa tài khoản.</p></a>
-      <a href="#/giao-vien/de"><b>{de ?? '–'}</b><h2>Đề đã giao</h2><p>{nop === null ? '' : `${nop} bài đã nộp. `}Tải đề từ Word, xem bảng điểm từng đề.</p></a>
-      <a href="/"><h2>Xem trang học sinh</h2><p>Bài học, luyện tập, đề ôn học kỳ và Đấu Trí, đúng như các em thấy.</p></a>
+      <a className="lop-3" href="#/giao-vien/hoc-sinh"><Dau the="chao" /><b>{lop ? lop.ds.length : '–'}</b><h2>Học sinh</h2><p>{lop ? `${lop.ds.filter((h) => h.vao).length} em đã nhập mã vào lớp. ` : ''}Đổi mã, cấp mật khẩu mới, khóa tài khoản.</p></a>
+      <a className="lop-4" href="#/giao-vien/de"><Dau the="viet" /><b>{de ?? '–'}</b><h2>Đề đã giao</h2><p>{nop === null ? '' : `${nop} bài đã nộp. `}Tải đề từ Word, xem bảng điểm từng đề.</p></a>
+      <a className="lop-8" href="/"><Dau the="doc" /><h2>Xem trang học sinh</h2><p>Bài học, luyện tập, đề ôn học kỳ và Đấu Trí, đúng như các em thấy.</p></a>
     </div>
   </Screen>;
 }
@@ -38,7 +39,7 @@ function App() {
   }, []);
   const muc = hash.endsWith('/hoc-sinh') ? 1 : /\/de(-dau-tri)?$/.test(hash) ? 2 : 0;
   return <>
-    <header className="dau giao-vien"><div><a className="ten-lop" href="#/giao-vien"><b>Góc giáo viên</b><span>Thầy Quang Duy</span></a>
+    <header className="dau giao-vien"><div><a className="ten-lop" href="#/giao-vien" aria-label="Lớp Toán Thầy Quang Duy, Góc giáo viên"><Logo /></a>
       <nav className="muc" aria-label="Các mục">{MUC.map(([h, c], i) => <a key={h} href={h} aria-current={i === muc ? 'page' : undefined}>{c}</a>)}</nav>
       <form className="em" method="post" action="/api/teacher?action=logout" onSubmit={raVe}><button className="small" type="submit">Đăng xuất</button></form></div></header>
     <main>{muc === 1 ? <TeacherHocSinh /> : muc === 2 ? <TeacherDe /> : <TongQuan />}</main>

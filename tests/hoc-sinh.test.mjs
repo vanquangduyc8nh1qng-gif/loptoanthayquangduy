@@ -36,9 +36,9 @@ const ck = (r) => r.headers['set-cookie'].split(';')[0];
 
 test('cổng: chưa đăng nhập thì không tải được gì, kể cả gõ thẳng đường dẫn', async () => {
   for (const p of ['/', '/index.html', '/dau-tri', '/dau-tri?de=abc', '/dau-tri/index.html', '/dau-tri/kho-them.js', '/%64au-tri', '/dau-tri/anh/../index.html', '/dau-tri/anh/..%2findex.html', '/dang-nhap/', '/giao-vienx', '/dang-ky/', '/nhap-max', '/api/hoc-sinh/x']) assert.equal(await cong(p, '', HTML), p.startsWith('/api/') ? 401 : 'dang-nhap', p);
-  for (const p of ['/dau-tri/dau.js', '/dau-tri/cauhoi.js', '/dau-tri/kho-hk.js', '/dau-tri/kho-them.js', '/mau/de-mau.docx', '/api/nop', '/api/nop?view=teacher', '/api/de']) assert.equal(await cong(p), 401, p);
+  for (const p of ['/dau-tri/dau.js', '/dau-tri/cauhoi.js', '/dau-tri/kho-hk.js', '/dau-tri/kho-them.js', '/mau/de-mau.docx', '/khac.png', '/404.html', '/api/nop', '/api/nop?view=teacher', '/api/de']) assert.equal(await cong(p), 401, p);
   assert.equal(await cong('/', '', HTML, 'POST'), 401);
-  for (const p of ['/dang-nhap', '/dang-ky', '/quen-mat-khau', '/nhap-ma', '/giao-vien', '/api/teacher', '/api/hoc-sinh', '/favicon.svg', '/dau-tri/anh/nen_rung.webp']) assert.equal(await cong(p), 'ngoai-cong', p);
+  for (const p of ['/dang-nhap', '/dang-ky', '/quen-mat-khau', '/nhap-ma', '/giao-vien', '/api/teacher', '/api/hoc-sinh', '/favicon.svg', '/bieu-tuong.png', '/chia-se.png', '/dau-tri/anh/nen_rung.webp']) assert.equal(await cong(p), 'ngoai-cong', p);
 });
 
 const PH = { id: 'a', v: 1, ten: 'Nguyễn Văn An', lop: 5, ma: 'm1' }, C = (t) => `__Host-hoc_sinh=${t}`;
