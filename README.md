@@ -9,7 +9,7 @@ Trang học Toán lớp 3 đến lớp 9: bài học, luyện tập, đề ôn h
 
 | Mục | Dùng để |
 | --- | --- |
-| Bài học | 63 bài, mỗi lớp 9 bài chia theo học kỳ: kiến thức cần nhớ, ví dụ mẫu, luyện tập ba mức (10 câu một lượt, số mới mỗi lần) |
+| Bài học | 64 bài, mỗi lớp 9 bài (lớp 8 có 10) chia theo học kỳ: kiến thức cần nhớ, ví dụ mẫu, luyện tập ba mức (10 câu một lượt, số mới mỗi lần) |
 | Kiểm tra | Đề thầy giao (nộp bài, máy chủ chấm) và đề ôn học kỳ 20 câu, 30 phút |
 | Đấu Trí | Trò chạy đua trả lời câu hỏi, đua với máy |
 | Sổ điểm | Điểm các lượt đã làm và danh sách câu sai để làm lại, lưu trên máy của em |
@@ -33,7 +33,7 @@ npm run build
 
 | Đường dẫn | Chức năng |
 | --- | --- |
-| `src/noi-dung/` | Lời 63 bài học. Thứ tự bài phải khớp `CHU_DE` trong `public/dau-tri/cauhoi.js` |
+| `src/noi-dung/` | Lời 64 bài học. Thứ tự bài phải khớp `CHU_DE` trong `public/dau-tri/cauhoi.js` |
 | `src/hoc-sinh/` | Trang học sinh |
 | `src/giao-vien/` | Góc giáo viên |
 | `src/chung/` | Phần dùng chung: ký hiệu toán, hình vẽ, chấm điểm, đọc tệp Word, giao diện |
@@ -43,7 +43,7 @@ npm run build
 
 `src/chung/docDe.js` và `src/chung/mayRaDe.js` được chép tự động từ Đấu Trí mỗi lần build, nên câu hỏi luyện tập và câu hỏi trong trò luôn giống nhau.
 
-Sửa bài học thì chạy `npm test`: bài kiểm tính lại đáp số 63 ví dụ mẫu và mọi phép tính bằng số trong lời giảng. Đổi đề của ví dụ thì phải đổi cả phép tính trong `tests/noi-dung.test.ts`.
+Sửa bài học thì chạy `npm test`: bài kiểm tính lại đáp số 64 ví dụ mẫu và mọi phép tính bằng số trong lời giảng. Đổi đề của ví dụ thì phải đổi cả phép tính trong `tests/noi-dung.test.ts`.
 
 ## Dữ liệu
 

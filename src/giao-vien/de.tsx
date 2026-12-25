@@ -43,7 +43,9 @@ export function TeacherDe() {
   const luot = useRef(0); // tăng mỗi lần ô soạn chuyển sang đề khác, để lần lưu đang chạy không gắn mã đề cũ vào đề mới
   const doc = useMemo(() => docDe(n.txt), [n.txt]);
   const sua = (x: Partial<Nhap>) => { setN((o) => ({ ...o, ...x })); setMsg(null); };
-  useEffect(() => { try { localStorage.setItem(NHAP, JSON.stringify(n)); } catch { /* hết chỗ thì chỉ giữ trong trang */ } }, [n]);
+  // Chỉ giữ trên máy phần chưa lưu. Đề mở ra xem mà không sửa gì thì không để lại, vì máy có thể là máy của học sinh và phiên có thể tự hết.
+  const daLuu = !!n.id && !!ds?.some((d) => d.id === n.id && d.txt.trim() === n.txt.trim() && d.lop === n.lop && d.de.giay === n.giay && !!d.de.tron === n.tron && d.mo === n.mo);
+  useEffect(() => { try { if (daLuu) localStorage.removeItem(NHAP); else localStorage.setItem(NHAP, JSON.stringify(n)); } catch { /* hết chỗ thì chỉ giữ trong trang */ } }, [n, daLuu]);
   useEffect(() => { goi().then((r) => setDs(r.ds)).catch((e: Error) => setMsg({ ok: false, text: e.message })); void goiNop().then(setNop).catch((e: Error) => setMsg({ ok: false, text: e.message })); }, []);
   const choLamLai = async (b: BaiNop) => { if (!window.confirm(`Xóa bài của ${b.ten} (${vietDiem(b.diem)} điểm) để em nộp lại?`)) return; try { setNop(await goiNop({ de: b.de, hs: b.hs, luc: b.luc })); setMsg({ ok: true, text: `${b.ten} có thể nộp lại đề này.` }); } catch (e) { setMsg({ ok: false, text: (e as Error).message }); } };
 

@@ -285,13 +285,13 @@ Object.assign(KHO[9], {
 });
 const DO_NGHE = { rnd, ri, pick, mix, gcd, vn, br, fr, raw, co, pm, lin, num, cho, frq, TEN, PYT };
 const THEM = (typeof KHO_THEM !== 'undefined' ? KHO_THEM : require('./kho-them.js'))(DO_NGHE), THEM_HK = (typeof KHO_HK !== 'undefined' ? KHO_HK : require('./kho-hk.js'))(DO_NGHE);
-const CHU_DE = Object.fromEntries(Object.entries(KHO).map(([k, v]) => [k, [...Object.keys(v), ...Object.keys(THEM_HK[k])]])); // 7 nhóm gốc rồi tới 2 nhóm thêm để ôn học kỳ
+const CHU_DE = Object.fromEntries(Object.entries(KHO).map(([k, v]) => [k, [...Object.keys(v), ...Object.keys(THEM_HK[k])]])); // 7 nhóm gốc rồi tới các nhóm thêm để ôn học kỳ (lớp 8 có 3, lớp khác có 2)
 // Dạng nào học ở học kỳ nào, theo mục lục SGK Kết nối tri thức (tập 1 = học kỳ 1, tập 2 = học kỳ 2). Mỗi chuỗi là một nhóm trong CHU_DE,
 // sáu chữ số ứng với dễ-1, dễ-2, vừa-1, vừa-2, khó-1, khó-2; một chữ số là cả nhóm cùng học kỳ
 const HK = {
   3: ['1', '111122', '2', '1', '122122', '2', '2', '1', '2'], 4: ['212222', '2', '1', '221122', '111112', '2', '2', '1', '1'],
   5: ['1', '2', '111112', '2', '2', '2', '2', '1', '1'], 6: ['1', '1', '2', '1', '222122', '2', '2', '1', '1'],
-  7: ['1', '2', '111112', '2', '1', '2', '122222', '1', '2'], 8: ['1', '2', '2', '2', '2', '212222', '2', '1', '1'], 9: ['1', '2', '1', '1', '1', '2', '2', '2', '2']
+  7: ['1', '2', '111112', '2', '1', '2', '122222', '1', '2'], 8: ['1', '2', '2', '2', '2', '212222', '2', '1', '1', '1'], 9: ['1', '2', '1', '1', '1', '2', '2', '2', '2']
 };
 const hocKy = (lop, t, k, j) => +(HK[lop][t][k * 2 + j] || HK[lop][t][0]);
 // Chương, chủ đề của sách theo học kỳ, để hiện cho học sinh biết ôn phần nào
@@ -301,7 +301,7 @@ const CHUONG = {
   5: [['Ôn phân số, hỗn số', 'Số thập phân và phép tính', 'Đơn vị đo diện tích', 'Tam giác, hình thang, hình tròn'], ['Tỉ số, tỉ số phần trăm', 'Thể tích và hình khối', 'Vận tốc, quãng đường, thời gian', 'Thống kê, xác suất']],
   6: [['Tập hợp số tự nhiên', 'Tính chia hết, ƯCLN, BCNN', 'Số nguyên', 'Hình phẳng trong thực tiễn', 'Tính đối xứng'], ['Phân số', 'Số thập phân', 'Hình học cơ bản', 'Dữ liệu và xác suất thực nghiệm']],
   7: [['Số hữu tỉ', 'Số thực', 'Góc và đường thẳng song song', 'Tam giác bằng nhau', 'Biểu đồ hình quạt tròn'], ['Tỉ lệ thức', 'Biểu thức đại số, đa thức một biến', 'Biến cố và xác suất', 'Quan hệ trong tam giác', 'Hình khối']],
-  8: [['Đa thức', 'Hằng đẳng thức', 'Tứ giác', 'Định lí Thalès'], ['Phân thức đại số', 'Phương trình và hàm số bậc nhất', 'Xác suất', 'Tam giác đồng dạng, định lí Pythagore', 'Hình khối']],
+  8: [['Đa thức', 'Hằng đẳng thức', 'Tứ giác', 'Định lí Thalès', 'Dữ liệu và biểu đồ'], ['Phân thức đại số', 'Phương trình và hàm số bậc nhất', 'Xác suất', 'Tam giác đồng dạng, định lí Pythagore', 'Hình khối']],
   9: [['Hệ hai phương trình', 'Bất phương trình bậc nhất', 'Căn thức', 'Hệ thức lượng trong tam giác vuông', 'Đường tròn'], ['Hàm số y = ax², phương trình bậc hai', 'Tần số', 'Xác suất', 'Đường tròn ngoại tiếp, nội tiếp', 'Hình trụ, nón, cầu']]
 };
 const MAU = (lop, t, k) => [KHO[lop], THEM[lop], THEM_HK[lop]].flatMap(K => K[CHU_DE[lop][t]]?.[k] || []); // mọi dạng câu của một nhóm ở một mức

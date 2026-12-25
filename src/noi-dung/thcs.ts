@@ -185,6 +185,14 @@ export const LOP8: Bai[] = [
     'Định lí Thalès: MN // BC thì {AM/AB} = {AN/AC} và {AM/MB} = {AN/NC}.',
     'Đường phân giác AD của tam giác ABC: {DB/DC} = {AB/AC}.'],
     vd: { de: 'Tam giác ABC có MN // BC, M trên AB, N trên AC. Biết AM = 12 cm, MB = 16 cm, AN = 15 cm. Tính NC.', giai: ['Theo định lí Thalès: {AM/MB} = {AN/NC}.', 'NC = 15 · 16 : 12.', '15 · 16 : 12 = 20.', '**Đáp số: 20 cm.**'] } },
+  { ten: 'Dữ liệu và biểu đồ', hinh: 'cotKep', nho: [
+    'Dữ liệu là số gọi là **số liệu** (dữ liệu định lượng). Dữ liệu không là số, như màu sắc hay tên món ăn, gọi là dữ liệu định tính.',
+    'Số liệu **liên tục** có thể nhận mọi giá trị trong một khoảng: chiều cao, cân nặng, nhiệt độ. Số liệu **rời rạc** thường có được do phép đếm: số học sinh, số quyển sách.',
+    'Thu thập dữ liệu **trực tiếp** bằng quan sát, làm thí nghiệm, phỏng vấn, lập phiếu hỏi; hoặc **gián tiếp** từ nguồn có sẵn như sách, báo, Internet.',
+    'Chọn biểu đồ: **đoạn thẳng** để thấy sự thay đổi theo thời gian; **hình quạt tròn** để thấy tỉ lệ từng phần so với tổng thể; **cột kép** để so sánh hai bộ dữ liệu cùng loại.',
+    'Phân tích biểu đồ: đọc tên, chú thích, đơn vị; tìm chỗ lớn nhất, nhỏ nhất, xu hướng tăng hay giảm rồi mới kết luận.'],
+    vd: { de: 'Biểu đồ cột ghi số xe bán được, trục đứng bắt đầu từ 80 chứ không từ 0. Tháng 1 bán 100 xe, tháng 2 bán 120 xe. Tháng 2 tăng bao nhiêu phần trăm so với tháng 1?', giai: ['Nếu vẽ ra, cột tháng 1 chỉ cao 100 − 80 = 20, cột tháng 2 cao 120 − 80 = 40 nên trông như gấp đôi.', 'Số xe tăng thật: 120 − 100 = 20 (xe).', 'So với tháng 1: 20 : 100 = 0,2, tức là 20%.', '**Kết quả: 20%.**'] },
+    meo: 'Trục đứng không bắt đầu từ 0 thì chiều cao cột dễ gây hiểu nhầm. Hãy so bằng số, đừng so bằng mắt.' },
 ];
 
 export const LOP9: Bai[] = [
